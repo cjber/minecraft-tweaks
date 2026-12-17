@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "29d08cebb9987982cb9394fbcc5ed47ce51d593c4614856c2c1804f2387cc79d",
-  "source_commit": "52e1b229d19304f5e5cfde091cd0a5eb97cd4d11",
+  "input_digest": "fd55ce2315647eb6ce9d4aa9c471c0ac280b46b3a5612d8594c82a401f2dc426",
+  "source_commit": "d2ad87cb6457318f63ecc37e1a1f5e7520b73bdc",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/50122993534",
-    "finished_at": "2026-12-17T18:14:24Z"
+    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/50174863889",
+    "finished_at": "2026-12-17T22:41:30Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-17T18:16:32Z",
+    "reviewed_at": "2026-12-17T22:42:53Z",
     "coverage": {
       "verdict": "pass",
-      "note": "All six tweaks have a shot: harvest, farmland, doors, TNT, curtain (off and on) and glasses (off and on). Each pair shares one camera and no other shots repeat."
+      "note": "Full gallery from capture run 50174863889; every image viewed at full size and 300 px; the lead matches the approved framing."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/cave-curtain-off.png",
       "kind": "capture",
-      "sha256": "3b01eb5374550a29a43774f31cd3ba0480cfc3e794aa359b3399ff90185a905b",
+      "sha256": "d34fc523a1ed643735339963d406698a6b4b87bae367189b87f1ad66e4033eb8",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -31,12 +31,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Torchlit natural cave with bright sky and clouds in the gap where the next chunk is not loaded. Right side is dark cave wall."
+      "note": "Cave mouth with the sky showing through, the mod off; baseline for the pair."
     },
     {
       "path": "docs/screenshots/cave-curtain.png",
       "kind": "capture",
-      "sha256": "bef5736064871b9e59c8e20dd11abfa0f524e6920ed72856ccbbc056edfeaf09",
+      "sha256": "df4d40226b95f1e1d3efafcc65b1298e6326539c1ce1b4301d89ca15d84710db",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -47,12 +47,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Same camera as the off shot; the gap is now dark with no sky or clouds. The frame is dim by design and the torches keep the cave readable."
+      "note": "Same cave mouth with the mod on; the sky through the opening is dark, torches unchanged."
     },
     {
       "path": "docs/screenshots/double-doors.png",
       "kind": "capture",
-      "sha256": "39dac24b88dbc6075cfd49cabd007829770a45312efb9d636bbb4ed43bc6d160",
+      "sha256": "98b19f1a10e1068eb9b6c437072427c2881bde2de39e0d07fb67bfdf20aa4bf7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,12 +63,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Two pale birch leaves stand open either side of a dark cottage doorway, seen from an angle so both broad faces show. They are the largest and brightest things in frame and clearly a pair."
+      "note": "Both halves of a double door open together beside a house front; no cursor on the doors."
     },
     {
       "path": "docs/screenshots/farmland.png",
       "kind": "capture",
-      "sha256": "d492e2e89a6aefc5c2e56e13e1596232612ffcd25787c8584d3bf037cf53157d",
+      "sha256": "7912e4c04244380ba90ca08fc333a3a95ee7eeed83a6130ea36761b544e9a960",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,12 +79,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Player, cow and sheep stand in a full carrot field with every plant in place; a still cannot show the fall itself, and the capture checks the field is whole after it."
+      "note": "Player with a sheep and a cow standing in young crops; trampling protection shown with crops intact under the animals."
     },
     {
       "path": "docs/screenshots/glasses-off.png",
       "kind": "capture",
-      "sha256": "1bd367d430ed2c92bcd4f746488a35925d8d4765da2e0ad5b24a81ba3f6153e6",
+      "sha256": "09cd4f02ccb050b2780b60a40098bcc6441a72f7755450615d06b95a14642746",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -95,12 +95,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Player facing the camera without glasses, fog swallowing the field and hill behind. The upper half is plain fog, which is the effect shown."
+      "note": "Player walking the farm path in thick fog without glasses; baseline."
     },
     {
       "path": "docs/screenshots/glasses.png",
       "kind": "capture",
-      "sha256": "61490cc84f94325f413dc627082454e9d3d5f61b00f8cd8b8febb7be27799bb8",
+      "sha256": "ceacd2d2506db786fbc4a987556e0fb8affdb0a5f34f5c4262b1197742f17f57",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -111,12 +111,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Same camera and player with round glasses clearly on the face, and the field, hill and house behind are clear."
+      "note": "Same path with glasses worn; fog cleared, glasses visible on the face."
     },
     {
       "path": "docs/screenshots/harvest.png",
       "kind": "capture",
-      "sha256": "66a6678e06c47f68c59ab9e9dc049b77877a63a8b5dd2003bf44f4362633f84c",
+      "sha256": "04818a002e4b91f300e83ffac6aa446690c4f051dfd27fd22abe7bc35ee58396",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -127,12 +127,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Close view of a front row of seedlings with large dropped wheat turned to the camera and seeds between them, tall ripe wheat behind. One more wheat item is cut by the left edge."
+      "note": "Sunset farm on natural terrain; player with an iron hoe mid-swing over a ripe wheat strip, item popping, fresh shoots replanted behind. Matches the caption; staging named in it."
     },
     {
       "path": "docs/screenshots/tnt-witness.png",
       "kind": "capture",
-      "sha256": "1f99f15158f11707a02bfa450e5c46f8828db338760dca45693ef656779773f7",
+      "sha256": "0449b04a464122bc9ac13c51ee617b7235ca5fb6270bbe20ae30547fca7bd8df",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -143,7 +143,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Vanilla death screen over a crater in a village meadow; the line Ember was blown up by Builder is readable. The red tint is the game's own."
+      "note": "Death screen naming the player who lit the TNT; real vanilla death screen with the mod message."
     },
     {
       "path": "media/icon-400.png",
@@ -152,7 +152,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "One pixel-art wheat sheaf on a plain background, no text or frames, readable at 64 px."
+      "note": "400 px wheat sheaf icon, crisp pixel art, readable at small size."
     }
   ]
 }
