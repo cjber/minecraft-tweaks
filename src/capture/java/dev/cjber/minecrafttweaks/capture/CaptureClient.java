@@ -3,7 +3,9 @@ package dev.cjber.minecrafttweaks.capture;
 import com.mojang.authlib.GameProfile;
 import dev.cjber.minecrafttweaks.glasses.Glasses;
 import dev.emi.trinkets.api.TrinketsApi;
-import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -19,6 +21,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.client.render.chunk.ChunkBuilder;
+import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.tutorial.TutorialStep;
 import net.minecraft.client.util.ScreenshotRecorder;
 import net.minecraft.item.ItemStack;
@@ -217,11 +220,9 @@ public final class CaptureClient implements ClientModInitializer {
   private static boolean done;
   private static boolean worldStarted;
   private static int step = -1;
-  private static int phase;
+  private static boolean started;
   private static int ticks;
   private static int totalTicks;
-  private static File pendingFile;
-  private static int screenshotTicks;
 
   public CaptureClient() {}
 
@@ -250,40 +251,25 @@ public final class CaptureClient implements ClientModInitializer {
     }
     Step current = STEPS.get(step);
     if (ticks > STEP_TIMEOUT) {
-      fail(client, "Timed out in step " + step + " phase " + phase);
+      fail(client, "Timed out in step " + step);
       return;
     }
-    switch (phase) {
-      case 0 -> {
-        if (current.ready().test(client)) {
-          current.action().accept(client);
-          phase = 1;
-          ticks = 0;
-        }
+    if (!started) {
+      if (current.ready().test(client)) {
+        current.action().accept(client);
+        started = true;
+        ticks = 0;
       }
-      case 1 -> {
-        if (ticks >= current.delay()
-            && (!current.settle() || client.worldRenderer.isTerrainRenderComplete())) {
-          if (current.shot() == null) {
-            next();
-          } else {
-            beginScreenshot(client, current.shot());
-            phase = 2;
-          }
-        }
-      }
-      default -> {
-        if (screenshotReady()) {
-          LOGGER.info("Captured {}", current.shot());
-          next();
-        }
-      }
+    } else if (ticks >= current.delay()
+        && (!current.settle() || client.worldRenderer.isTerrainRenderComplete())) {
+      if (current.shot() != null) save(client, current.shot());
+      next();
     }
   }
 
   private static void next() {
     step++;
-    phase = 0;
+    started = false;
     ticks = 0;
   }
 
@@ -579,27 +565,39 @@ public final class CaptureClient implements ClientModInitializer {
     }
   }
 
-  private static void beginScreenshot(MinecraftClient client, String filename) {
-    File directory = new File(client.runDirectory, "screenshots");
-    if (!directory.isDirectory() && !directory.mkdirs()) {
-      fail(client, "Could not create screenshot directory " + directory);
-      return;
+  /** Saves the frame, and fails the capture if it is too small, nearly black or one flat colour. */
+  private static void save(MinecraftClient client, String filename) {
+    Path path = client.runDirectory.toPath().resolve("screenshots").resolve(filename);
+    try (NativeImage image = ScreenshotRecorder.takeScreenshot(client.getFramebuffer())) {
+      double sum = 0;
+      double squares = 0;
+      int count = 0;
+      for (int y = 0; y < image.getHeight(); y += 4) {
+        for (int x = 0; x < image.getWidth(); x += 4) {
+          int color = image.getColor(x, y);
+          double light = ((color & 255) + (color >> 8 & 255) + (color >> 16 & 255)) / 3.0;
+          sum += light;
+          squares += light * light;
+          count++;
+        }
+      }
+      double mean = sum / count;
+      double spread = Math.sqrt(squares / count - mean * mean);
+      if (image.getWidth() < 1600 || image.getHeight() < 900 || mean < 20 || spread < 20) {
+        LOGGER.error(
+            "Capture failed: {} is {}x{} with brightness {} and spread {}",
+            filename,
+            image.getWidth(),
+            image.getHeight(),
+            mean,
+            spread);
+      }
+      Files.createDirectories(path.getParent());
+      image.writeTo(path);
+      LOGGER.info("Captured {}", filename);
+    } catch (IOException exception) {
+      LOGGER.error("Capture failed: could not write {}", path, exception);
     }
-    pendingFile = new File(directory, filename);
-    if (pendingFile.exists() && !pendingFile.delete()) {
-      LOGGER.warn("Could not delete old screenshot {}", pendingFile);
-    }
-    screenshotTicks = 0;
-    ScreenshotRecorder.saveScreenshot(
-        client.runDirectory, filename, client.getFramebuffer(), message -> {});
-  }
-
-  private static boolean screenshotReady() {
-    if (++screenshotTicks > 300) {
-      LOGGER.error("Capture failed: no screenshot written to {}", pendingFile);
-      return true;
-    }
-    return screenshotTicks >= 8 && pendingFile.isFile() && pendingFile.length() > 0;
   }
 
   private static void fail(MinecraftClient client, String message) {

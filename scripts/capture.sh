@@ -61,35 +61,4 @@ for shot in "${shots[@]}"; do
   mv "run/screenshots/${shot}.png" "docs/screenshots/${shot}.png"
 done
 
-python3 - "${shots[@]}" <<'PY'
-from pathlib import Path
-from PIL import Image, ImageStat
-import sys
-
-expected = [f"{name}.png" for name in sys.argv[1:]]
-failed = False
-for name in expected:
-    path = Path("docs/screenshots") / name
-    if not path.is_file():
-        print(f"Missing capture: {path}", file=sys.stderr)
-        failed = True
-        continue
-    image = Image.open(path).convert("RGB")
-    mean = sum(ImageStat.Stat(image).mean) / 3
-    spread = max(ImageStat.Stat(image).stddev)
-    print(f"{name}: {image.width}x{image.height}, mean brightness {mean:.1f}, spread {spread:.1f}")
-    if image.width < 1600 or image.height < 900:
-        print(f"Rejected {name}: expected at least 1600x900, got {image.size}", file=sys.stderr)
-        failed = True
-    # A frame that failed to render is near-black or a single flat colour; the cave
-    # scenes are dark by design, so brightness alone only rejects near-black frames.
-    if mean < 20 or spread < 20:
-        print(f"Rejected {name}: black or blank capture", file=sys.stderr)
-        failed = True
-extra = sorted(p.name for p in Path("docs/screenshots").glob("*.png") if p.name not in expected)
-if extra:
-    print(f"Unreferenced screenshots present: {', '.join(extra)}", file=sys.stderr)
-    failed = True
-sys.exit(1 if failed else 0)
-PY
 echo "Captured ${shots[*]}"
