@@ -124,7 +124,7 @@ Cave Curtain has its own client commands:
 
 ## Development
 
-Use JDK 21 and the Gradle wrapper. Run `./gradlew spotlessApply` to format Java. `./gradlew build runGametest` compiles, runs the unit tests and the Fabric gametests, and writes the jar to `build/libs/`. `scripts/capture.sh` starts a client on its own Xvfb display, builds a fresh flat world and rewrites `docs/screenshots/`. `scripts/make_icon.py` rebuilds the icon from the game's textures.
+Use JDK 21 and the Gradle wrapper. Run `./gradlew spotlessApply` to format Java. `./gradlew build runGametest` compiles, runs the unit tests and the Fabric gametests, and writes the jar to `build/libs/`. `scripts/capture.sh` starts a client on its own Xvfb display, builds a fresh flat world and rewrites `docs/screenshots/`. `scripts/make_icon.py` draws the icon.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and test notes. Report security issues through the [security policy](https://github.com/cjber/.github/blob/main/SECURITY.md).
 
