@@ -2,7 +2,7 @@
 
 Five small survival tweaks in one Fabric mod for Minecraft 1.21.1. Each one can be switched off on its own.
 
-- **Right-click harvest.** Right-click a grown crop to collect it and replant it. Works on wheat, carrots, potatoes, beetroot, nether wart and cocoa. Fortune applies, and the new plant uses one seed from the drops.
+- **Right-click harvest.** Right-click a grown crop to collect it and replant it. Works on wheat, carrots, potatoes, beetroot, nether wart and cocoa. Fortune applies, and the new plant takes one seed from the drops when there is one.
 - **Farmland protection.** Jumping or falling on farmland no longer turns it to dirt. Choose whether mobs are covered, or protect only players and mobs wearing Feather Falling boots.
 - **Double doors.** Open one door of a pair and the other opens too. Sneak to open just one. Iron doors still need redstone.
 - **TNT Witness.** Death messages name the player who placed or lit the TNT, through redstone, fire, chain explosions, pistons and TNT minecarts.

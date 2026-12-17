@@ -27,7 +27,8 @@ public final class Harvest {
   public static ActionResult onUseBlock(
       PlayerEntity player, World world, Hand hand, BlockHitResult hit) {
     if (hand != Hand.MAIN_HAND
-        || player.isSpectator()
+        || !player.canModifyBlocks()
+        || !world.canPlayerModifyAt(player, hit.getBlockPos())
         || player.isSneaking()
         || !ConfigFile.get().rightClickHarvest) {
       return ActionResult.PASS;
@@ -65,7 +66,8 @@ public final class Harvest {
       PlayerEntity player) {
     ItemStack tool = player.getMainHandStack();
     List<ItemStack> drops = Block.getDroppedStacks(state, world, pos, null, player, tool);
-    // The new plant costs one seed from the drops, as if the player had replanted it by hand.
+    // The new plant costs one seed from the drops, as if the player had replanted it by hand (when
+    // the drops have no seed, the replant is free).
     Item seed = state.getBlock().getPickStack(world, pos, state).getItem();
     for (ItemStack stack : drops) {
       if (stack.isOf(seed)) {

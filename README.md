@@ -26,7 +26,7 @@ Minecraft Tweaks runs on Minecraft Java Edition 1.21.1 with Java 21, Fabric Load
 
 ## Right-click harvest
 
-Right-click a fully grown crop to collect its drops and leave a fresh plant in its place. It works on wheat, carrots, potatoes, beetroot, nether wart, cocoa and modded crops that use the vanilla crop block. Fortune on your held tool applies, and the new plant costs one seed from the drops, as if you had replanted it by hand. Young crops are left alone, and sneaking skips the harvest so you can still place blocks against a crop.
+Right-click a fully grown crop to collect its drops and leave a fresh plant in its place. It works on wheat, carrots, potatoes, beetroot, nether wart, cocoa and modded crops that use the vanilla crop block. Fortune on your held tool applies, and the new plant takes one seed from the drops when there is one, as if you had replanted it by hand. Young crops are left alone, and sneaking skips the harvest so you can still place blocks against a crop.
 
 ## Farmland protection
 
@@ -86,7 +86,7 @@ Operators change the server tweaks in game with `/tweaks`. Replies are plain tex
 
 | Command | Effect |
 | --- | --- |
-| `/tweaks` | List each server tweak and whether it is on |
+| `/tweaks` or `/tweaks status` | List each server tweak and whether it is on |
 | `/tweaks <tweak> on` or `off` | Switch `tnt_witness`, `right_click_harvest`, `farmland` or `double_doors` and save the file |
 | `/tweaks reload` | Reload `config/minecraft-tweaks.json` |
 

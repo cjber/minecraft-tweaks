@@ -35,7 +35,8 @@ public final class ConfigFile {
       try {
         loaded = TweaksConfig.fromJsonString(Files.readString(PATH));
       } catch (IOException e) {
-        LOGGER.warn("Could not read {}, using defaults", PATH, e);
+        LOGGER.warn("Could not read {}, keeping the current settings", PATH, e);
+        return;
       }
     } else if (Files.exists(CAVE_CURTAIN_PATH)) {
       try {

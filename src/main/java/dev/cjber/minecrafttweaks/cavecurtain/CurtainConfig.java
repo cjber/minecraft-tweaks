@@ -1,7 +1,5 @@
 package dev.cjber.minecrafttweaks.cavecurtain;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
@@ -14,8 +12,6 @@ public final class CurtainConfig {
   public static final int DEFAULT_OPACITY = 255;
   public static final int DEFAULT_FADE_TICKS = 4;
   public static final int MAX_FADE_TICKS = 40;
-
-  private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
   private boolean enabled = true;
   private int color = DEFAULT_COLOR;
@@ -95,10 +91,6 @@ public final class CurtainConfig {
     json.addProperty("opacity", opacity);
     json.addProperty("fade_ticks", fadeTicks);
     return json;
-  }
-
-  public String toJsonString() {
-    return GSON.toJson(toJson()) + System.lineSeparator();
   }
 
   public static CurtainConfig fromJson(JsonObject json) {

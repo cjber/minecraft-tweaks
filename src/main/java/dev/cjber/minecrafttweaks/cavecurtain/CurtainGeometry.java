@@ -21,10 +21,6 @@ public final class CurtainGeometry {
       this.offsetY = offsetY;
       this.offsetZ = offsetZ;
     }
-
-    public boolean vertical() {
-      return offsetY != 0;
-    }
   }
 
   @FunctionalInterface

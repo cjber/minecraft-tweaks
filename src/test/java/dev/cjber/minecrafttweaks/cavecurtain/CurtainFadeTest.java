@@ -1,8 +1,6 @@
 package dev.cjber.minecrafttweaks.cavecurtain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -10,7 +8,6 @@ final class CurtainFadeTest {
   @Test
   void startsInactive() {
     CurtainFade fade = new CurtainFade();
-    assertFalse(fade.active());
     assertEquals(0.0F, fade.factor(4));
   }
 
@@ -18,7 +15,6 @@ final class CurtainFadeTest {
   void fadesInOverConfiguredTicks() {
     CurtainFade fade = new CurtainFade();
     fade.update(true, 4);
-    assertTrue(fade.active());
     assertEquals(0.25F, fade.factor(4));
     fade.update(true, 4);
     assertEquals(0.5F, fade.factor(4));
@@ -44,7 +40,6 @@ final class CurtainFadeTest {
     fade.update(true, 4);
     assertEquals(0.5F, fade.factor(4));
     fade.update(false, 4);
-    assertFalse(fade.active());
     assertEquals(0.0F, fade.factor(4));
     fade.update(true, 4);
     assertEquals(0.25F, fade.factor(4));

@@ -18,10 +18,6 @@ public final class CurtainFade {
     if (ticks < fadeTicks) ticks++;
   }
 
-  public boolean active() {
-    return active;
-  }
-
   public float factor(int fadeTicks) {
     if (!active) return 0.0F;
     if (fadeTicks <= 0) return 1.0F;

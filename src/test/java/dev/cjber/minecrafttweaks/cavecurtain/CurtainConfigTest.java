@@ -81,7 +81,7 @@ final class CurtainConfigTest {
     config.setColorHex("#2b1b3a");
     config.setOpacity(190);
     config.setFadeTicks(10);
-    CurtainConfig loaded = CurtainConfig.fromJsonString(config.toJsonString());
+    CurtainConfig loaded = CurtainConfig.fromJson(config.toJson());
     assertFalse(loaded.isEnabled());
     assertEquals(0x2b1b3a, loaded.getColor());
     assertEquals(190, loaded.getOpacity());
