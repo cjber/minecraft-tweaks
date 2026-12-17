@@ -1,8 +1,6 @@
 package dev.cjber.minecrafttweaks.capture;
 
 import com.mojang.authlib.GameProfile;
-import dev.cjber.minecrafttweaks.glasses.Glasses;
-import dev.emi.trinkets.api.TrinketsApi;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,7 +16,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.option.Perspective;
-import net.minecraft.client.render.chunk.ChunkBuilder;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.tutorial.TutorialStep;
 import net.minecraft.client.util.ScreenshotRecorder;
@@ -27,11 +24,9 @@ import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.Items;
 import net.minecraft.resource.DataConfiguration;
 import net.minecraft.server.integrated.IntegratedServer;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
@@ -74,12 +69,11 @@ public final class CaptureClient implements ClientModInitializer {
               && client.world != null
               && client.player.isAlive();
 
-  /** Spots picked for this seed: a plains village on a hillside with a cave under it. */
+  /** Spots picked for this seed, around a plains village on a hillside. */
   private static final BlockPos FARM = new BlockPos(160, 103, 800);
 
   private static final BlockPos HOUSE = new BlockPos(126, 112, 846);
   private static final BlockPos BLAST = new BlockPos(152, 118, 882);
-  private static final BlockPos CAVE = new BlockPos(166, 62, 855);
 
   private static final List<Step> STEPS = steps();
 
@@ -108,59 +102,128 @@ public final class CaptureClient implements ClientModInitializer {
         new Step(IN_WORLD, client -> server(client, HOUSE, "tp @a ~20 ~25 ~"), 200, true, null));
     steps.add(act(CaptureClient::buildFarm, 40));
     steps.add(act(CaptureClient::buildHouse, 40));
-    // Double doors: one click on one door.
-    steps.add(
-        act(
-            client -> server(client, HOUSE, "gamemode survival @a", "tp @a ~1 ~1 ~3.6 180 10"),
-            60));
-    steps.add(act(CaptureClient::openDoor, 5));
-    steps.add(
-        view(45, HOUSE, "double-doors.png", "gamemode spectator @a", "tp @a ~3.6 ~1.1 ~4 135 10"));
-    // Farmland: animals fall onto the crops first, then Ember lands among them.
-    steps.add(act(CaptureClient::dropAnimals, 30));
-    steps.add(
-        act(
-            client -> {
-              client.options.getFov().setValue(55);
-              client.options.setPerspective(Perspective.THIRD_PERSON_FRONT);
-              server(
-                  client,
-                  FARM,
-                  "execute as @e[tag=capture] run data merge entity @s {NoAI:1b}",
-                  "gamemode survival @a",
-                  "tp @a ~16.5 ~0.95 ~2.5 180 -14");
-            },
-            100));
-    steps.add(act(client -> server(client, FARM, "tp @a ~16.5 ~5 ~2.5 180 -14"), 4));
+    steps.add(act(TunnelScene::build, 40));
+    doorScene(steps);
+    farmlandScene(steps);
+    tntScene(steps);
+    caveScene(steps);
+    glassesScene(steps);
+    return steps;
+  }
+
+  /** Moves the free camera to a view of the player, waits for it to finish loading and saves it. */
+  private static void shoot(List<Step> steps, String shot, int fov, FreeCamera.View view) {
     steps.add(
         new Step(
-            client -> IN_WORLD.test(client) && client.player.isOnGround(),
-            client -> {},
-            2,
-            false,
-            "farmland.png"));
-    steps.add(act(CaptureClient::checkFarmland, 1));
-    // Glasses: the same view with poor sight, then with round glasses on.
+            IN_WORLD,
+            client -> {
+              client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
+              client.options.getFov().setValue(fov);
+              FreeCamera.view = view;
+            },
+            20,
+            true,
+            shot));
+  }
+
+  /** Double doors at golden hour: the player clicks the right-hand door and both swing open. */
+  private static void doorScene(List<Step> steps) {
+    Vec3d stand = Vec3d.of(HOUSE).add(2.6, 1, 2.8);
+    FreeCamera.View eyes =
+        FreeCamera.View.looking(stand.add(0, 1.62, 0), Vec3d.of(HOUSE).add(1.5, 1.6, 1.5));
     steps.add(
-        view(
-            35,
-            FARM,
-            "glasses-off.png",
-            "attribute Ember clearsight:unaided_sight base set 16",
-            "tp @a ~11 ~1 ~-1.5 180 0"));
-    steps.add(act(CaptureClient::wearGlasses, 40));
-    steps.add(new Step(IN_WORLD, client -> {}, 5, true, "glasses.png"));
-    // TNT Witness: the blast kills Ember and the death screen names the builder.
+        act(
+            client ->
+                server(
+                    client,
+                    HOUSE,
+                    "time set 11800",
+                    "gamemode survival @a",
+                    "tp @a %.2f %.2f %.2f %.1f %.1f"
+                        .formatted(stand.x, stand.y, stand.z, eyes.yaw(), eyes.pitch())),
+            60));
+    steps.add(
+        new Step(
+            client -> IN_WORLD.test(client) && client.player.squaredDistanceTo(stand) < 0.01,
+            CaptureClient::openDoor,
+            5,
+            false,
+            null));
+    shoot(
+        steps,
+        "double-doors-a.png",
+        55,
+        FreeCamera.View.looking(
+            Vec3d.of(HOUSE).add(-2.8, 2.6, 7.5), Vec3d.of(HOUSE).add(1, 2.2, 1.5)));
+    shoot(
+        steps,
+        "double-doors-b.png",
+        50,
+        FreeCamera.View.looking(
+            Vec3d.of(HOUSE).add(0.8, 1.9, 9.5), Vec3d.of(HOUSE).add(1, 2.5, 1.5)));
+  }
+
+  /**
+   * Where the player lands on each carrot bed, as offsets from {@link #FARM}: the left bed with
+   * farmland protection switched off, then the right bed with it on. The player stays on the last
+   * spot.
+   */
+  private static final int[][] OFF_LANDINGS = {{1, 1}, {3, 5}, {5, 1}, {7, 5}};
+
+  private static final int[][] ON_LANDINGS = {{20, 5}, {18, 1}, {16, 5}, {14, 1}};
+
+  /** Farmland protection: the same landings on two matching beds, with the tweak off and on. */
+  private static void farmlandScene(List<Step> steps) {
+    steps.add(
+        act(
+            client ->
+                server(client, FARM, "time set 1500", "kill @e[type=item]", "tweaks farmland off"),
+            5));
+    for (int[] spot : OFF_LANDINGS) land(steps, spot);
+    steps.add(act(client -> server(client, FARM, "tweaks farmland on"), 5));
+    for (int[] spot : ON_LANDINGS) land(steps, spot);
+    steps.add(act(CaptureClient::checkFarmland, 1));
+    steps.add(act(client -> server(client, FARM, "kill @e[type=item]"), 10));
+    shoot(
+        steps,
+        "farmland-a.png",
+        60,
+        FreeCamera.View.looking(Vec3d.of(FARM).add(10.5, 10, 17), Vec3d.of(FARM).add(10.5, 0, 3)));
+    shoot(
+        steps,
+        "farmland-b.png",
+        60,
+        FreeCamera.View.looking(Vec3d.of(FARM).add(23, 4.5, 11), Vec3d.of(FARM).add(9, 0.5, 3)));
+  }
+
+  /** Drops the player onto one spot of a bed from five blocks up, facing the other bed. */
+  private static void land(List<Step> steps, int[] spot) {
+    steps.add(
+        act(
+            client ->
+                server(client, FARM, "tp @a ~%d.5 ~5 ~%d.5 90 15".formatted(spot[0], spot[1])),
+            2));
+    steps.add(
+        new Step(
+            client -> IN_WORLD.test(client) && landed(client, spot), client -> {}, 8, false, null));
+  }
+
+  private static boolean landed(MinecraftClient client, int[] spot) {
+    return client.player.isOnGround()
+        && Math.abs(client.player.getX() - FARM.getX() - spot[0] - 0.5) < 0.1
+        && Math.abs(client.player.getZ() - FARM.getZ() - spot[1] - 0.5) < 0.1
+        && client.player.getY() < FARM.getY() + 1.5;
+  }
+
+  /** TNT Witness at dusk on the hill above the village: the death screen names the builder. */
+  private static void tntScene(List<Step> steps) {
     steps.add(
         act(
             client -> {
+              FreeCamera.view = null;
               client.options.setPerspective(Perspective.FIRST_PERSON);
               client.options.getFov().setValue(70);
-              server(
-                  client,
-                  BLAST,
-                  "attribute Ember clearsight:unaided_sight base set 0",
-                  "tp @a ~0.5 ~1 ~3.8 180 14");
+              server(client, BLAST, "time set 12600", "tp @a ~0.5 ~1 ~3.8 180 6");
             },
             100));
     steps.add(act(CaptureClient::placeTnt, 0));
@@ -178,32 +241,59 @@ public final class CaptureClient implements ClientModInitializer {
             40,
             false,
             null));
-    // Cave Curtain: one camera, the next chunk unloaded on the client, the curtain off and then on.
+  }
+
+  /** Cave Curtain: the mine tunnel with the curtain off and then on, from two spots. */
+  private static void caveScene(List<Step> steps) {
     steps.add(act(client -> client.player.networkHandler.sendChatCommand("cavecurtain off"), 0));
-    steps.add(view(70, CAVE, null, "gamemode spectator @a", "tp @a ~0.5 ~-0.1 ~0.5 -90 3"));
     steps.add(
-        act(
-            client ->
-                server(
-                    client,
-                    CAVE,
-                    "setblock ~3 ~-1 ~-2 torch",
-                    "setblock ~3 ~-1 ~3 torch",
-                    "setblock ~3 ~1 ~8 torch",
-                    "setblock ~7 ~2 ~-4 torch",
-                    "setblock ~8 ~ ~1 torch",
-                    "setblock ~8 ~ ~6 torch"),
-            40));
-    steps.add(
-        new Step(IN_WORLD, CaptureClient::unloadNextChunk, 20, false, "cave-curtain-off.png"));
+        view(
+            70,
+            TunnelScene.END,
+            null,
+            "gamemode spectator @a",
+            "time set 6000",
+            "tp @a ~-9.5 ~1 ~0.5 90 0"));
+    steps.add(new Step(IN_WORLD, TunnelScene::unloadAhead, 20, false, "cave-curtain-off-a.png"));
+    steps.add(curtain("on", "cave-curtain-a.png"));
+    steps.add(curtain("off", null));
     steps.add(
         new Step(
             IN_WORLD,
-            client -> client.player.networkHandler.sendChatCommand("cavecurtain on"),
-            20,
+            client -> server(client, TunnelScene.END, "tp @a ~-5.5 ~1.3 ~-1.2 93 2"),
+            30,
             false,
-            "cave-curtain.png"));
-    return steps;
+            "cave-curtain-off-b.png"));
+    steps.add(curtain("on", "cave-curtain-b.png"));
+  }
+
+  private static Step curtain(String state, String shot) {
+    return new Step(
+        IN_WORLD,
+        client -> client.player.networkHandler.sendChatCommand("cavecurtain " + state),
+        20,
+        false,
+        shot);
+  }
+
+  /** Glasses on the ridge at sunrise: poor sight without them, then round glasses on. */
+  private static void glassesScene(List<Step> steps) {
+    steps.add(
+        new Step(
+            IN_WORLD,
+            client -> server(client, GlassesScene.RIDGE, "gamemode spectator @a", "tp @a ~ ~25 ~"),
+            200,
+            true,
+            null));
+    steps.add(act(GlassesScene::frame, 60));
+    steps.add(new Step(IN_WORLD, client -> {}, 5, true, "glasses-off-a.png"));
+    steps.add(
+        new Step(IN_WORLD, client -> GlassesScene.view(client, 1), 10, true, "glasses-off-b.png"));
+    steps.add(act(GlassesScene::wear, 40));
+    steps.add(
+        new Step(IN_WORLD, client -> GlassesScene.view(client, 0), 10, true, "glasses-a.png"));
+    steps.add(
+        new Step(IN_WORLD, client -> GlassesScene.view(client, 1), 10, true, "glasses-b.png"));
   }
 
   /**
@@ -386,7 +476,7 @@ public final class CaptureClient implements ClientModInitializer {
         "gamemode spectator @a");
   }
 
-  /** Two fenced plots beside a path. The site is the ground under the first plot's near corner. */
+  /** Two matching carrot beds beside a path. The site is the ground under the left bed's corner. */
   private static void buildFarm(MinecraftClient client) {
     server(
         client,
@@ -394,18 +484,17 @@ public final class CaptureClient implements ClientModInitializer {
         "fill ~-3 ~1 ~-5 ~23 ~9 ~10 air",
         "fill ~-2 ~-3 ~-1 ~22 ~-1 ~9 dirt",
         "fill ~-2 ~ ~-4 ~22 ~ ~9 grass_block",
-        // Wheat either side of a water channel.
+        // Ripe carrots either side of a water channel, in two beds.
         "fill ~-1 ~ ~-1 ~9 ~ ~7 oak_log[axis=x]",
         "fill ~0 ~ ~0 ~8 ~ ~6 farmland[moisture=7]",
         "fill ~0 ~ ~3 ~8 ~ ~3 water",
-        "fill ~0 ~1 ~0 ~8 ~1 ~2 wheat[age=7]",
-        "fill ~0 ~1 ~4 ~8 ~1 ~6 wheat[age=7]",
-        // Young carrots and potatoes.
+        "fill ~0 ~1 ~0 ~8 ~1 ~2 carrots[age=7]",
+        "fill ~0 ~1 ~4 ~8 ~1 ~6 carrots[age=7]",
         "fill ~12 ~ ~-1 ~21 ~ ~7 oak_log[axis=x]",
         "fill ~13 ~ ~0 ~20 ~ ~6 farmland[moisture=7]",
-        "fill ~13 ~ ~5 ~20 ~ ~5 water",
-        "fill ~13 ~1 ~0 ~20 ~1 ~4 carrots[age=4]",
-        "fill ~13 ~1 ~6 ~20 ~1 ~6 potatoes[age=7]",
+        "fill ~13 ~ ~3 ~20 ~ ~3 water",
+        "fill ~13 ~1 ~0 ~20 ~1 ~2 carrots[age=7]",
+        "fill ~13 ~1 ~4 ~20 ~1 ~6 carrots[age=7]",
         // Path, fence, scarecrow and hay.
         "fill ~10 ~ ~-4 ~11 ~ ~9 dirt_path",
         "fill ~-1 ~1 ~8 ~9 ~1 ~8 oak_fence",
@@ -498,42 +587,32 @@ public final class CaptureClient implements ClientModInitializer {
   }
 
   private static void openDoor(MinecraftClient client) {
-    BlockPos pos = HOUSE.add(0, 1, 1);
+    BlockPos pos = HOUSE.add(1, 1, 1);
     BlockHitResult hit =
         new BlockHitResult(Vec3d.ofCenter(pos).add(0, 0, -0.3), Direction.SOUTH, pos, false);
     client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, hit);
   }
 
-  private static void dropAnimals(MinecraftClient client) {
-    server(
-        client,
-        FARM,
-        "kill @e[type=item]",
-        "summon cow ~14.5 ~5 ~4 {Tags:[capture],Rotation:[150f,0f]}",
-        "summon sheep ~19 ~5 ~3.5 {Tags:[capture],Rotation:[215f,0f]}");
-  }
-
-  /** The caption says every plant survived, so the capture fails if one block was trampled. */
+  /**
+   * The caption compares the beds, so the capture fails unless every switched-off landing trampled
+   * its block and the right bed is whole.
+   */
   private static void checkFarmland(MinecraftClient client) {
-    for (BlockPos pos : BlockPos.iterate(FARM.add(13, 0, 0), FARM.add(20, 0, 4))) {
-      if (!client.world.getBlockState(pos).isOf(Blocks.FARMLAND)
-          || !client.world.getBlockState(pos.up()).isOf(Blocks.CARROTS)) {
-        LOGGER.error("Capture failed: the landing changed the field at {}", pos);
+    for (int[] spot : OFF_LANDINGS) {
+      BlockPos pos = FARM.add(spot[0], 0, spot[1]);
+      if (!client.world.getBlockState(pos).isOf(Blocks.DIRT)) {
+        fail(client, "the landing at " + pos + " with protection off did not trample it");
+        return;
       }
     }
-  }
-
-  private static void wearGlasses(MinecraftClient client) {
-    IntegratedServer server = client.getServer();
-    server.executeSync(() -> {
-      ServerPlayerEntity ember = server.getPlayerManager().getPlayerList().get(0);
-      TrinketsApi.getTrinketComponent(ember)
-          .orElseThrow()
-          .getInventory()
-          .get("head")
-          .get("face")
-          .setStack(0, new ItemStack(Glasses.ROUND));
-    });
+    for (BlockPos pos : BlockPos.iterate(FARM.add(13, 0, 0), FARM.add(20, 0, 6))) {
+      if (pos.getZ() == FARM.getZ() + 3) continue;
+      if (!client.world.getBlockState(pos).isOf(Blocks.FARMLAND)
+          || !client.world.getBlockState(pos.up()).isOf(Blocks.CARROTS)) {
+        fail(client, "the landing with protection on changed the bed at " + pos);
+        return;
+      }
+    }
   }
 
   /**
@@ -559,15 +638,6 @@ public final class CaptureClient implements ClientModInitializer {
             server.getOverworld().getBlockState(BLAST));
       }
     });
-  }
-
-  /** Drops the chunk east of the cave camera on the client, as if it had not arrived yet. */
-  private static void unloadNextChunk(MinecraftClient client) {
-    ChunkPos next = new ChunkPos((CAVE.getX() >> 4) + 1, CAVE.getZ() >> 4);
-    client.world.getChunkManager().unload(next);
-    for (ChunkBuilder.BuiltChunk section : client.worldRenderer.builtChunks) {
-      if (new ChunkPos(section.getOrigin()).equals(next)) section.delete();
-    }
   }
 
   private static void respawn(MinecraftClient client) {

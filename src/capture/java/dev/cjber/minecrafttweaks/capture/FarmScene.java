@@ -32,18 +32,14 @@ public final class FarmScene {
   static final BlockPos SITE = new BlockPos(84, 65, 2046);
 
   /** Above the near end of the strip, looking along it to the house and the setting sun. */
-  private static final Camera VIEW = new Camera(Vec3d.of(SITE).add(3, 4.5, 4), 112, 11);
-
-  public record Camera(Vec3d pos, float yaw, float pitch) {}
-
-  /** The free camera, or null for the player's own. */
-  public static Camera camera;
+  private static final FreeCamera.View VIEW =
+      new FreeCamera.View(Vec3d.of(SITE).add(3, 4.5, 4), 112, 11);
 
   private FarmScene() {}
 
   /** The red light just before the sun goes down. */
   static void frame(MinecraftClient client) {
-    camera = VIEW;
+    FreeCamera.view = VIEW;
     client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
     client.options.getFov().setValue(62);
     CaptureClient.server(client, SITE, "time set 12800");
@@ -51,7 +47,7 @@ public final class FarmScene {
 
   /** Back to the player's own eyes at noon, with nothing in their pockets. */
   static void leave(MinecraftClient client) {
-    camera = null;
+    FreeCamera.view = null;
     client.options.setPerspective(Perspective.FIRST_PERSON);
     client.player.getInventory().selectedSlot = 0;
     CaptureClient.server(client, SITE, "clear @a", "time set noon", "gamemode spectator @a");
