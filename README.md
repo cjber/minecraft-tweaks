@@ -107,7 +107,7 @@ Cave Curtain has its own client commands:
 - Needs Fabric API. Server tweaks work with vanilla clients.
 - If you use another harvest, door or trampling mod, switch off the matching section here so the two do not both act on one click.
 - Cave Curtain draws on the vanilla terrain renderer. Renderer replacements such as Sodium may show no curtain.
-- Replaces the stand-alone Cave Curtain and TNT Witness mods. Remove those jars when you install this one. The Cave Curtain settings move from `config/cave-curtain.json` to the `cave_curtain` section.
+- Replaces the stand-alone Cave Curtain and TNT Witness mods. Remove those jars when you install this one. On first launch, settings from `config/cave-curtain.json` are copied into the `cave_curtain` section.
 
 ## Development
 

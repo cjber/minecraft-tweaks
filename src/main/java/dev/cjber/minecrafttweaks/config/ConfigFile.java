@@ -1,5 +1,6 @@
 package dev.cjber.minecrafttweaks.config;
 
+import dev.cjber.minecrafttweaks.cavecurtain.CurtainConfig;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -15,6 +16,9 @@ public final class ConfigFile {
   private static final Logger LOGGER = LoggerFactory.getLogger("minecrafttweaks");
   private static final Path PATH =
       FabricLoader.getInstance().getConfigDir().resolve("minecraft-tweaks.json");
+  // Written by the stand-alone Cave Curtain mod; read once when this mod's own file is missing.
+  private static final Path CAVE_CURTAIN_PATH =
+      FabricLoader.getInstance().getConfigDir().resolve("cave-curtain.json");
 
   private static volatile TweaksConfig config = new TweaksConfig();
 
@@ -32,6 +36,13 @@ public final class ConfigFile {
         loaded = TweaksConfig.fromJsonString(Files.readString(PATH));
       } catch (IOException e) {
         LOGGER.warn("Could not read {}, using defaults", PATH, e);
+      }
+    } else if (Files.exists(CAVE_CURTAIN_PATH)) {
+      try {
+        loaded.caveCurtain = CurtainConfig.fromJsonString(Files.readString(CAVE_CURTAIN_PATH));
+        LOGGER.info("Copied Cave Curtain settings from {}", CAVE_CURTAIN_PATH);
+      } catch (IOException e) {
+        LOGGER.warn("Could not read {}", CAVE_CURTAIN_PATH, e);
       }
     }
     config = loaded;

@@ -18,7 +18,7 @@ Everything lives in `config/minecraft-tweaks.json`. Operators can switch the ser
 
 ## Moving from Cave Curtain or TNT Witness
 
-This mod replaces both. Remove the old jar. TNT owners saved by TNT Witness carry over. Cave Curtain settings move into the `cave_curtain` section of the new config file.
+This mod replaces both. Remove the old jar. TNT owners saved by TNT Witness carry over. Cave Curtain settings are copied into the new config file on first launch.
 
 ## Compatibility
 
