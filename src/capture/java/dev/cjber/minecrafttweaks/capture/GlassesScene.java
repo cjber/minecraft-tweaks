@@ -16,17 +16,18 @@ import net.minecraft.world.Heightmap;
 /**
  * Glasses: the hill above the village on a clear morning. The player has poor sight, so the fog
  * closes in a few blocks away and hides the cottage below until they put round glasses on. The
- * camera stands behind the player's shoulder, looking down at the cottage with them.
+ * camera stands behind the player's shoulder looking down at the cottage, with the player turned to
+ * show their face in profile.
  */
 final class GlassesScene {
   /** On the hill, beside the TNT crater. The player stands on the nearest open grass. */
   static final BlockPos HILL = new BlockPos(149, 118, 888);
 
-  /** The cottage's front doors, which the player looks towards. */
+  /** The cottage's front doors, which the camera looks towards past the player's profile. */
   private static final Vec3d COTTAGE = new Vec3d(127, 114, 847.5);
 
   /** The prescription: how far the player sees clearly without glasses, in blocks. */
-  private static final int SIGHT = 16;
+  private static final int SIGHT = 24;
 
   private static FreeCamera.View[] views;
 
@@ -61,7 +62,8 @@ final class GlassesScene {
         "gamemode survival @a",
         "time set 1000",
         "attribute @p clearsight:unaided_sight base set " + SIGHT,
-        "tp @a ~0.5 ~ ~0.5 %.0f 10".formatted(yaw - 25));
+        "kill @e[type=item]",
+        "tp @a ~0.5 ~ ~0.5 %.0f 10".formatted(yaw + 60));
     view(client, 0);
   }
 

@@ -76,16 +76,18 @@ public final class CaptureClient implements ClientModInitializer {
   private static final BlockPos BLAST = new BlockPos(152, 118, 882);
 
   /**
-   * Where the player lands on each carrot bed, as offsets from {@link #FARM}: the left bed with
-   * farmland protection switched off, then the right bed with it on. The player stays on the last
-   * spot.
+   * Where the player lands on each carrot bed, as offsets from {@link #FARM}: along both edge rows
+   * of the left bed with farmland protection switched off, then of the right bed with it on. The
+   * player stays on the last spot.
    */
   private static final int[][] OFF_LANDINGS = {
-    {1, 5}, {3, 5}, {5, 5}, {7, 5}, {2, 1}, {4, 1}, {6, 1}, {8, 1}
+    {0, 6}, {1, 6}, {2, 6}, {3, 6}, {4, 6}, {5, 6}, {6, 6}, {7, 6}, {8, 6}, {8, 0}, {7, 0}, {6, 0},
+    {5, 0}, {4, 0}, {3, 0}, {2, 0}, {1, 0}, {0, 0}
   };
 
   private static final int[][] ON_LANDINGS = {
-    {20, 1}, {18, 1}, {16, 1}, {14, 1}, {19, 5}, {17, 5}, {15, 5}, {13, 5}
+    {20, 6}, {19, 6}, {18, 6}, {17, 6}, {16, 6}, {15, 6}, {14, 6}, {13, 6}, {13, 0}, {14, 0},
+    {15, 0}, {16, 0}, {17, 0}, {18, 0}, {19, 0}, {20, 0}
   };
 
   private static final List<Step> STEPS = steps();
@@ -192,8 +194,7 @@ public final class CaptureClient implements ClientModInitializer {
         steps,
         "farmland-b.png",
         70,
-        FreeCamera.View.looking(
-            Vec3d.of(FARM).add(10.5, 6, -7.5), Vec3d.of(FARM).add(10.5, 0, 3.5)));
+        FreeCamera.View.looking(Vec3d.of(FARM).add(10.5, 5, -5), Vec3d.of(FARM).add(10.5, 0, 3.5)));
   }
 
   /** Drops the player onto one spot of a bed from five blocks up, facing the other bed. */
@@ -261,14 +262,14 @@ public final class CaptureClient implements ClientModInitializer {
             "gamemode spectator @a",
             "attribute @p clearsight:unaided_sight base set 0",
             "time set 6000",
-            "tp @a ~-14.5 ~1 ~0.5 90 2"));
+            "tp @a ~-16.5 ~1 ~0.5 90 2"));
     steps.add(new Step(IN_WORLD, TunnelScene::unloadAhead, 20, false, "cave-curtain-off-a.png"));
     steps.add(curtain("on", "cave-curtain-a.png"));
     steps.add(curtain("off", null));
     steps.add(
         new Step(
             IN_WORLD,
-            client -> server(client, TunnelScene.END, "tp @a ~-12.5 ~1.4 ~-1.3 96 4"),
+            client -> server(client, TunnelScene.END, "tp @a ~-15.5 ~1.6 ~1.2 84 6"),
             30,
             false,
             "cave-curtain-off-b.png"));
