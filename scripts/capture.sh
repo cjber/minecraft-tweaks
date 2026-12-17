@@ -80,8 +80,10 @@ for name in expected:
     if image.width < 1600 or image.height < 900:
         print(f"Rejected {name}: expected at least 1600x900, got {image.size}", file=sys.stderr)
         failed = True
-    if mean < 45 or spread < 20:
-        print(f"Rejected {name}: dark or blank capture", file=sys.stderr)
+    # A frame that failed to render is near-black or a single flat colour; the cave
+    # scenes are dark by design, so brightness alone only rejects near-black frames.
+    if mean < 20 or spread < 20:
+        print(f"Rejected {name}: black or blank capture", file=sys.stderr)
         failed = True
 extra = sorted(p.name for p in Path("docs/screenshots").glob("*.png") if p.name not in expected)
 if extra:
