@@ -14,7 +14,7 @@
   "item.clearsight.round_glasses": "Round Glasses",
   "item.clearsight.square_glasses": "Square Glasses",
   "item.clearsight.half_moon_glasses": "Half-Moon Glasses",
-  "tooltip.clearsight.glasses": "Clears Blindness while worn in the face slot",
+  "tooltip.clearsight.glasses": "Worn in the face slot",
   "attribute.name.clearsight.unaided_sight": "Unaided Sight Distance",
   "effect.clearsight.unaided_blindness": "Unaided Blindness",
   "advancements.clearsight.root.title": "Clearsight",

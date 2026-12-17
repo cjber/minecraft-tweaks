@@ -119,27 +119,34 @@ public final class GlassesTests implements FabricGameTest {
     test.assertFalse(player.hasStatusEffect(StatusEffects.BLINDNESS), "Blindness cured");
     var advancement = test.getWorld().getServer().getAdvancementLoader().get(id("second_sight"));
     test.assertTrue(advancement != null, "Second Sight exists");
-    var prog = player.getAdvancementTracker().getProgress(advancement);
-    boolean viaTrigger = prog.isDone();
-    boolean granted = player.getAdvancementTracker().grantCriterion(advancement, "cured_blindness");
     test.assertTrue(
-        viaTrigger,
-        "Second Sight; after grant done="
-            + prog.isDone()
-            + " anyObtained="
-            + prog.isAnyObtained()
-            + " unobtained="
-            + com.google.common.collect.Lists.newArrayList(prog.getUnobtainedCriteria())
-            + " reqs="
-            + advancement.value().requirements().getLength()
-            + " crit="
-            + advancement.value().criteria().keySet()
-            + " granted="
-            + granted
-            + " fresh="
-            + player.getAdvancementTracker().getProgress(advancement).isDone()
-            + " owner="
-            + player.getClass());
+        player.getAdvancementTracker().getProgress(advancement).isDone(), "Second Sight awarded");
+    test.complete();
+  }
+
+  @GameTest(templateName = EMPTY_STRUCTURE)
+  public void prescriptionSurvivesDeath(TestContext test) {
+    var oldPlayer = Players.named(test, "Glasses");
+    var newPlayer = Players.named(test, "Glasses");
+    oldPlayer.getAttributeInstance(UnaidedSight.ATTRIBUTE).setBaseValue(12);
+    net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.COPY_FROM
+        .invoker()
+        .copyFromPlayer(oldPlayer, newPlayer, false);
+    test.assertTrue(newPlayer.getAttributeValue(UnaidedSight.ATTRIBUTE) == 12.0, "Kept on respawn");
+    test.complete();
+  }
+
+  @GameTest(templateName = EMPTY_STRUCTURE)
+  public void wanderingTraderSellsRoundGlasses(TestContext test) {
+    var trader =
+        new net.minecraft.entity.passive.WanderingTraderEntity(
+            net.minecraft.entity.EntityType.WANDERING_TRADER, test.getWorld());
+    boolean sold = false;
+    for (var factory : net.minecraft.village.TradeOffers.WANDERING_TRADER_TRADES.get(1)) {
+      var offer = factory.create(trader, test.getWorld().getRandom());
+      sold |= offer != null && offer.getSellItem().isOf(Glasses.ROUND);
+    }
+    test.assertTrue(sold, "Round glasses are on offer");
     test.complete();
   }
 
