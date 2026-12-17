@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "minecrafttweaks",
+  "version": "${version}",
+  "name": "Minecraft Tweaks",
+  "description": "Small switchable tweaks: a cave sky curtain, TNT blame in death messages, right-click harvest, farmland that survives jumps and double doors that open together.",
+  "authors": ["Cillian Berragan"],
+  "contact": {
+    "sources": "https://github.com/cjber/minecraft-tweaks",
+    "issues": "https://github.com/cjber/minecraft-tweaks/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/minecrafttweaks/icon.png",
+  "environment": "*",
+  "accessWidener": "minecrafttweaks.accesswidener",
+  "entrypoints": {
+    "main": ["dev.cjber.minecrafttweaks.MinecraftTweaks"],
+    "client": ["dev.cjber.minecrafttweaks.client.CaveCurtainClient"]
+  },
+  "mixins": ["minecrafttweaks.mixins.json"],
+  "depends": {"fabricloader": ">=0.20.1", "fabric-api": "*", "minecraft": "1.21.1", "java": ">=21"}
+}
