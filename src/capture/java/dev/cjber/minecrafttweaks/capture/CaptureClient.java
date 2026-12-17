@@ -115,8 +115,9 @@ public final class CaptureClient implements ClientModInitializer {
     doorScene(steps);
     farmlandScene(steps);
     tntScene(steps);
-    caveScene(steps);
     glassesScene(steps);
+    // Last, since dropping the chunk deletes its built sections and nothing may render them again.
+    caveScene(steps);
     return steps;
   }
 
@@ -245,13 +246,21 @@ public final class CaptureClient implements ClientModInitializer {
 
   /** Cave Curtain: the mine tunnel with the curtain off and then on, from two spots. */
   private static void caveScene(List<Step> steps) {
-    steps.add(act(client -> client.player.networkHandler.sendChatCommand("cavecurtain off"), 0));
+    steps.add(
+        act(
+            client -> {
+              FreeCamera.view = null;
+              client.options.setPerspective(Perspective.FIRST_PERSON);
+              client.player.networkHandler.sendChatCommand("cavecurtain off");
+            },
+            0));
     steps.add(
         view(
             70,
             TunnelScene.END,
             null,
             "gamemode spectator @a",
+            "attribute @p clearsight:unaided_sight base set 0",
             "time set 6000",
             "tp @a ~-9.5 ~1 ~0.5 90 0"));
     steps.add(new Step(IN_WORLD, TunnelScene::unloadAhead, 20, false, "cave-curtain-off-a.png"));
