@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.DeathScreen;
+import net.minecraft.client.option.ParticlesMode;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.tutorial.TutorialStep;
@@ -76,21 +77,24 @@ public final class CaptureClient implements ClientModInitializer {
   private static final BlockPos BLAST = new BlockPos(152, 118, 882);
 
   /**
-   * Where the player lands on each carrot bed, as offsets from {@link #FARM}: scattered over the
-   * left bed with farmland protection switched off, then over the right bed with it on. The player
-   * stays on the last spot, in the middle of the right bed.
+   * Where the player lands on each carrot bed, as offsets from {@link #FARM}: a lane walked through
+   * the left bed from front to back, landed with farmland protection off, then the same lane
+   * mirrored on the right bed with it on.
    */
   private static final int[][] OFF_LANDINGS = {
-    {0, 6}, {2, 5}, {3, 6}, {5, 5}, {6, 6}, {8, 5}, {1, 4}, {4, 4}, {7, 4}, {1, 2}, {4, 1}, {6, 2},
-    {8, 0}, {2, 0}
+    {6, 6}, {7, 6}, {6, 5}, {5, 5}, {5, 4}, {6, 4}, {6, 2}, {7, 2}, {7, 1}, {6, 1}, {6, 0}, {5, 0}
   };
 
-  private static final int[][] ON_LANDINGS = {
-    {20, 6}, {18, 5}, {17, 6}, {15, 5}, {14, 6}, {13, 4}, {19, 4}, {20, 1}, {18, 2}, {15, 1},
-    {13, 0}, {14, 2}, {19, 0}, {16, 4}
-  };
+  private static final int[][] ON_LANDINGS = mirrored(OFF_LANDINGS);
 
   private static final List<Step> STEPS = steps();
+
+  /** The spots reflected across the path, from the left bed onto the right one. */
+  private static int[][] mirrored(int[][] spots) {
+    int[][] out = new int[spots.length][];
+    for (int i = 0; i < spots.length; i++) out[i] = new int[] {21 - spots[i][0], spots[i][1]};
+    return out;
+  }
 
   private static Step act(Consumer<MinecraftClient> action, int delay) {
     return new Step(IN_WORLD, action, delay, false, null);
@@ -173,7 +177,10 @@ public final class CaptureClient implements ClientModInitializer {
             Vec3d.of(HOUSE).add(-2.8, 2.6, 7.5), Vec3d.of(HOUSE).add(1, 2.2, 1.5)));
   }
 
-  /** Farmland protection: the same landings on two matching beds, with the tweak off and on. */
+  /**
+   * Farmland protection: the same lane of landings on two matching beds, with the tweak off and on,
+   * then the player walks across the intact right bed.
+   */
   private static void farmlandScene(List<Step> steps) {
     steps.add(
         act(
@@ -187,17 +194,27 @@ public final class CaptureClient implements ClientModInitializer {
     steps.add(act(client -> server(client, FARM, "kill @e[type=item]"), 10));
     shoot(
         steps,
-        "farmland-a.png",
+        null,
         70,
-        FreeCamera.View.looking(Vec3d.of(FARM).add(10.5, 5, 12.5), Vec3d.of(FARM).add(10.5, 0, 3)));
-    shoot(
-        steps,
-        "farmland-b.png",
-        70,
-        FreeCamera.View.looking(Vec3d.of(FARM).add(10.5, 5, -5), Vec3d.of(FARM).add(10.5, 0, 3.5)));
+        FreeCamera.View.looking(Vec3d.of(FARM).add(10.5, 4, 12), Vec3d.of(FARM).add(10.5, 0, 2.5)));
+    int[] start = {17, 5};
+    steps.add(
+        act(
+            client ->
+                server(client, FARM, "tp @a ~%d.5 ~1 ~%d.5 90 0".formatted(start[0], start[1])),
+            2));
+    // Walking does not trample farmland, so the bed stays as the check left it.
+    steps.add(
+        new Step(
+            client -> IN_WORLD.test(client) && landed(client, start),
+            client -> client.options.forwardKey.setPressed(true),
+            6,
+            false,
+            "farmland.png"));
+    steps.add(act(client -> client.options.forwardKey.setPressed(false), 5));
   }
 
-  /** Drops the player onto one spot of a bed from five blocks up, facing the other bed. */
+  /** Drops the player onto one spot of a bed from five blocks up. */
   private static void land(List<Step> steps, int[] spot) {
     steps.add(
         act(
@@ -224,6 +241,8 @@ public final class CaptureClient implements ClientModInitializer {
               FreeCamera.view = null;
               client.options.setPerspective(Perspective.FIRST_PERSON);
               client.options.getFov().setValue(70);
+              // The blast's smoke would drift across the death screen.
+              client.options.getParticles().setValue(ParticlesMode.MINIMAL);
               server(client, BLAST, "time set 12600", "tp @a ~0.5 ~1 ~3.8 180 6");
             },
             100));
@@ -244,7 +263,7 @@ public final class CaptureClient implements ClientModInitializer {
             null));
   }
 
-  /** Cave Curtain: the mine tunnel with the curtain off and then on, from two spots. */
+  /** Cave Curtain: the mine tunnel with the curtain off and then on. */
   private static void caveScene(List<Step> steps) {
     steps.add(
         act(
@@ -263,26 +282,14 @@ public final class CaptureClient implements ClientModInitializer {
             "attribute @p clearsight:unaided_sight base set 0",
             "time set 6000",
             "tp @a ~-16.5 ~1 ~0.5 90 2"));
-    steps.add(new Step(IN_WORLD, TunnelScene::unloadAhead, 20, false, "cave-curtain-off-a.png"));
-    steps.add(curtain("on", "cave-curtain-a.png"));
-    steps.add(curtain("off", null));
+    steps.add(new Step(IN_WORLD, TunnelScene::unloadAhead, 20, false, "cave-curtain-off.png"));
     steps.add(
         new Step(
             IN_WORLD,
-            client -> server(client, TunnelScene.END, "tp @a ~-15.5 ~1.6 ~1.2 84 6"),
-            30,
+            client -> client.player.networkHandler.sendChatCommand("cavecurtain on"),
+            20,
             false,
-            "cave-curtain-off-b.png"));
-    steps.add(curtain("on", "cave-curtain-b.png"));
-  }
-
-  private static Step curtain(String state, String shot) {
-    return new Step(
-        IN_WORLD,
-        client -> client.player.networkHandler.sendChatCommand("cavecurtain " + state),
-        20,
-        false,
-        shot);
+            "cave-curtain.png"));
   }
 
   /** Glasses on the hill above the village: poor sight without them, then round glasses on. */
@@ -295,14 +302,8 @@ public final class CaptureClient implements ClientModInitializer {
             true,
             null));
     steps.add(act(GlassesScene::frame, 60));
-    steps.add(new Step(IN_WORLD, client -> {}, 5, true, "glasses-off-a.png"));
-    steps.add(
-        new Step(IN_WORLD, client -> GlassesScene.view(client, 1), 10, true, "glasses-off-b.png"));
-    steps.add(act(GlassesScene::wear, 40));
-    steps.add(
-        new Step(IN_WORLD, client -> GlassesScene.view(client, 0), 10, true, "glasses-a.png"));
-    steps.add(
-        new Step(IN_WORLD, client -> GlassesScene.view(client, 1), 10, true, "glasses-b.png"));
+    steps.add(new Step(IN_WORLD, client -> {}, 5, true, "glasses-off.png"));
+    steps.add(new Step(IN_WORLD, GlassesScene::wear, 40, true, "glasses.png"));
   }
 
   /**
@@ -490,36 +491,36 @@ public final class CaptureClient implements ClientModInitializer {
     server(
         client,
         FARM,
-        "fill ~-3 ~1 ~-5 ~23 ~9 ~10 air",
-        "fill ~-2 ~-3 ~-1 ~22 ~-1 ~9 dirt",
-        "fill ~-2 ~ ~-4 ~22 ~ ~9 grass_block",
+        "fill ~-6 ~1 ~-5 ~27 ~9 ~14 air",
+        "fill ~-6 ~-3 ~-5 ~27 ~-1 ~14 dirt",
+        "fill ~-6 ~ ~-5 ~27 ~ ~14 grass_block",
         // Ripe carrots either side of a water channel, in two beds.
-        "fill ~-1 ~ ~-1 ~9 ~ ~7 oak_log[axis=x]",
-        "fill ~0 ~ ~0 ~8 ~ ~6 farmland[moisture=7]",
-        "fill ~0 ~ ~3 ~8 ~ ~3 water",
-        "fill ~0 ~1 ~0 ~8 ~1 ~2 carrots[age=7]",
-        "fill ~0 ~1 ~4 ~8 ~1 ~6 carrots[age=7]",
-        "fill ~12 ~ ~-1 ~21 ~ ~7 oak_log[axis=x]",
-        "fill ~13 ~ ~0 ~20 ~ ~6 farmland[moisture=7]",
-        "fill ~13 ~ ~3 ~20 ~ ~3 water",
-        "fill ~13 ~1 ~0 ~20 ~1 ~2 carrots[age=7]",
-        "fill ~13 ~1 ~4 ~20 ~1 ~6 carrots[age=7]",
-        // Path, fence, scarecrow and hay.
-        "fill ~10 ~ ~-4 ~11 ~ ~9 dirt_path",
-        "fill ~-1 ~1 ~8 ~9 ~1 ~8 oak_fence",
-        "fill ~12 ~1 ~8 ~21 ~1 ~8 oak_fence",
-        "setblock ~9 ~2 ~8 lantern",
-        "setblock ~12 ~2 ~8 lantern",
-        "setblock ~3 ~2 ~8 hay_block",
-        "setblock ~3 ~3 ~8 carved_pumpkin[facing=north]",
-        "setblock ~7 ~1 ~7 composter[level=6]",
-        "setblock ~0 ~1 ~7 hay_block[axis=x]",
-        "setblock ~1 ~1 ~7 hay_block[axis=z]",
-        "setblock ~0 ~2 ~7 hay_block[axis=z]",
-        "setblock ~20 ~1 ~7 hay_block[axis=x]",
-        "setblock ~19 ~1 ~7 hay_block[axis=z]",
-        "setblock ~20 ~2 ~7 hay_block[axis=z]",
-        "setblock ~13 ~1 ~7 barrel[facing=up]");
+        "fill ~3 ~ ~-1 ~9 ~ ~7 oak_log[axis=x]",
+        "fill ~4 ~ ~0 ~8 ~ ~6 farmland[moisture=7]",
+        "fill ~4 ~ ~3 ~8 ~ ~3 water",
+        "fill ~4 ~1 ~0 ~8 ~1 ~2 carrots[age=7]",
+        "fill ~4 ~1 ~4 ~8 ~1 ~6 carrots[age=7]",
+        "fill ~12 ~ ~-1 ~18 ~ ~7 oak_log[axis=x]",
+        "fill ~13 ~ ~0 ~17 ~ ~6 farmland[moisture=7]",
+        "fill ~13 ~ ~3 ~17 ~ ~3 water",
+        "fill ~13 ~1 ~0 ~17 ~1 ~2 carrots[age=7]",
+        "fill ~13 ~1 ~4 ~17 ~1 ~6 carrots[age=7]",
+        // Path, and a fence, scarecrow and hay along the back.
+        "fill ~10 ~ ~-5 ~11 ~ ~14 dirt_path",
+        "fill ~3 ~1 ~-2 ~9 ~1 ~-2 oak_fence",
+        "fill ~12 ~1 ~-2 ~18 ~1 ~-2 oak_fence",
+        "setblock ~9 ~2 ~-2 lantern",
+        "setblock ~12 ~2 ~-2 lantern",
+        "setblock ~6 ~2 ~-2 hay_block",
+        "setblock ~6 ~3 ~-2 carved_pumpkin[facing=south]",
+        "setblock ~8 ~1 ~-3 composter[level=6]",
+        "setblock ~4 ~1 ~-3 hay_block[axis=x]",
+        "setblock ~5 ~1 ~-3 hay_block[axis=z]",
+        "setblock ~4 ~2 ~-3 hay_block[axis=z]",
+        "setblock ~17 ~1 ~-3 hay_block[axis=x]",
+        "setblock ~16 ~1 ~-3 hay_block[axis=z]",
+        "setblock ~17 ~2 ~-3 hay_block[axis=z]",
+        "setblock ~13 ~1 ~-3 barrel[facing=up]");
   }
 
   /**
@@ -614,7 +615,7 @@ public final class CaptureClient implements ClientModInitializer {
         return;
       }
     }
-    for (BlockPos pos : BlockPos.iterate(FARM.add(13, 0, 0), FARM.add(20, 0, 6))) {
+    for (BlockPos pos : BlockPos.iterate(FARM.add(13, 0, 0), FARM.add(17, 0, 6))) {
       if (pos.getZ() == FARM.getZ() + 3) continue;
       if (!client.world.getBlockState(pos).isOf(Blocks.FARMLAND)
           || !client.world.getBlockState(pos.up()).isOf(Blocks.CARROTS)) {

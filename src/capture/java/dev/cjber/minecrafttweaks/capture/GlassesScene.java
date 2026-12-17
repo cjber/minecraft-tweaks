@@ -15,28 +15,27 @@ import net.minecraft.world.Heightmap;
 
 /**
  * Glasses: the hill above the village on a clear morning. The player has poor sight, so the fog
- * closes in a few blocks away and hides the cottage below until they put round glasses on. The
- * camera stands behind the player's shoulder looking down at the cottage, with the player turned to
- * show their face in profile.
+ * closes in a few blocks away and hides the village below until they put round glasses on. A level
+ * camera stands back up the hill with the village in the middle of the frame and the player at the
+ * side, turned to show their face in profile.
  */
 final class GlassesScene {
-  /** On the hill, beside the TNT crater. The player stands on the nearest open grass. */
+  /** On the hill, beside the TNT crater. The player stands on the highest open grass near it. */
   static final BlockPos HILL = new BlockPos(149, 118, 888);
 
-  /** The cottage's front doors, which the camera looks towards past the player's profile. */
+  /** The cottage's front doors, which the camera looks towards past the player. */
   private static final Vec3d COTTAGE = new Vec3d(127, 114, 847.5);
 
   /** The prescription: how far the player sees clearly without glasses, in blocks. */
   private static final int SIGHT = 24;
 
-  private static FreeCamera.View[] views;
-
   private GlassesScene() {}
 
-  /** Puts the player on the hill with poor sight and sets up the two candidate views. */
+  /** Puts the player on the hill with poor sight and the camera on the view of the village. */
   static void frame(MinecraftClient client) {
     IntegratedServer server = client.getServer();
-    BlockPos spot = server.submit(() -> openGrass(server.getOverworld())).join();
+    ServerWorld world = server.getOverworld();
+    BlockPos spot = server.submit(() -> openGrass(world)).join();
     if (spot == null) {
       CaptureClient.fail(client, "no open grass on the glasses hill");
       return;
@@ -46,16 +45,19 @@ final class GlassesScene {
     float yaw = (float) Math.toDegrees(Math.atan2(-toCottage.x, toCottage.z));
     Vec3d ahead = facing(yaw);
     Vec3d right = facing(yaw + 90);
-    views = new FreeCamera.View[2];
-    for (int i = 0; i < 2; i++) {
-      double back = i == 0 ? 3.2 : 5.0;
-      double aside = i == 0 ? 1.3 : 2.2;
-      double up = i == 0 ? 2.8 : 3.8;
-      Vec3d eye = feet.subtract(ahead.multiply(back)).add(right.multiply(aside)).add(0, up, 0);
-      views[i] = FreeCamera.View.looking(eye, COTTAGE.add(0, -3, 0));
-    }
+    // A long lens from seven blocks back keeps the whole player in frame and the village large.
+    Vec3d eye = feet.subtract(ahead.multiply(7)).add(right.multiply(2.2)).add(0, 1.3, 0);
+    int ground =
+        server
+            .submit(() ->
+                world.getTopY(
+                    Heightmap.Type.MOTION_BLOCKING,
+                    (int) Math.floor(eye.x),
+                    (int) Math.floor(eye.z)))
+            .join();
+    Vec3d camera = new Vec3d(eye.x, Math.max(eye.y, ground + 1.2), eye.z);
     client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
-    client.options.getFov().setValue(60);
+    client.options.getFov().setValue(40);
     CaptureClient.server(
         client,
         spot,
@@ -63,12 +65,10 @@ final class GlassesScene {
         "time set 1000",
         "attribute @p clearsight:unaided_sight base set " + SIGHT,
         "kill @e[type=item]",
-        "tp @a ~0.5 ~ ~0.5 %.0f 10".formatted(yaw + 100));
-    view(client, 0);
-  }
-
-  static void view(MinecraftClient client, int candidate) {
-    FreeCamera.view = views[candidate];
+        "fill ~-8 ~ ~-8 ~8 ~2 ~8 air replace short_grass",
+        "fill ~-8 ~ ~-8 ~8 ~2 ~8 air replace tall_grass",
+        "tp @a ~0.5 ~ ~0.5 %.0f 0".formatted(yaw + 100));
+    FreeCamera.view = FreeCamera.View.looking(camera, COTTAGE.add(0, 1, 0));
   }
 
   static void wear(MinecraftClient client) {
@@ -84,9 +84,13 @@ final class GlassesScene {
     });
   }
 
-  /** The block above the nearest grass block to the hill point that has nothing above it. */
+  /**
+   * The block above the highest grass block within six of the hill point that has nothing above it,
+   * so no bank rises around the player; the nearest one on a tie.
+   */
   private static BlockPos openGrass(ServerWorld world) {
-    for (int r = 0; r <= 10; r++) {
+    BlockPos best = null;
+    for (int r = 0; r <= 6; r++) {
       for (int dx = -r; dx <= r; dx++) {
         for (int dz = -r; dz <= r; dz++) {
           if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
@@ -94,11 +98,12 @@ final class GlassesScene {
           int z = HILL.getZ() + dz;
           int top = world.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z);
           BlockPos ground = new BlockPos(x, top - 1, z);
-          if (world.getBlockState(ground).isOf(Blocks.GRASS_BLOCK)) return ground.up();
+          if (world.getBlockState(ground).isOf(Blocks.GRASS_BLOCK)
+              && (best == null || top > best.getY())) best = ground.up();
         }
       }
     }
-    return null;
+    return best;
   }
 
   private static Vec3d facing(float yaw) {
