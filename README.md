@@ -7,7 +7,7 @@ Homestead Tweaks is one Fabric mod with six small survival tweaks for Minecraft 
 
 Download it from [Modrinth](https://modrinth.com/mod/homestead-tweaks), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/minecraft-tweaks) or [GitHub Releases](https://github.com/cjber/minecraft-tweaks/releases).
 
-![A wheat field where the front row has been harvested and replanted, with wheat and seeds lying on the ground](docs/screenshots/harvest.png)
+![A wheat field with seedlings and dropped wheat in the front row and ripe wheat behind](docs/screenshots/harvest.png)
 
 Right-click harvest: the front row of wheat was right-clicked once per crop. Each plant is back at its first stage and the harvest lies on the ground.
 
@@ -36,9 +36,13 @@ Right-click a fully grown crop to collect its drops and leave a fresh plant in i
 
 Landing on farmland no longer turns it to dirt. Fall damage still applies. By default the protection covers players and mobs. Set `protect_from_mobs` to `false` to let mobs trample, or set `feather_falling_only` to `true` so only players and mobs wearing Feather Falling boots are protected.
 
+![A player landing in a carrot field beside a cow and a sheep, with every plant still growing](docs/screenshots/farmland.png)
+
+The cow, the sheep and the player all fell onto this field. Nothing was trampled.
+
 ## Double doors
 
-![A spruce cabin with both oak doors standing open after one was clicked](docs/screenshots/double-doors.png)
+![A cottage with both front doors standing open after one was clicked](docs/screenshots/double-doors.png)
 
 Opening one door of a matched pair opens the other. A pair is two doors side by side that face the same way with their hinges on the outer edges, which is how the game places a second door next to the first. Sneak to open only the door you click. Iron doors still need redstone.
 
@@ -52,17 +56,13 @@ The death message names the player who placed a TNT block or TNT minecart, or wh
 
 ## Cave Curtain
 
-![A torchlit stone room where the doorway to an unloaded chunk is filled by a dark curtain](docs/screenshots/cave-curtain.png)
+![A torchlit cave with bright sky showing through a gap](docs/screenshots/cave-curtain-off.png)
 
-A torchlit stone room with a missing chunk behind the doorway. The dark curtain fills the gap.
+Curtain off: the next part of the cave has not loaded, so sky shows through.
 
-![The same stone room with the curtain off and daylight showing through the doorway](docs/screenshots/cave-curtain-off.png)
+![The same cave with the gap dark](docs/screenshots/cave-curtain.png)
 
-The same room with the curtain off. Daylight shows through the missing chunk.
-
-![The curtain set to purple at opacity 220](docs/screenshots/cave-curtain-colour.png)
-
-The curtain set to colour `#5a2d82` at opacity 220.
+Curtain on: the same gap is dark.
 
 When you are under an opaque roof, terrain that has not loaded yet shows open sky. Cave Curtain draws a dark curtain over that gap and leaves daylight through loaded cave mouths and skylights. It fades in over a few ticks, and it only appears in dimensions with skylight. Press `K` to toggle it; change the key under Controls.
 
@@ -73,6 +73,14 @@ Three frames, round, square and half-moon, that sit in the Trinkets face slot (`
 Wearing glasses clears Blindness, and the Second Sight advancement is awarded the first time they do. Set `cure_blindness` to `false` to keep Blindness as it is.
 
 Glasses also work as a prescription. An operator can give a player poor sight with `/attribute <player> clearsight:unaided_sight base set 12`, the distance in blocks they can see clearly. Fog closes in at that distance until they put glasses on, and the setting stays through death. A value of 0 means normal sight, and spectators are never affected. The fog is drawn on the client, so players need the mod installed to see it.
+
+![A player without glasses, with thick fog behind them](docs/screenshots/glasses-off.png)
+
+This player has poor sight and no glasses, so fog closes in.
+
+![The same player wearing round glasses, with the view behind them clear](docs/screenshots/glasses.png)
+
+With round glasses on, the fog is gone.
 
 ## Configuration
 
@@ -90,10 +98,6 @@ The mod writes `config/minecraft-tweaks.json` on first launch with one section p
 ```
 
 A missing or invalid value falls back to its default, and the file is rewritten in full on load.
-
-![Chat replies from the tweaks and cavecurtain commands](docs/screenshots/commands.png)
-
-Chat replies after switching farmland protection off and on, listing the tweaks, and setting the curtain colour and opacity.
 
 Operators change the server tweaks in game with `/tweaks`. Replies are plain text, so vanilla clients can read them.
 
@@ -124,7 +128,7 @@ Cave Curtain has its own client commands:
 
 ## Development
 
-Use JDK 21 and the Gradle wrapper. Run `./gradlew spotlessApply` to format Java. `./gradlew build runGametest` compiles, runs the unit tests and the Fabric gametests, and writes the jar to `build/libs/`. `scripts/capture.sh` starts a client on its own Xvfb display, builds a fresh flat world and rewrites `docs/screenshots/`. `scripts/make_icon.py` draws the icon.
+Use JDK 21 and the Gradle wrapper. Run `./gradlew spotlessApply` to format Java. `./gradlew build runGametest` compiles, runs the unit tests and the Fabric gametests, and writes the jar to `build/libs/`. `scripts/capture.sh` starts a client on its own Xvfb display, builds its scenes in a new world with a fixed seed and rewrites `docs/screenshots/`. `scripts/make_icon.py` draws the icon.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and test notes. Report security issues through the [security policy](https://github.com/cjber/.github/blob/main/SECURITY.md).
 

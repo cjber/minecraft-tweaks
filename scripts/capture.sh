@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild docs/screenshots from a fresh fixed-seed flat world with the mod loaded.
+# Rebuild docs/screenshots from a new fixed-seed world with the mod loaded.
 # Runs the client muted on its own Xvfb display and never on the user's desktop.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -7,11 +7,12 @@ cd "$(dirname "$0")/.."
 shots=(
   harvest
   double-doors
+  farmland
   tnt-witness
-  cave-curtain
-  cave-curtain-colour
   cave-curtain-off
-  commands
+  cave-curtain
+  glasses-off
+  glasses
 )
 rm -rf run/saves/minecraft-tweaks-capture
 rm -f run/config/minecraft-tweaks.json

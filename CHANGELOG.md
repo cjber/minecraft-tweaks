@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Cave Curtain also hides the clouds that showed through it.
 - New icon: a wheat sheaf.
 
 ## [1.1.0]

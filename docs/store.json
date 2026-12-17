@@ -40,32 +40,36 @@
   "gallery": [
     {
       "file": "docs/screenshots/harvest.png",
-      "title": "Right-click harvest",
+      "title": "Right-click harvest: the front row is picked and replanted",
       "featured": true
     },
     {
       "file": "docs/screenshots/double-doors.png",
-      "title": "Double doors"
+      "title": "Double doors: one click opens both"
+    },
+    {
+      "file": "docs/screenshots/farmland.png",
+      "title": "Farmland protection: landing on crops leaves the field whole"
     },
     {
       "file": "docs/screenshots/tnt-witness.png",
-      "title": "TNT Witness"
-    },
-    {
-      "file": "docs/screenshots/cave-curtain.png",
-      "title": "Cave Curtain"
+      "title": "TNT Witness: the death message names who placed the TNT"
     },
     {
       "file": "docs/screenshots/cave-curtain-off.png",
-      "title": "Cave Curtain off"
+      "title": "Cave Curtain off: sky shows through terrain that has not loaded"
     },
     {
-      "file": "docs/screenshots/cave-curtain-colour.png",
-      "title": "Custom curtain colour"
+      "file": "docs/screenshots/cave-curtain.png",
+      "title": "Cave Curtain on: the gap is dark"
     },
     {
-      "file": "docs/screenshots/commands.png",
-      "title": "Commands"
+      "file": "docs/screenshots/glasses-off.png",
+      "title": "Poor sight without glasses: fog closes in"
+    },
+    {
+      "file": "docs/screenshots/glasses.png",
+      "title": "Round glasses on: the view is clear"
     }
   ]
 }
