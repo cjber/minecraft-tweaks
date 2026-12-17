@@ -36,7 +36,7 @@ loom {
     runs {
         captureClient {
             client()
-            name 'Minecraft Tweaks Capture Client'
+            name 'Homestead Tweaks Capture Client'
             source sourceSets.capture
             runDir 'run'
             programArgs '--username', 'Ember'

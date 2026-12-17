@@ -153,7 +153,7 @@ public final class CaptureClient implements ClientModInitializer {
       return;
     }
     if (step >= STEPS.size()) {
-      LOGGER.info("Minecraft Tweaks screenshots captured");
+      LOGGER.info("Homestead Tweaks screenshots captured");
       done = true;
       client.scheduleStop();
       return;
@@ -217,7 +217,7 @@ public final class CaptureClient implements ClientModInitializer {
             .createAndStart(
                 WORLD_NAME,
                 new LevelInfo(
-                    "Minecraft Tweaks Capture",
+                    "Homestead Tweaks Capture",
                     GameMode.SURVIVAL,
                     false,
                     Difficulty.NORMAL,

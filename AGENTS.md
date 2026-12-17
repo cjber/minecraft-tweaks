@@ -1,4 +1,4 @@
-# Minecraft Tweaks
+# Homestead Tweaks
 
 Fabric mod for Minecraft Java 1.21.1 (Java 21) bundling five switchable tweaks: Cave Curtain (client render), TNT Witness, right-click harvest, farmland protection and double doors (server). Vanilla clients can join a server running it.
 

@@ -1,4 +1,4 @@
-# Minecraft Tweaks
+# Homestead Tweaks
 
 Five small survival tweaks in one Fabric mod for Minecraft 1.21.1. Each one can be switched off on its own.
 

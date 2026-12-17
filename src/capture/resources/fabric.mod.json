@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "minecrafttweaks_capture",
   "version": "1.0.0",
-  "name": "Minecraft Tweaks Capture",
+  "name": "Homestead Tweaks Capture",
   "environment": "client",
   "entrypoints": {
     "client": [

@@ -55,7 +55,7 @@ final class TweaksCommand {
 
   private static int status(CommandContext<ServerCommandSource> context) {
     TweaksConfig config = ConfigFile.get();
-    StringBuilder line = new StringBuilder("Minecraft Tweaks:");
+    StringBuilder line = new StringBuilder("Homestead Tweaks:");
     for (Feature feature : Feature.values()) {
       line.append(feature == Feature.TNT_WITNESS ? " " : ", ")
           .append(label(feature))

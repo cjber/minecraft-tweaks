@@ -1,11 +1,11 @@
-# Minecraft Tweaks
+# Homestead Tweaks
 
-Minecraft Tweaks is one Fabric mod with five small survival tweaks for Minecraft Java Edition 1.21.1. Right-click grown crops to harvest and replant them, keep farmland from being trampled, open double doors together, see who placed the TNT that killed you, and stop the sky showing through unloaded terrain in caves. Each tweak can be switched off on its own.
+Homestead Tweaks is one Fabric mod with five small survival tweaks for Minecraft Java Edition 1.21.1. Right-click grown crops to harvest and replant them, keep farmland from being trampled, open double doors together, see who placed the TNT that killed you, and stop the sky showing through unloaded terrain in caves. Each tweak can be switched off on its own.
 
 [![CI](https://github.com/cjber/minecraft-tweaks/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/minecraft-tweaks/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/minecraft-tweaks)](https://github.com/cjber/minecraft-tweaks/releases)
 
-Download it from [Modrinth](https://modrinth.com/mod/minecraft-tweaks), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/minecraft-tweaks) or [GitHub Releases](https://github.com/cjber/minecraft-tweaks/releases).
+Download it from [Modrinth](https://modrinth.com/mod/homestead-tweaks), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/minecraft-tweaks) or [GitHub Releases](https://github.com/cjber/minecraft-tweaks/releases).
 
 ![A wheat field where the front row has been harvested and replanted, with wheat and seeds lying on the ground](docs/screenshots/harvest.png)
 
@@ -13,7 +13,7 @@ Right-click harvest: the front row of wheat was right-clicked once per crop. Eac
 
 ## Install
 
-Minecraft Tweaks runs on Minecraft Java Edition 1.21.1 with Java 21, Fabric Loader 0.20.1 or later and Fabric API. Download the jar from [Releases](https://github.com/cjber/minecraft-tweaks/releases) and put it in the `mods` folder alongside Fabric API.
+Homestead Tweaks runs on Minecraft Java Edition 1.21.1 with Java 21, Fabric Loader 0.20.1 or later and Fabric API. Download the jar from [Releases](https://github.com/cjber/minecraft-tweaks/releases) and put it in the `mods` folder alongside Fabric API.
 
 - In singleplayer, install it on your client and every tweak works.
 - On a server, install it on the server for harvest, farmland, doors and TNT names. Players can join with a vanilla client.

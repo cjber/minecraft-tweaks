@@ -46,7 +46,7 @@ fi
 pid=
 
 if grep -q 'Capture failed' run/capture.log \
-  || ! grep -q 'Minecraft Tweaks screenshots captured' run/capture.log; then
+  || ! grep -q 'Homestead Tweaks screenshots captured' run/capture.log; then
   tail -n 100 run/capture.log >&2
   echo "Capture run did not finish" >&2
   exit 1
