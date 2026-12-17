@@ -337,6 +337,7 @@ public final class CaptureClient implements ClientModInitializer {
         "gamerule doMobSpawning false",
         "gamerule randomTickSpeed 0",
         "gamerule fallDamage false",
+        "gamerule naturalRegeneration false",
         "gamerule showDeathMessages true",
         "time set noon",
         "weather clear",
@@ -510,7 +511,7 @@ public final class CaptureClient implements ClientModInitializer {
 
   /**
    * Another player places TNT beside a redstone block, which primes it at once. Ember stands close
-   * with one heart, so the blast leaves the death screen naming the builder.
+   * with half a heart, so the blast leaves the death screen naming the builder.
    */
   private static void placeTnt(MinecraftClient client) {
     IntegratedServer server = client.getServer();
@@ -518,8 +519,6 @@ public final class CaptureClient implements ClientModInitializer {
       run(
           server,
           BLAST,
-          // A village animal on the spot would stop the placement.
-          "tp @e[type=!player,distance=..12] ~ ~-200 ~",
           "setblock ~-1 ~1 ~ redstone_block",
           "setblock ~ ~1 ~ air");
       server.getPlayerManager().getPlayerList().get(0).setHealth(1.0F);
