@@ -635,7 +635,7 @@ public final class CaptureClient implements ClientModInitializer {
     }
   }
 
-  private static void fail(MinecraftClient client, String message) {
+  static void fail(MinecraftClient client, String message) {
     LOGGER.error("Capture failed: {}", message);
     done = true;
     client.scheduleStop();

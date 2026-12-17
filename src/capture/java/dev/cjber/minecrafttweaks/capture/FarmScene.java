@@ -70,7 +70,9 @@ public final class FarmScene {
     wing(home);
     BlockPos yard = SITE.add(4, 0, -3);
     CaptureClient.server(client, yard, home.toArray(String[]::new));
-    client.getServer().executeSync(() -> trees(client.getServer().getOverworld(), yard));
+    if (!client.getServer().submit(() -> trees(client.getServer().getOverworld(), yard)).join()) {
+      CaptureClient.fail(client, "a tree in the farmyard did not grow");
+    }
   }
 
   /** Tilled ground, watered by two channels that reach every block, and fenced on both sides. */
@@ -222,7 +224,8 @@ public final class FarmScene {
     c.add("fill ~-30 ~2 ~-15 ~-30 ~2 ~-13 ochre_froglight");
   }
 
-  private static void trees(ServerWorld world, BlockPos site) {
+  /** Grows the farmyard trees, and says whether every one of them grew. */
+  private static boolean trees(ServerWorld world, BlockPos site) {
     var feature =
         world
             .getRegistryManager()
@@ -233,8 +236,11 @@ public final class FarmScene {
       var random = net.minecraft.util.math.random.Random.create(31L * spot[0] + spot[1]);
       BlockPos pos = site.add(spot[0], 1, spot[1]);
       world.setBlockState(pos, Blocks.AIR.getDefaultState());
-      feature.generate(world, world.getChunkManager().getChunkGenerator(), random, pos);
+      if (!feature.generate(world, world.getChunkManager().getChunkGenerator(), random, pos)) {
+        return false;
+      }
     }
+    return true;
   }
 
   /** Moves the player to a row of the strip, as if walking down it. */
@@ -257,14 +263,13 @@ public final class FarmScene {
     if (result.shouldSwingHand()) client.player.swingHand(Hand.MAIN_HAND);
   }
 
-  /** True while the arm swings and the harvest from the plant has just popped out of it. */
+  /** True while the harvest from the plant has just popped out of it, mid-swing. */
   static boolean popping(MinecraftClient client, int row, int side) {
     Box plant = new Box(SITE.add(row, 1, side)).expand(0.5, 1, 0.5);
-    return client.player.handSwinging
-        && !client
-            .world
-            .getEntitiesByClass(ItemEntity.class, plant, item -> item.getItemAge() <= 3)
-            .isEmpty();
+    return !client
+        .world
+        .getEntitiesByClass(ItemEntity.class, plant, item -> item.getItemAge() <= 3)
+        .isEmpty();
   }
 
   /** The caption says the strip was replanted, so the capture waits here until each plant is. */

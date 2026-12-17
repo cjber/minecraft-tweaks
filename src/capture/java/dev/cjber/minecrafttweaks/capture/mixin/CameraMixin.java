@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Puts the camera where the farm scene wants it. The game draws the client's own player only
  * through a camera focused on them, so a free view of the player at work has to move that camera.
+ * Fabric API has no event to set the camera's position or rotation.
  */
 @Mixin(Camera.class)
 abstract class CameraMixin {
