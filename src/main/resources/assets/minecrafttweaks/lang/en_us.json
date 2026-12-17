@@ -10,5 +10,15 @@
   "message.minecrafttweaks.cave_curtain.invalid_color": "Invalid colour %s. Use six hex digits, for example #1b2a44.",
   "message.minecrafttweaks.cave_curtain.status.on": "Cave Curtain: on, colour %s, opacity %s, fade %s ticks",
   "message.minecrafttweaks.cave_curtain.status.off": "Cave Curtain: off, colour %s, opacity %s, fade %s ticks",
-  "message.minecrafttweaks.cave_curtain.reloaded": "Homestead Tweaks settings reloaded"
+  "message.minecrafttweaks.cave_curtain.reloaded": "Homestead Tweaks settings reloaded",
+  "item.clearsight.round_glasses": "Round Glasses",
+  "item.clearsight.square_glasses": "Square Glasses",
+  "item.clearsight.half_moon_glasses": "Half-Moon Glasses",
+  "tooltip.clearsight.glasses": "Clears Blindness while worn in the face slot",
+  "attribute.name.clearsight.unaided_sight": "Unaided Sight Distance",
+  "effect.clearsight.unaided_blindness": "Unaided Blindness",
+  "advancements.clearsight.root.title": "Clearsight",
+  "advancements.clearsight.root.description": "Obtain a pair of glasses",
+  "advancements.clearsight.second_sight.title": "Second Sight",
+  "advancements.clearsight.second_sight.description": "Clear Blindness by wearing glasses"
 }

@@ -3,7 +3,7 @@
   "id": "minecrafttweaks",
   "version": "${version}",
   "name": "Homestead Tweaks",
-  "description": "Small switchable tweaks: a cave sky curtain, TNT blame in death messages, right-click harvest, farmland that survives jumps and double doors that open together.",
+  "description": "Small switchable tweaks: a cave sky curtain, TNT blame in death messages, right-click harvest, farmland that survives jumps, double doors that open together and glasses for the Trinkets face slot.",
   "authors": ["Cillian Berragan"],
   "contact": {
     "sources": "https://github.com/cjber/minecraft-tweaks",
@@ -15,8 +15,16 @@
   "accessWidener": "minecrafttweaks.accesswidener",
   "entrypoints": {
     "main": ["dev.cjber.minecrafttweaks.MinecraftTweaks"],
-    "client": ["dev.cjber.minecrafttweaks.client.CaveCurtainClient"]
+    "client": [
+      "dev.cjber.minecrafttweaks.client.CaveCurtainClient",
+      "dev.cjber.minecrafttweaks.client.GlassesEntrypoint"
+    ]
   },
-  "mixins": ["minecrafttweaks.mixins.json"],
-  "depends": {"fabricloader": ">=0.20.1", "fabric-api": "*", "minecraft": "1.21.1", "java": ">=21"}
+  "mixins": [
+    "minecrafttweaks.mixins.json",
+    "minecrafttweaks.glasses.mixins.json",
+    {"config": "minecrafttweaks.glasses.client.mixins.json", "environment": "client"}
+  ],
+  "depends": {"fabricloader": ">=0.20.1", "fabric-api": "*", "minecraft": "1.21.1", "java": ">=21"},
+  "suggests": {"trinkets": ">=3.10.0"}
 }

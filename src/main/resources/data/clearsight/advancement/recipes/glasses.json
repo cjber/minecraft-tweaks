@@ -1,0 +1,48 @@
+{
+  "rewards": {
+    "recipes": [
+      "clearsight:round_glasses",
+      "clearsight:square_glasses",
+      "clearsight:half_moon_glasses"
+    ]
+  },
+  "criteria": {
+    "has_glass_pane": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:glass_pane"
+            ]
+          }
+        ]
+      }
+    },
+    "has_gold_nugget": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:gold_nugget"
+            ]
+          }
+        ]
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "clearsight:round_glasses"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_glass_pane",
+      "has_gold_nugget",
+      "has_the_recipe"
+    ]
+  ]
+}

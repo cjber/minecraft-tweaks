@@ -71,6 +71,7 @@ final class TweaksCommand {
       case RIGHT_CLICK_HARVEST -> "right-click harvest";
       case FARMLAND -> "farmland protection";
       case DOUBLE_DOORS -> "double doors";
+      case GLASSES -> "glasses";
     };
   }
 }

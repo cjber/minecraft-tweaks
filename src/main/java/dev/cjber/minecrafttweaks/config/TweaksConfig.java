@@ -22,13 +22,16 @@ public final class TweaksConfig {
   public boolean farmlandProtectsFromMobs = true;
   public boolean farmlandFeatherFallingOnly = false;
   public boolean doubleDoors = true;
+  public boolean glasses = true;
+  public boolean glassesCureBlindness = true;
 
   /** The server-side features, in the order /tweaks lists them. */
   public enum Feature {
     TNT_WITNESS("tnt_witness"),
     RIGHT_CLICK_HARVEST("right_click_harvest"),
     FARMLAND("farmland"),
-    DOUBLE_DOORS("double_doors");
+    DOUBLE_DOORS("double_doors"),
+    GLASSES("glasses");
 
     public final String key;
 
@@ -43,6 +46,7 @@ public final class TweaksConfig {
       case RIGHT_CLICK_HARVEST -> rightClickHarvest;
       case FARMLAND -> farmland;
       case DOUBLE_DOORS -> doubleDoors;
+      case GLASSES -> glasses;
     };
   }
 
@@ -52,6 +56,7 @@ public final class TweaksConfig {
       case RIGHT_CLICK_HARVEST -> rightClickHarvest = enabled;
       case FARMLAND -> farmland = enabled;
       case DOUBLE_DOORS -> doubleDoors = enabled;
+      case GLASSES -> glasses = enabled;
     }
   }
 
@@ -65,6 +70,9 @@ public final class TweaksConfig {
     farm.addProperty("feather_falling_only", farmlandFeatherFallingOnly);
     json.add("farmland", farm);
     json.add("double_doors", section(doubleDoors));
+    JsonObject glassesSection = section(glasses);
+    glassesSection.addProperty("cure_blindness", glassesCureBlindness);
+    json.add("glasses", glassesSection);
     return json;
   }
 
@@ -94,6 +102,10 @@ public final class TweaksConfig {
     config.farmlandFeatherFallingOnly =
         flag(farm, "feather_falling_only", config.farmlandFeatherFallingOnly);
     config.doubleDoors = flag(object(json, "double_doors"), "enabled", config.doubleDoors);
+    JsonObject glassesSection = object(json, "glasses");
+    config.glasses = flag(glassesSection, "enabled", config.glasses);
+    config.glassesCureBlindness =
+        flag(glassesSection, "cure_blindness", config.glassesCureBlindness);
     return config;
   }
 
