@@ -502,11 +502,7 @@ public final class CaptureClient implements ClientModInitializer {
   private static void placeTnt(MinecraftClient client) {
     IntegratedServer server = client.getServer();
     server.executeSync(() -> {
-      run(
-          server,
-          BLAST,
-          "setblock ~-1 ~1 ~ redstone_block",
-          "setblock ~ ~1 ~ air");
+      run(server, BLAST, "setblock ~-1 ~1 ~ redstone_block", "setblock ~ ~1 ~ air");
       server.getPlayerManager().getPlayerList().get(0).setHealth(1.0F);
       FakePlayer builder =
           FakePlayer.get(server.getOverworld(), new GameProfile(UUID.randomUUID(), "Builder"));
@@ -514,9 +510,7 @@ public final class CaptureClient implements ClientModInitializer {
       BlockHitResult hit =
           new BlockHitResult(Vec3d.ofCenter(BLAST, 1.0), Direction.UP, BLAST, false);
       var used =
-          builder
-              .getMainHandStack()
-              .useOnBlock(new ItemUsageContext(builder, Hand.MAIN_HAND, hit));
+          builder.getMainHandStack().useOnBlock(new ItemUsageContext(builder, Hand.MAIN_HAND, hit));
       if (!used.isAccepted()) {
         LOGGER.error(
             "Capture failed: TNT was not placed, {} on {}",
