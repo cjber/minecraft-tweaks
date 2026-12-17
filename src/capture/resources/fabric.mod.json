@@ -9,6 +9,9 @@
       "dev.cjber.minecrafttweaks.capture.CaptureClient"
     ]
   },
+  "mixins": [
+    "minecrafttweaks.capture.mixins.json"
+  ],
   "depends": {
     "minecrafttweaks": "*",
     "fabricloader": ">=0.20.1",

@@ -7,9 +7,9 @@ Homestead Tweaks is one Fabric mod with six small survival tweaks for Minecraft 
 
 Download it from [Modrinth](https://modrinth.com/mod/homestead-tweaks), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/minecraft-tweaks) or [GitHub Releases](https://github.com/cjber/minecraft-tweaks/releases).
 
-![A wheat field with seedlings and dropped wheat in the front row and ripe wheat behind](docs/screenshots/harvest.png)
+![A player with a hoe at sunset harvesting a strip of ripe wheat towards the camera, with fresh shoots behind them leading back to a farmhouse](docs/screenshots/harvest.png)
 
-Right-click harvest: the front row of wheat was right-clicked once per crop. Each plant is back at its first stage and the harvest lies on the ground.
+Right-click harvest picks a ripe plant and replants it in one go. The farm was built for the shot.
 
 ## Install
 
