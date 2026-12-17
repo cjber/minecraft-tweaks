@@ -28,4 +28,3 @@ Follow `repo-standards`, `game-mod` and `minecraft-mod`.
 ## Waivers
 
 - MOD-9 farmland protection: no screenshot, because an unchanged block cannot show that a landing did nothing. Gametests cover it.
-- MOD-21 CurseForge: no CurseForge project exists yet, so `release.yml` publishes to GitHub and Modrinth only.
