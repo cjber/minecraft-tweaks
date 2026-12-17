@@ -18,9 +18,9 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.VertexBuffer;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.Tessellator;
@@ -36,6 +36,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.chunk.WorldChunk;
+import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -46,6 +47,9 @@ public final class CaveCurtainClient implements ClientModInitializer {
   private static final CurtainFade FADE = new CurtainFade();
 
   private static KeyBinding toggleKey;
+  private static VertexBuffer curtain;
+  private static Matrix4f view;
+  private static boolean drawn;
 
   @Override
   public void onInitializeClient() {
@@ -57,6 +61,7 @@ public final class CaveCurtainClient implements ClientModInitializer {
                 GLFW.GLFW_KEY_K,
                 "key.categories.minecrafttweaks"));
     WorldRenderEvents.AFTER_SETUP.register(CaveCurtainClient::render);
+    WorldRenderEvents.AFTER_TRANSLUCENT.register(CaveCurtainClient::hideClouds);
     ClientTickEvents.END_CLIENT_TICK.register(CaveCurtainClient::tick);
     ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
         dispatcher.register(
@@ -228,6 +233,7 @@ public final class CaveCurtainClient implements ClientModInitializer {
   }
 
   private static void render(WorldRenderContext context) {
+    drawn = false;
     CurtainConfig config = ConfigFile.get().caveCurtain;
     if (!config.isEnabled()) return;
     ClientWorld world = context.world();
@@ -291,19 +297,47 @@ public final class CaveCurtainClient implements ClientModInitializer {
 
     BuiltBuffer mesh = vertices.endNullable();
     if (mesh == null) return;
+    if (curtain == null) curtain = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
+    curtain.bind();
+    curtain.upload(mesh);
+    view = new Matrix4f(RenderSystem.getModelViewMatrix());
+    drawn = true;
     // The sky is already drawn. Leave depth untouched so every later terrain pixel wins,
     // even when the renderer retains an old mesh after a chunk unload.
-    RenderSystem.setShader(GameRenderer::getPositionColorProgram);
     RenderSystem.depthMask(false);
     RenderSystem.enableBlend();
     RenderSystem.defaultBlendFunc();
     RenderSystem.disableCull();
     try {
-      BufferRenderer.drawWithGlobalProgram(mesh);
+      drawCurtain();
     } finally {
       RenderSystem.enableCull();
       RenderSystem.disableBlend();
       RenderSystem.depthMask(true);
     }
+  }
+
+  /**
+   * Clouds are drawn after the terrain, so they would show on top of the curtain. Once the terrain
+   * is finished, the curtain goes into the depth buffer alone and the clouds behind it are skipped.
+   */
+  private static void hideClouds(WorldRenderContext context) {
+    if (!drawn) return;
+    RenderSystem.enableDepthTest();
+    RenderSystem.depthMask(true);
+    RenderSystem.colorMask(false, false, false, false);
+    RenderSystem.disableCull();
+    try {
+      drawCurtain();
+    } finally {
+      RenderSystem.enableCull();
+      RenderSystem.colorMask(true, true, true, true);
+    }
+  }
+
+  private static void drawCurtain() {
+    curtain.bind();
+    curtain.draw(view, RenderSystem.getProjectionMatrix(), GameRenderer.getPositionColorProgram());
+    VertexBuffer.unbind();
   }
 }

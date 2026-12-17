@@ -6,4 +6,4 @@ The glasses come from the stand-alone Clearsight Glasses mod by the same author,
 
 Runtime dependencies are [Fabric Loader](https://github.com/FabricMC/fabric-loader) and [Fabric API](https://github.com/FabricMC/fabric-api), both under Apache 2.0, and the optional [Trinkets](https://github.com/emilyploszaj/trinkets) by Emi under MIT, with [MixinExtras](https://github.com/LlamaLad7/MixinExtras) under MIT through Fabric Loader. Mappings use [Yarn](https://github.com/FabricMC/yarn) under CC0. Tests use [JUnit 5](https://github.com/junit-team/junit5) under the Eclipse Public License 2.0.
 
-The screenshots are original in-game captures from this project. The icon is composed by `scripts/make_icon.py` from Minecraft 1.21.1 item and block textures (Mojang), scaled with nearest neighbour.
+The screenshots are original in-game captures from this project. The icon is original pixel art drawn by `scripts/make_icon.py`.
