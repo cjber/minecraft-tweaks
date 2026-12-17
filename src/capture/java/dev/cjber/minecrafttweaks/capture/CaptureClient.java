@@ -51,13 +51,13 @@ public final class CaptureClient implements ClientModInitializer {
   private static final Logger LOGGER = LoggerFactory.getLogger("minecrafttweaks-capture");
   private static final long SEED = 4242L;
   private static final String WORLD_NAME = "minecraft-tweaks-capture";
-  private static final int STEP_TIMEOUT = 3600;
+  private static final int STEP_TIMEOUT = 1200;
   private static final int TOTAL_TIMEOUT = 15000;
 
   /**
    * One scripted step: wait until {@code ready}, run {@code action}, wait {@code delay} ticks and,
-   * when {@code settle} is set, for the terrain to finish building, then save {@code shot} if it has
-   * one.
+   * when {@code settle} is set, for the terrain to finish building, then save {@code shot} if it
+   * has one.
    */
   private record Step(
       Predicate<MinecraftClient> ready,
@@ -107,34 +107,22 @@ public final class CaptureClient implements ClientModInitializer {
     steps.add(act(CaptureClient::buildFarm, 40));
     steps.add(act(CaptureClient::buildHouse, 40));
     // Harvest: a survival player clicks one row, then the camera moves in as a spectator.
-    steps.add(act(client -> server(client, FARM, "gamemode survival @a", "tp @a ~4.5 ~1 ~-1.4 0 30"), 60));
+    steps.add(
+        act(
+            client -> server(client, FARM, "gamemode survival @a", "tp @a ~4.5 ~1 ~-1.4 0 30"),
+            60));
     steps.add(act(CaptureClient::harvestRow, 4));
     steps.add(act(CaptureClient::checkHarvest, 0));
     steps.add(
-        view(
-            60,
-            FARM,
-            "harvest.png",
-            "gamemode spectator @a",
-            "tp @a ~5.2 ~1.1 ~-1.4 12 30"));
+        view(60, FARM, "harvest.png", "gamemode spectator @a", "tp @a ~5.2 ~1.1 ~-1.4 12 30"));
     // Double doors: one click on one door.
     steps.add(
         act(
-            client ->
-                server(
-                    client,
-                    HOUSE,
-                    "gamemode survival @a",
-                    "tp @a ~1 ~1 ~3.6 180 10"),
+            client -> server(client, HOUSE, "gamemode survival @a", "tp @a ~1 ~1 ~3.6 180 10"),
             60));
     steps.add(act(CaptureClient::openDoor, 5));
     steps.add(
-        view(
-            60,
-            HOUSE,
-            "double-doors.png",
-            "gamemode spectator @a",
-            "tp @a ~0.7 ~1 ~5.2 183 -2"));
+        view(60, HOUSE, "double-doors.png", "gamemode spectator @a", "tp @a ~0.7 ~1 ~5.2 183 -2"));
     // Farmland: animals fall onto the crops first, then Ember lands among them.
     steps.add(act(CaptureClient::dropAnimals, 30));
     steps.add(
@@ -212,8 +200,7 @@ public final class CaptureClient implements ClientModInitializer {
                     "setblock ~8 ~ ~6 torch"),
             0));
     steps.add(act(client -> client.player.networkHandler.sendChatCommand("cavecurtain off"), 0));
-    steps.add(
-        view(70, CAVE, null, "gamemode spectator @a", "tp @a ~0.5 ~-0.1 ~0.5 -90 3"));
+    steps.add(view(70, CAVE, null, "gamemode spectator @a", "tp @a ~0.5 ~-0.1 ~0.5 -90 3"));
     steps.add(
         new Step(IN_WORLD, CaptureClient::unloadNextChunk, 20, false, "cave-curtain-off.png"));
     steps.add(
@@ -528,15 +515,29 @@ public final class CaptureClient implements ClientModInitializer {
   private static void placeTnt(MinecraftClient client) {
     IntegratedServer server = client.getServer();
     server.executeSync(() -> {
-      run(server, BLAST, "setblock ~-1 ~1 ~ redstone_block", "setblock ~ ~1 ~ air");
+      run(
+          server,
+          BLAST,
+          // A village animal on the spot would stop the placement.
+          "tp @e[type=!player,distance=..12] ~ ~-200 ~",
+          "setblock ~-1 ~1 ~ redstone_block",
+          "setblock ~ ~1 ~ air");
       server.getPlayerManager().getPlayerList().get(0).setHealth(1.0F);
       FakePlayer builder =
-          FakePlayer.get(
-              server.getOverworld(), new GameProfile(UUID.randomUUID(), "Builder"));
+          FakePlayer.get(server.getOverworld(), new GameProfile(UUID.randomUUID(), "Builder"));
       builder.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.TNT));
       BlockHitResult hit =
           new BlockHitResult(Vec3d.ofCenter(BLAST, 1.0), Direction.UP, BLAST, false);
-      builder.getMainHandStack().useOnBlock(new ItemUsageContext(builder, Hand.MAIN_HAND, hit));
+      var used =
+          builder
+              .getMainHandStack()
+              .useOnBlock(new ItemUsageContext(builder, Hand.MAIN_HAND, hit));
+      if (!used.isAccepted()) {
+        LOGGER.error(
+            "Capture failed: TNT was not placed, {} on {}",
+            used,
+            server.getOverworld().getBlockState(BLAST));
+      }
     });
   }
 
@@ -568,8 +569,7 @@ public final class CaptureClient implements ClientModInitializer {
 
   /** Runs each command as an operator standing on the site, so "~" coordinates count from it. */
   private static void run(IntegratedServer server, BlockPos site, String... commands) {
-    var source =
-        server.getCommandSource().withLevel(4).withSilent().withPosition(Vec3d.of(site));
+    var source = server.getCommandSource().withLevel(4).withSilent().withPosition(Vec3d.of(site));
     for (String command : commands) {
       var parsed = server.getCommandManager().getDispatcher().parse(command, source);
       if (!parsed.getExceptions().isEmpty() || parsed.getReader().canRead()) {

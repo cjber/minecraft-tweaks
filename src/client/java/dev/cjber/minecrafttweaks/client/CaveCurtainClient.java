@@ -318,8 +318,8 @@ public final class CaveCurtainClient implements ClientModInitializer {
   }
 
   /**
-   * Clouds are drawn after the terrain, so they would show on top of the curtain. Once the terrain is
-   * finished, the curtain goes into the depth buffer alone and the clouds behind it are skipped.
+   * Clouds are drawn after the terrain, so they would show on top of the curtain. Once the terrain
+   * is finished, the curtain goes into the depth buffer alone and the clouds behind it are skipped.
    */
   private static void hideClouds(WorldRenderContext context) {
     if (!drawn) return;
