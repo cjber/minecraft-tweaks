@@ -23,7 +23,7 @@ This mod replaces all three. Remove the old jar. TNT owners saved by TNT Witness
 
 ## Screenshots
 
-![Wheat harvested and replanted, with seedlings in the soil and drops on the ground](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/harvest.png)
+![A wheat field with seedlings replanted in the front row and ripe wheat behind](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/harvest.png)
 
 Right-click harvest cuts ripe wheat and replants it in one click.
 
