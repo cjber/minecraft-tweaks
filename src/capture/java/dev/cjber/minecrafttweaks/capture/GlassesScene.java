@@ -50,9 +50,9 @@ final class GlassesScene {
     for (int i = 0; i < 2; i++) {
       double back = i == 0 ? 3.2 : 5.0;
       double aside = i == 0 ? 1.3 : 2.2;
-      double up = i == 0 ? 2.3 : 3.2;
+      double up = i == 0 ? 2.8 : 3.8;
       Vec3d eye = feet.subtract(ahead.multiply(back)).add(right.multiply(aside)).add(0, up, 0);
-      views[i] = FreeCamera.View.looking(eye, COTTAGE.add(0, 2, 0));
+      views[i] = FreeCamera.View.looking(eye, COTTAGE.add(0, -3, 0));
     }
     client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
     client.options.getFov().setValue(60);
@@ -63,7 +63,7 @@ final class GlassesScene {
         "time set 1000",
         "attribute @p clearsight:unaided_sight base set " + SIGHT,
         "kill @e[type=item]",
-        "tp @a ~0.5 ~ ~0.5 %.0f 10".formatted(yaw + 60));
+        "tp @a ~0.5 ~ ~0.5 %.0f 10".formatted(yaw + 100));
     view(client, 0);
   }
 

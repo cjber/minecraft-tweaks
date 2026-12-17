@@ -76,18 +76,18 @@ public final class CaptureClient implements ClientModInitializer {
   private static final BlockPos BLAST = new BlockPos(152, 118, 882);
 
   /**
-   * Where the player lands on each carrot bed, as offsets from {@link #FARM}: along both edge rows
-   * of the left bed with farmland protection switched off, then of the right bed with it on. The
-   * player stays on the last spot.
+   * Where the player lands on each carrot bed, as offsets from {@link #FARM}: scattered over the
+   * left bed with farmland protection switched off, then over the right bed with it on. The player
+   * stays on the last spot, in the middle of the right bed.
    */
   private static final int[][] OFF_LANDINGS = {
-    {0, 6}, {1, 6}, {2, 6}, {3, 6}, {4, 6}, {5, 6}, {6, 6}, {7, 6}, {8, 6}, {8, 0}, {7, 0}, {6, 0},
-    {5, 0}, {4, 0}, {3, 0}, {2, 0}, {1, 0}, {0, 0}
+    {0, 6}, {2, 5}, {3, 6}, {5, 5}, {6, 6}, {8, 5}, {1, 4}, {4, 4}, {7, 4}, {1, 2}, {4, 1}, {6, 2},
+    {8, 0}, {2, 0}
   };
 
   private static final int[][] ON_LANDINGS = {
-    {20, 6}, {19, 6}, {18, 6}, {17, 6}, {16, 6}, {15, 6}, {14, 6}, {13, 6}, {13, 0}, {14, 0},
-    {15, 0}, {16, 0}, {17, 0}, {18, 0}, {19, 0}, {20, 0}
+    {20, 6}, {18, 5}, {17, 6}, {15, 5}, {14, 6}, {13, 4}, {19, 4}, {20, 1}, {18, 2}, {15, 1},
+    {13, 0}, {14, 2}, {19, 0}, {16, 4}
   };
 
   private static final List<Step> STEPS = steps();
