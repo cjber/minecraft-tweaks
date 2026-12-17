@@ -40,7 +40,7 @@
   "gallery": [
     {
       "file": "docs/screenshots/harvest.png",
-      "title": "Right-click harvest in a staged farm: the mod picks and replants each plant",
+      "title": "Right-click harvest picks a ripe plant and replants it in one go. The farm was built for the shot.",
       "featured": true
     },
     {

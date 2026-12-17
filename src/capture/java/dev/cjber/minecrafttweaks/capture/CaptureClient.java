@@ -236,13 +236,7 @@ public final class CaptureClient implements ClientModInitializer {
             20,
             false,
             null));
-    harvestStrip(steps, "harvest.png", FarmScene.VIEW);
-    steps.add(act(FarmScene::leave, 5));
-  }
-
-  /** Harvests the strip row by row, saving the shot on the last plant. */
-  private static void harvestStrip(List<Step> steps, String shot, FarmScene.Camera view) {
-    steps.add(act(client -> FarmScene.frame(client, view), 5));
+    steps.add(act(FarmScene::frame, 5));
     int end = -2;
     for (int i = -16; i <= end; i++) {
       int row = i;
@@ -264,7 +258,7 @@ public final class CaptureClient implements ClientModInitializer {
                   client -> {},
                   0,
                   false,
-                  shot));
+                  "harvest.png"));
         }
       }
       steps.add(
@@ -275,6 +269,7 @@ public final class CaptureClient implements ClientModInitializer {
               false,
               null));
     }
+    steps.add(act(FarmScene::leave, 5));
   }
 
   private static boolean enabled;
