@@ -23,9 +23,9 @@ This mod replaces all three. Remove the old jar. TNT owners saved by TNT Witness
 
 ## Screenshots
 
-![A wheat field with seedlings and dropped wheat in the front row and ripe wheat behind](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/harvest.png)
+![A player at sunset cutting a strip through ripe wheat beside a farmhouse, with green shoots where they have harvested](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/harvest.png)
 
-Right-click harvest: each plant in the front row was clicked once. The crop is on the ground and a new plant is already growing.
+Right-click harvest: one click per plant cuts the strip. The wheat goes to the player and a fresh shoot is already in the ground.
 
 ![A cottage with both front doors standing open](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/double-doors.png)
 

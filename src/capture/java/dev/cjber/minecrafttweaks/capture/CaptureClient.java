@@ -14,9 +14,7 @@ import java.util.function.Predicate;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.entity.FakePlayer;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.CropBlock;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.option.Perspective;
@@ -24,7 +22,6 @@ import net.minecraft.client.render.chunk.ChunkBuilder;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.tutorial.TutorialStep;
 import net.minecraft.client.util.ScreenshotRecorder;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.Items;
@@ -34,7 +31,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -107,19 +103,11 @@ public final class CaptureClient implements ClientModInitializer {
   private static List<Step> steps() {
     List<Step> steps = new ArrayList<>();
     steps.add(act(CaptureClient::prepare, 60));
+    farmScene(steps);
     steps.add(
         new Step(IN_WORLD, client -> server(client, HOUSE, "tp @a ~20 ~25 ~"), 200, true, null));
     steps.add(act(CaptureClient::buildFarm, 40));
     steps.add(act(CaptureClient::buildHouse, 40));
-    // Harvest: a survival player clicks one row, then the camera moves in as a spectator.
-    steps.add(
-        act(
-            client -> server(client, FARM, "gamemode survival @a", "tp @a ~4.5 ~1 ~-1.4 0 30"),
-            60));
-    steps.add(act(CaptureClient::harvestRow, 4));
-    steps.add(act(CaptureClient::checkHarvest, 0));
-    steps.add(view(60, FARM, null, "gamemode spectator @a", "tp @a ~4.7 ~0.53 ~-0.55 4 28"));
-    steps.add(new Step(CaptureClient::wheatFacesCamera, client -> {}, 0, false, "harvest.png"));
     // Double doors: one click on one door.
     steps.add(
         act(
@@ -216,6 +204,66 @@ public final class CaptureClient implements ClientModInitializer {
             false,
             "cave-curtain.png"));
     return steps;
+  }
+
+  /**
+   * The lead scene: the player right-clicks their way towards the house, three plants to a row, and
+   * the view is saved while the last plant is popping.
+   */
+  private static void farmScene(List<Step> steps) {
+    steps.add(
+        new Step(
+            IN_WORLD,
+            client -> server(client, FarmScene.SITE, "tp @a ~-14 ~12 ~ 90 20"),
+            300,
+            true,
+            null));
+    steps.add(act(FarmScene::build, 60));
+    steps.add(act(client -> server(client, FarmScene.SITE, "gamemode survival @a"), 5));
+    steps.add(
+        new Step(
+            client -> IN_WORLD.test(client) && FarmScene.lit(client),
+            FarmScene::sow,
+            20,
+            false,
+            null));
+    steps.add(act(FarmScene::frame, 5));
+    int end = -5;
+    for (int i = 0; i >= end; i--) {
+      int row = i;
+      boolean last = row == end;
+      steps.add(act(client -> FarmScene.walk(client, row + 1, last ? 125 : 90), 1));
+      for (int side : new int[] {1, 0, -1}) {
+        boolean shot = last && side == -1;
+        steps.add(
+            new Step(
+                client -> IN_WORLD.test(client) && FarmScene.at(client, row + 1),
+                client -> {
+                  FarmScene.holdWheat(client);
+                  FarmScene.click(client, row, side);
+                },
+                last && !shot ? 12 : 1,
+                false,
+                null));
+        if (shot) {
+          steps.add(
+              new Step(
+                  client -> IN_WORLD.test(client) && FarmScene.popping(client, row, side),
+                  client -> {},
+                  0,
+                  false,
+                  "harvest.png"));
+        }
+      }
+      steps.add(
+          new Step(
+              client -> IN_WORLD.test(client) && FarmScene.replanted(client, row),
+              client -> {},
+              6,
+              false,
+              null));
+    }
+    steps.add(act(FarmScene::leave, 5));
   }
 
   private static boolean enabled;
@@ -443,44 +491,6 @@ public final class CaptureClient implements ClientModInitializer {
         "setblock ~-2 ~1 ~2 oxeye_daisy");
   }
 
-  /** Right-clicks the front row of wheat through the client, as a player would. */
-  private static void harvestRow(MinecraftClient client) {
-    for (int x = 1; x <= 7; x++) {
-      BlockPos pos = FARM.add(x, 1, 0);
-      BlockHitResult hit = new BlockHitResult(Vec3d.ofCenter(pos), Direction.NORTH, pos, false);
-      client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, hit);
-    }
-  }
-
-  /** The caption says the row was replanted, so the capture fails if a plant was not. */
-  private static void checkHarvest(MinecraftClient client) {
-    for (int x = 1; x <= 7; x++) {
-      BlockState state = client.world.getBlockState(FARM.add(x, 1, 0));
-      if (!state.isOf(Blocks.WHEAT) || state.get(CropBlock.AGE) != 0) {
-        LOGGER.error("Capture failed: crop {} of the row is {}", x, state);
-      }
-    }
-  }
-
-  /**
-   * Dropped items spin, each from its own random angle. Waits for the moment when the wheat near
-   * the camera is turned towards it, accepting a little less after every half turn.
-   */
-  private static boolean wheatFacesCamera(MinecraftClient client) {
-    Vec3d eye = client.player.getEyePos();
-    double needed = 0.8 - 0.1 * (ticks / 63);
-    for (ItemEntity item :
-        client.world.getEntitiesByClass(
-            ItemEntity.class,
-            Box.of(eye, 6, 6, 6),
-            entity -> entity.getStack().isOf(Items.WHEAT))) {
-      Vec3d toEye = eye.subtract(item.getPos()).multiply(1, 0, 1).normalize();
-      float turn = item.getRotation(0);
-      if (Math.abs(toEye.x * Math.sin(turn) + toEye.z * Math.cos(turn)) < needed) return false;
-    }
-    return true;
-  }
-
   private static void openDoor(MinecraftClient client) {
     BlockPos pos = HOUSE.add(0, 1, 1);
     BlockHitResult hit =
@@ -566,7 +576,7 @@ public final class CaptureClient implements ClientModInitializer {
     if (client.inGameHud != null) client.inGameHud.getChatHud().clear(true);
   }
 
-  private static void server(MinecraftClient client, BlockPos site, String... commands) {
+  static void server(MinecraftClient client, BlockPos site, String... commands) {
     IntegratedServer server = client.getServer();
     server.executeSync(() -> run(server, site, commands));
   }
