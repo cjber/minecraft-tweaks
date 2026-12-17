@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "minecrafttweaks_capture",
+  "version": "1.0.0",
+  "name": "Minecraft Tweaks Capture",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.cjber.minecrafttweaks.capture.CaptureClient"
+    ]
+  },
+  "depends": {
+    "minecrafttweaks": "*",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "1.21.1",
+    "fabric-api": "*"
+  }
+}

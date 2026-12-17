@@ -1,0 +1,65 @@
+{
+  "name": "Minecraft Tweaks",
+  "slug": "minecraft-tweaks",
+  "summary": "Right-click harvest, farmland protection, double doors, TNT death blame and a cave sky curtain, each switchable.",
+  "categories": [
+    "utility",
+    "game-mechanics"
+  ],
+  "additional_categories": [
+    "food"
+  ],
+  "client_side": "optional",
+  "server_side": "optional",
+  "loaders": [
+    "fabric"
+  ],
+  "game_versions": [
+    "1.21.1"
+  ],
+  "dependencies": [
+    {
+      "project": "fabric-api",
+      "type": "required"
+    }
+  ],
+  "license": {
+    "id": "MIT",
+    "url": "https://github.com/cjber/minecraft-tweaks/blob/main/LICENSE"
+  },
+  "source_url": "https://github.com/cjber/minecraft-tweaks",
+  "issues_url": "https://github.com/cjber/minecraft-tweaks/issues",
+  "icon": "media/icon-400.png",
+  "body": "docs/store.md",
+  "gallery": [
+    {
+      "file": "docs/screenshots/harvest.png",
+      "title": "Right-click harvest",
+      "featured": true
+    },
+    {
+      "file": "docs/screenshots/double-doors.png",
+      "title": "Double doors"
+    },
+    {
+      "file": "docs/screenshots/tnt-witness.png",
+      "title": "TNT Witness"
+    },
+    {
+      "file": "docs/screenshots/cave-curtain.png",
+      "title": "Cave Curtain"
+    },
+    {
+      "file": "docs/screenshots/cave-curtain-off.png",
+      "title": "Cave Curtain off"
+    },
+    {
+      "file": "docs/screenshots/cave-curtain-colour.png",
+      "title": "Custom curtain colour"
+    },
+    {
+      "file": "docs/screenshots/commands.png",
+      "title": "Commands"
+    }
+  ]
+}

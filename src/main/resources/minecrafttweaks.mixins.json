@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "package": "dev.cjber.minecrafttweaks.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BlockItemMixin",
+    "DamageSourceMixin",
+    "DoorBlockMixin",
+    "FarmlandBlockMixin",
+    "FireBlockMixin",
+    "MinecartItemMixin",
+    "PistonBlockEntityMixin",
+    "PistonBlockMixin",
+    "TntBlockMixin",
+    "TntMinecartMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
