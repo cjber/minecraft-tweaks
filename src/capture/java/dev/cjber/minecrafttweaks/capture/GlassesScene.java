@@ -16,7 +16,7 @@ import net.minecraft.world.Heightmap;
 /**
  * Glasses: the hill above the village on a clear morning. The player has poor sight, so the fog
  * closes in a few blocks away and hides the village below until they put round glasses on. A level
- * camera stands back up the hill with the village in the middle of the frame and the player at the
+ * camera stands just behind them with the village in the middle of the frame and the player at the
  * side, turned to show their face in profile.
  */
 final class GlassesScene {
@@ -45,8 +45,8 @@ final class GlassesScene {
     float yaw = (float) Math.toDegrees(Math.atan2(-toCottage.x, toCottage.z));
     Vec3d ahead = facing(yaw);
     Vec3d right = facing(yaw + 90);
-    // A long lens from seven blocks back keeps the whole player in frame and the village large.
-    Vec3d eye = feet.subtract(ahead.multiply(7)).add(right.multiply(2.2)).add(0, 1.3, 0);
+    // Close enough that the player stays inside the clear distance the fog leaves without glasses.
+    Vec3d eye = feet.subtract(ahead.multiply(3.5)).add(right.multiply(1.6)).add(0, 1.3, 0);
     int ground =
         server
             .submit(() ->
@@ -57,7 +57,7 @@ final class GlassesScene {
             .join();
     Vec3d camera = new Vec3d(eye.x, Math.max(eye.y, ground + 1.2), eye.z);
     client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
-    client.options.getFov().setValue(40);
+    client.options.getFov().setValue(60);
     CaptureClient.server(
         client,
         spot,
