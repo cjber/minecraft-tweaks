@@ -27,6 +27,5 @@ Follow `repo-standards`, `game-mod` and `minecraft-mod`.
 
 ## Waivers
 
-- RS rulesets, secret scanning, push protection, private vulnerability reporting and auto-merge: unavailable while the repository is private on the free plan. Apply carrionwake's settings when it goes public.
 - MOD-9 farmland protection: no screenshot, because an unchanged block cannot show that a landing did nothing. Gametests cover it.
 - MOD-21 CurseForge: no CurseForge project exists yet, so `release.yml` publishes to GitHub and Modrinth only.
