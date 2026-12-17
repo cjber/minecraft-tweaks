@@ -13,6 +13,7 @@ class TweaksConfigTest {
     TweaksConfig config = new TweaksConfig();
     for (Feature feature : Feature.values()) assertTrue(config.isEnabled(feature));
     assertTrue(config.farmlandProtectsFromMobs);
+    assertTrue(config.glassesCureBlindness);
     assertFalse(config.farmlandFeatherFallingOnly);
     assertTrue(config.caveCurtain.isEnabled());
   }
@@ -23,6 +24,7 @@ class TweaksConfigTest {
     for (Feature feature : Feature.values()) config.setEnabled(feature, false);
     config.farmlandProtectsFromMobs = false;
     config.farmlandFeatherFallingOnly = true;
+    config.glassesCureBlindness = false;
     config.caveCurtain.setEnabled(false);
     TweaksConfig read = TweaksConfig.fromJsonString(config.toJsonString());
     assertEquals(config.toJsonString(), read.toJsonString());
@@ -45,5 +47,14 @@ class TweaksConfigTest {
     assertTrue(config.doubleDoors);
     assertFalse(config.farmland);
     assertTrue(config.tntWitness);
+  }
+
+  @Test
+  void glassesSectionReadsBothSettings() {
+    TweaksConfig config =
+        TweaksConfig.fromJsonString(
+            "{\"glasses\": {\"enabled\": false, \"cure_blindness\": false}}");
+    assertFalse(config.glasses);
+    assertFalse(config.glassesCureBlindness);
   }
 }

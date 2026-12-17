@@ -1,0 +1,16 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "trinkets"
+      ]
+    }
+  ],
+  "replace": false,
+  "values": [
+    "clearsight:round_glasses",
+    "clearsight:square_glasses",
+    "clearsight:half_moon_glasses"
+  ]
+}

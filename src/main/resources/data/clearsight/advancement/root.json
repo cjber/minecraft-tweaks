@@ -1,0 +1,71 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "trinkets"
+      ]
+    }
+  ],
+  "display": {
+    "icon": {
+      "id": "clearsight:round_glasses"
+    },
+    "title": {
+      "translate": "advancements.clearsight.root.title"
+    },
+    "description": {
+      "translate": "advancements.clearsight.root.description"
+    },
+    "background": "minecraft:textures/block/glass.png",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_round": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "clearsight:round_glasses"
+            ]
+          }
+        ]
+      }
+    },
+    "has_square": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "clearsight:square_glasses"
+            ]
+          }
+        ]
+      }
+    },
+    "has_half_moon": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "clearsight:half_moon_glasses"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_round",
+      "has_square",
+      "has_half_moon"
+    ]
+  ]
+}

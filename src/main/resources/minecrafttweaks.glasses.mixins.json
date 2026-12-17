@@ -1,0 +1,10 @@
+{
+  "required": true,
+  "package": "dev.cjber.minecrafttweaks.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "dev.cjber.minecrafttweaks.mixin.GlassesMixinPlugin",
+  "mixins": ["PlayerSightMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

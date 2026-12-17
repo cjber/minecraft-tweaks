@@ -1,6 +1,6 @@
 # Homestead Tweaks
 
-Homestead Tweaks is one Fabric mod with five small survival tweaks for Minecraft Java Edition 1.21.1. Right-click grown crops to harvest and replant them, keep farmland from being trampled, open double doors together, see who placed the TNT that killed you, and stop the sky showing through unloaded terrain in caves. Each tweak can be switched off on its own.
+Homestead Tweaks is one Fabric mod with six small survival tweaks for Minecraft Java Edition 1.21.1. Right-click grown crops to harvest and replant them, keep farmland from being trampled, open double doors together, see who placed the TNT that killed you, stop the sky showing through unloaded terrain in caves, and wear glasses that clear Blindness. Each tweak can be switched off on its own.
 
 [![CI](https://github.com/cjber/minecraft-tweaks/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/minecraft-tweaks/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/minecraft-tweaks)](https://github.com/cjber/minecraft-tweaks/releases)
@@ -18,13 +18,15 @@ Homestead Tweaks runs on Minecraft Java Edition 1.21.1 with Java 21, Fabric Load
 - In singleplayer, install it on your client and every tweak works.
 - On a server, install it on the server for harvest, farmland, doors and TNT names. Players can join with a vanilla client.
 - Cave Curtain draws on the client, so each player who wants it installs the mod on their own client. It also works on servers without the mod.
+- Glasses need [Trinkets](https://modrinth.com/mod/trinkets) for the face slot. Without Trinkets the glasses are simply absent and everything else works. With it, install both on the server and on every client, since the glasses are new items.
 
 ## Quickstart
 
 1. Plant wheat, let it grow, and right-click it. You get the harvest and the crop is replanted.
 2. Jump on farmland. It stays farmland.
 3. Place two doors side by side and open one. Both open. Sneak to open just one.
-4. Type `/tweaks` as an operator to see which tweaks are on.
+4. Craft glasses from glass panes and gold nuggets and put them in the face slot.
+5. Type `/tweaks` as an operator to see which tweaks are on.
 
 ## Right-click harvest
 
@@ -64,6 +66,14 @@ The curtain set to colour `#5a2d82` at opacity 220.
 
 When you are under an opaque roof, terrain that has not loaded yet shows open sky. Cave Curtain draws a dark curtain over that gap and leaves daylight through loaded cave mouths and skylights. It fades in over a few ticks, and it only appears in dimensions with skylight. Press `K` to toggle it; change the key under Controls.
 
+## Glasses
+
+Three frames, round, square and half-moon, that sit in the Trinkets face slot (`head/face`) and leave your helmet alone. They all craft from glass panes and gold nuggets in a different shape. Round glasses also turn up in village cartographer chests and from the wandering trader, square ones in toolsmith chests and half-moon ones in stronghold libraries.
+
+Wearing glasses clears Blindness, and the Second Sight advancement is awarded the first time they do. Set `cure_blindness` to `false` to keep Blindness as it is.
+
+Glasses also work as a prescription. An operator can give a player poor sight with `/attribute <player> clearsight:unaided_sight base set 12`, the distance in blocks they can see clearly. Fog closes in at that distance until they put glasses on, and the setting stays through death. A value of 0 means normal sight, and spectators are never affected. The fog is drawn on the client, so players need the mod installed to see it.
+
 ## Configuration
 
 The mod writes `config/minecraft-tweaks.json` on first launch with one section per tweak:
@@ -74,7 +84,8 @@ The mod writes `config/minecraft-tweaks.json` on first launch with one section p
   "tnt_witness": { "enabled": true },
   "right_click_harvest": { "enabled": true },
   "farmland": { "enabled": true, "protect_from_mobs": true, "feather_falling_only": false },
-  "double_doors": { "enabled": true }
+  "double_doors": { "enabled": true },
+  "glasses": { "enabled": true, "cure_blindness": true }
 }
 ```
 
@@ -89,7 +100,7 @@ Operators change the server tweaks in game with `/tweaks`. Replies are plain tex
 | Command | Effect |
 | --- | --- |
 | `/tweaks` or `/tweaks status` | List each server tweak and whether it is on |
-| `/tweaks <tweak> on` or `off` | Switch `tnt_witness`, `right_click_harvest`, `farmland` or `double_doors` and save the file |
+| `/tweaks <tweak> on` or `off` | Switch `tnt_witness`, `right_click_harvest`, `farmland`, `double_doors` or `glasses` and save the file |
 | `/tweaks reload` | Reload `config/minecraft-tweaks.json` |
 
 Cave Curtain has its own client commands:
@@ -106,10 +117,10 @@ Cave Curtain has its own client commands:
 
 ## Compatibility
 
-- Needs Fabric API. Server tweaks work with vanilla clients.
+- Needs Fabric API. Server tweaks work with vanilla clients, except glasses, which add items. Trinkets is optional and only glasses use it.
 - If you use another harvest, door or trampling mod, switch off the matching section here so the two do not both act on one click.
 - Cave Curtain draws on the vanilla terrain renderer. Renderer replacements such as Sodium may show no curtain.
-- Replaces the stand-alone Cave Curtain and TNT Witness mods. Remove those jars when you install this one. On first launch, settings from `config/cave-curtain.json` are copied into the `cave_curtain` section.
+- Replaces the stand-alone Cave Curtain, TNT Witness and Clearsight Glasses mods. Remove those jars when you install this one. Worlds from Clearsight Glasses keep their glasses, prescriptions and advancements. On first launch, settings from `config/cave-curtain.json` are copied into the `cave_curtain` section.
 
 ## Development
 

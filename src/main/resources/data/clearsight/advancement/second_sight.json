@@ -1,0 +1,36 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "trinkets"
+      ]
+    }
+  ],
+  "parent": "clearsight:root",
+  "display": {
+    "icon": {
+      "id": "clearsight:square_glasses"
+    },
+    "title": {
+      "translate": "advancements.clearsight.second_sight.title"
+    },
+    "description": {
+      "translate": "advancements.clearsight.second_sight.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "cured_blindness": {
+      "trigger": "clearsight:cured_blindness"
+    }
+  },
+  "requirements": [
+    [
+      "cured_blindness"
+    ]
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "name": "Homestead Tweaks",
   "slug": "homestead-tweaks",
-  "summary": "Right-click harvest, farmland protection, double doors, TNT death blame and a cave sky curtain, each switchable.",
+  "summary": "Right-click harvest, farmland protection, double doors, TNT death blame, a cave sky curtain and glasses, each switchable.",
   "categories": [
     "utility",
     "game-mechanics"
@@ -21,6 +21,10 @@
     {
       "project": "fabric-api",
       "type": "required"
+    },
+    {
+      "project": "trinkets",
+      "type": "optional"
     }
   ],
   "license": {

@@ -26,6 +26,8 @@ final class Switches {
       config.farmlandProtectsFromMobs = restored.farmlandProtectsFromMobs;
       config.farmlandFeatherFallingOnly = restored.farmlandFeatherFallingOnly;
       config.doubleDoors = restored.doubleDoors;
+      config.glasses = restored.glasses;
+      config.glassesCureBlindness = restored.glassesCureBlindness;
     }
   }
 }
