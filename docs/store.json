@@ -40,7 +40,7 @@
   "gallery": [
     {
       "file": "docs/screenshots/harvest.png",
-      "title": "Right-click harvest: a strip picked and replanted, one click per plant",
+      "title": "Right-click harvest in a staged farm: the mod picks and replants each plant",
       "featured": true
     },
     {

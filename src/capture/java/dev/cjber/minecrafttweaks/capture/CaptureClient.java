@@ -207,8 +207,9 @@ public final class CaptureClient implements ClientModInitializer {
   }
 
   /**
-   * The lead scene: the player right-clicks their way towards the house, three plants to a row, and
-   * the view is saved while the last plant is popping.
+   * The lead scene: holding a hoe, the player right-clicks their way from the house end of the
+   * strip towards the camera, three plants to a row, and the view is saved while the last plant is
+   * popping.
    */
   private static void farmScene(List<Step> steps) {
     steps.add(
@@ -219,7 +220,15 @@ public final class CaptureClient implements ClientModInitializer {
             true,
             null));
     steps.add(act(FarmScene::build, 60));
-    steps.add(act(client -> server(client, FarmScene.SITE, "gamemode survival @a"), 5));
+    steps.add(
+        act(
+            client ->
+                server(
+                    client,
+                    FarmScene.SITE,
+                    "gamemode survival @a",
+                    "item replace entity @a weapon.mainhand with iron_hoe"),
+            5));
     steps.add(
         new Step(
             client -> IN_WORLD.test(client) && FarmScene.lit(client),
@@ -227,32 +236,35 @@ public final class CaptureClient implements ClientModInitializer {
             20,
             false,
             null));
-    steps.add(act(FarmScene::frame, 5));
-    int end = -5;
-    for (int i = 0; i >= end; i--) {
+    harvestStrip(steps, "harvest.png", FarmScene.VIEW);
+    steps.add(act(FarmScene::leave, 5));
+  }
+
+  /** Harvests the strip row by row, saving the shot on the last plant. */
+  private static void harvestStrip(List<Step> steps, String shot, FarmScene.Camera view) {
+    steps.add(act(client -> FarmScene.frame(client, view), 5));
+    int end = -2;
+    for (int i = -16; i <= end; i++) {
       int row = i;
       boolean last = row == end;
-      steps.add(act(client -> FarmScene.walk(client, row + 1, last ? 125 : 90), 1));
+      steps.add(act(client -> FarmScene.walk(client, row - 1, last ? -135 : -90), 1));
       for (int side : new int[] {1, 0, -1}) {
-        boolean shot = last && side == -1;
+        boolean shoot = last && side == -1;
         steps.add(
             new Step(
-                client -> IN_WORLD.test(client) && FarmScene.at(client, row + 1),
-                client -> {
-                  FarmScene.holdWheat(client);
-                  FarmScene.click(client, row, side);
-                },
-                last && !shot ? 12 : 1,
+                client -> IN_WORLD.test(client) && FarmScene.at(client, row - 1),
+                client -> FarmScene.click(client, row, side),
+                last && !shoot ? 12 : 1,
                 false,
                 null));
-        if (shot) {
+        if (shoot) {
           steps.add(
               new Step(
                   client -> IN_WORLD.test(client) && FarmScene.popping(client, row, side),
                   client -> {},
                   0,
                   false,
-                  "harvest.png"));
+                  shot));
         }
       }
       steps.add(
@@ -263,7 +275,6 @@ public final class CaptureClient implements ClientModInitializer {
               false,
               null));
     }
-    steps.add(act(FarmScene::leave, 5));
   }
 
   private static boolean enabled;

@@ -9,7 +9,6 @@ import net.minecraft.block.CropBlock;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
@@ -22,31 +21,32 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.gen.feature.TreeConfiguredFeatures;
 
 /**
- * The lead image: a farm at sunset, where the player walks through ripe wheat towards the farmhouse
- * and harvests a strip three plants wide. The farm is built here. The strip is not: every plant in
- * it is right-clicked through the client, so the mod harvests and replants it.
+ * The lead image: a farm at sunset, where the player has harvested a strip three plants wide from
+ * the farmhouse end of a wheat field. The farm is built here. The strip is not: every plant in it
+ * is right-clicked through the client by a player holding a hoe, so the mod harvests and replants
+ * it.
  *
- * <p>{@link #SITE} is the farmland block at the middle of the strip's east end. The strip runs
- * west.
+ * <p>{@link #SITE} is the farmland block at the middle of the strip's east end, nearest the camera.
  */
 public final class FarmScene {
   static final BlockPos SITE = new BlockPos(84, 65, 2046);
 
-  /** Beside the strip, looking west along it towards the house and the setting sun. */
-  private static final Camera VIEW = new Camera(Vec3d.of(SITE).add(1.5, 2.4, -1), 98, 6);
+  /** Above the near end of the strip, looking along it to the house and the setting sun. */
+  static final Camera VIEW = new Camera(Vec3d.of(SITE).add(3, 4.5, 4), 112, 11, 62, 12800);
 
-  public record Camera(Vec3d pos, float yaw, float pitch) {}
+  /** Where the scene is seen from, with the field of view and the time of day. */
+  public record Camera(Vec3d pos, float yaw, float pitch, int fov, int time) {}
 
   /** The free camera, or null for the player's own. */
   public static Camera camera;
 
   private FarmScene() {}
 
-  static void frame(MinecraftClient client) {
-    camera = VIEW;
+  static void frame(MinecraftClient client, Camera view) {
+    camera = view;
     client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
-    client.options.getFov().setValue(55);
-    CaptureClient.server(client, SITE, "time set 12300");
+    client.options.getFov().setValue(view.fov());
+    CaptureClient.server(client, SITE, "time set " + view.time());
   }
 
   /** Back to the player's own eyes at noon, with nothing in their pockets. */
@@ -73,9 +73,11 @@ public final class FarmScene {
     client.getServer().executeSync(() -> trees(client.getServer().getOverworld(), yard));
   }
 
-  /** Tilled ground, watered in four places and fenced on both sides. */
+  /** Tilled ground, watered by two channels that reach every block, and fenced on both sides. */
   private static void field(List<String> c) {
     c.add("fill ~-16 ~ ~-8 ~0 ~ ~8 farmland[moisture=7]");
+    c.add("fill ~-16 ~ ~-4 ~0 ~ ~-4 water");
+    c.add("fill ~-16 ~ ~4 ~0 ~ ~4 water");
     for (int side : new int[] {-10, 10}) {
       c.add("fill ~-17 ~1 ~%d ~1 ~1 ~%d oak_fence".formatted(side, side));
       for (int x = 0; x >= -16; x -= 8) c.add("setblock ~%d ~2 ~%d lantern".formatted(x, side));
@@ -94,15 +96,9 @@ public final class FarmScene {
   static void sow(MinecraftClient client) {
     List<String> c = new ArrayList<>();
     c.add("kill @e[type=item]");
-    c.add("fill ~-16 ~1 ~-8 ~0 ~1 ~8 wheat[age=7]");
-    // The water stands around four lantern posts.
-    for (int x : new int[] {-4, -12}) {
-      for (int z : new int[] {-4, 4}) {
-        c.add("setblock ~%d ~1 ~%d oak_fence".formatted(x, z));
-        c.add("setblock ~%d ~ ~%d oak_fence[waterlogged=true]".formatted(x, z));
-        c.add("setblock ~%d ~2 ~%d lantern".formatted(x, z));
-      }
-    }
+    c.add("fill ~-16 ~1 ~-8 ~0 ~1 ~-5 wheat[age=7]");
+    c.add("fill ~-16 ~1 ~-3 ~0 ~1 ~3 wheat[age=7]");
+    c.add("fill ~-16 ~1 ~5 ~0 ~1 ~8 wheat[age=7]");
     // A scarecrow near the house.
     c.add("setblock ~-15 ~1 ~7 oak_fence");
     c.add("setblock ~-15 ~2 ~7 hay_block");
@@ -133,6 +129,11 @@ public final class FarmScene {
     c.add("setblock ~-23 ~1 ~7 hay_block");
     c.add("setblock ~-23 ~1 ~3 barrel[facing=up]");
     c.add("setblock ~-23 ~1 ~2 composter[level=7]");
+    // Lantern posts along the path.
+    for (int z : new int[] {-10, -2}) {
+      c.add("setblock ~-23 ~1 ~%d oak_fence".formatted(z));
+      c.add("setblock ~-23 ~2 ~%d lantern".formatted(z));
+    }
     c.add("summon cow ~-27 ~1 ~3.5 {NoAI:1b,Rotation:[-60f,0f]}");
     c.add("summon sheep ~-23.5 ~1 ~-12 {NoAI:1b,Rotation:[-120f,0f]}");
     c.add("summon chicken ~-21.5 ~1 ~1.5 {NoAI:1b,Rotation:[-40f,0f]}");
@@ -256,23 +257,13 @@ public final class FarmScene {
     if (result.shouldSwingHand()) client.player.swingHand(Hand.MAIN_HAND);
   }
 
-  /** The harvest the player has picked up goes in their hand. */
-  static void holdWheat(MinecraftClient client) {
-    for (int slot = 0; slot < 9; slot++) {
-      if (client.player.getInventory().getStack(slot).isOf(Items.WHEAT)) {
-        client.player.getInventory().selectedSlot = slot;
-      }
-    }
-  }
-
-  /** True while the arm swings and the harvest from the plant has popped up above the wheat. */
+  /** True while the arm swings and the harvest from the plant has just popped out of it. */
   static boolean popping(MinecraftClient client, int row, int side) {
-    BlockPos pos = SITE.add(row, 1, side);
-    Box plant = new Box(pos).expand(0.5, 1, 0.5);
+    Box plant = new Box(SITE.add(row, 1, side)).expand(0.5, 1, 0.5);
     return client.player.handSwinging
         && !client
             .world
-            .getEntitiesByClass(ItemEntity.class, plant, item -> item.getY() > pos.getY() + 0.8)
+            .getEntitiesByClass(ItemEntity.class, plant, item -> item.getItemAge() <= 3)
             .isEmpty();
   }
 
