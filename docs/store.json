@@ -2,6 +2,8 @@
   "name": "Homestead Tweaks",
   "slug": "homestead-tweaks",
   "summary": "Right-click harvest, farmland protection, double doors, TNT death blame, a cave sky curtain and glasses, each switchable.",
+  "curseforge_project_id": 1881770,
+  "modrinth_project_id": "eOrQ981Q",
   "categories": [
     "utility",
     "game-mechanics"
