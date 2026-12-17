@@ -189,6 +189,8 @@ public final class CaptureClient implements ClientModInitializer {
             false,
             null));
     // Cave Curtain: one camera, the next chunk unloaded on the client, the curtain off and then on.
+    steps.add(act(client -> client.player.networkHandler.sendChatCommand("cavecurtain off"), 0));
+    steps.add(view(70, CAVE, null, "gamemode spectator @a", "tp @a ~0.5 ~-0.1 ~0.5 -90 3"));
     steps.add(
         act(
             client ->
@@ -201,9 +203,7 @@ public final class CaptureClient implements ClientModInitializer {
                     "setblock ~7 ~2 ~-4 torch",
                     "setblock ~8 ~ ~1 torch",
                     "setblock ~8 ~ ~6 torch"),
-            0));
-    steps.add(act(client -> client.player.networkHandler.sendChatCommand("cavecurtain off"), 0));
-    steps.add(view(70, CAVE, null, "gamemode spectator @a", "tp @a ~0.5 ~-0.1 ~0.5 -90 3"));
+            40));
     steps.add(
         new Step(IN_WORLD, CaptureClient::unloadNextChunk, 20, false, "cave-curtain-off.png"));
     steps.add(
