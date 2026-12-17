@@ -118,7 +118,7 @@ public final class CaptureClient implements ClientModInitializer {
             60));
     steps.add(act(CaptureClient::harvestRow, 4));
     steps.add(act(CaptureClient::checkHarvest, 0));
-    steps.add(view(65, FARM, null, "gamemode spectator @a", "tp @a ~5.2 ~0.78 ~-0.6 12 30"));
+    steps.add(view(60, FARM, null, "gamemode spectator @a", "tp @a ~4.7 ~0.53 ~-0.55 4 28"));
     steps.add(new Step(CaptureClient::wheatFacesCamera, client -> {}, 0, false, "harvest.png"));
     // Double doors: one click on one door.
     steps.add(
