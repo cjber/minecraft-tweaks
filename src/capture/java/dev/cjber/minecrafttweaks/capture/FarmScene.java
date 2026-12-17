@@ -59,6 +59,8 @@ public final class FarmScene {
 
   static void build(MinecraftClient client) {
     List<String> c = new ArrayList<>();
+    // Wild animals would wander into the strip and push the player off their row.
+    c.add("kill @e[type=!player,distance=..60]");
     c.add("fill ~-34 ~1 ~-23 ~3 ~18 ~12 air");
     c.add("fill ~-34 ~-3 ~-23 ~3 ~-1 ~12 dirt");
     c.add("fill ~-34 ~ ~-23 ~3 ~ ~12 grass_block");
