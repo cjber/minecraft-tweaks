@@ -5,6 +5,8 @@ Minecraft Tweaks is one Fabric mod with five small survival tweaks for Minecraft
 [![CI](https://github.com/cjber/minecraft-tweaks/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/minecraft-tweaks/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/minecraft-tweaks)](https://github.com/cjber/minecraft-tweaks/releases)
 
+Download it from [Modrinth](https://modrinth.com/mod/minecraft-tweaks), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/minecraft-tweaks) or [GitHub Releases](https://github.com/cjber/minecraft-tweaks/releases).
+
 ![A wheat field where the front row has been harvested and replanted, with wheat and seeds lying on the ground](docs/screenshots/harvest.png)
 
 Right-click harvest: the front row of wheat was right-clicked once per crop. Each plant is back at its first stage and the harvest lies on the ground.

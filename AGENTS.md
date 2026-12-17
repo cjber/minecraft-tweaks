@@ -9,7 +9,7 @@ Fabric mod for Minecraft Java 1.21.1 (Java 21) bundling five switchable tweaks: 
 - Gate: `./gradlew --no-daemon build runGametest` (format check, unit tests, jar, headless gametests)
 - Captures: `flock ~/.cache/agent-scratch/mods-restructure/capture.lock scripts/capture.sh` (muted Xvfb client, fresh flat world, writes `docs/screenshots/`)
 - Icon: `scripts/make_icon.py`
-- Release: set `mod_version` in `gradle.properties`, move the Unreleased notes under `## [x.y.z]` in `CHANGELOG.md`, merge, then push a signed `vx.y.z` tag on `main`. `release.yml` publishes the GitHub release and, when `MODRINTH_TOKEN` and `vars.MODRINTH_PROJECT_ID` are set, Modrinth.
+- Release: set `mod_version` in `gradle.properties`, move the Unreleased notes under `## [x.y.z]` in `CHANGELOG.md`, merge, then push a signed `vx.y.z` tag on `main`. `release.yml` publishes the GitHub release and, when `MODRINTH_TOKEN` and `vars.MODRINTH_PROJECT_ID` are set, Modrinth. When `vars.CURSEFORGE_PROJECT_ID` is set it also checks the 2 h CurseForge release gap (skip it with the `rollback` input for a regression fix) and uploads to CurseForge with the `CF_API_KEY` secret.
 
 ## Conventions
 
@@ -28,4 +28,3 @@ Follow `repo-standards`, `game-mod` and `minecraft-mod`.
 ## Waivers
 
 - MOD-9 farmland protection: no screenshot, because an unchanged block cannot show that a landing did nothing. Gametests cover it.
-- MOD-21 CurseForge: no CurseForge project exists yet, so `release.yml` publishes to GitHub and Modrinth only.
