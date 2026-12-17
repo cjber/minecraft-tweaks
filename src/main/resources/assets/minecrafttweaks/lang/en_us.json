@@ -1,5 +1,5 @@
 {
-  "key.categories.minecrafttweaks": "Minecraft Tweaks",
+  "key.categories.minecrafttweaks": "Homestead Tweaks",
   "key.minecrafttweaks.cave_curtain": "Toggle Cave Curtain",
   "message.minecrafttweaks.cave_curtain.on": "Cave Curtain on",
   "message.minecrafttweaks.cave_curtain.off": "Cave Curtain off",
@@ -10,5 +10,5 @@
   "message.minecrafttweaks.cave_curtain.invalid_color": "Invalid colour %s. Use six hex digits, for example #1b2a44.",
   "message.minecrafttweaks.cave_curtain.status.on": "Cave Curtain: on, colour %s, opacity %s, fade %s ticks",
   "message.minecrafttweaks.cave_curtain.status.off": "Cave Curtain: off, colour %s, opacity %s, fade %s ticks",
-  "message.minecrafttweaks.cave_curtain.reloaded": "Minecraft Tweaks settings reloaded"
+  "message.minecrafttweaks.cave_curtain.reloaded": "Homestead Tweaks settings reloaded"
 }

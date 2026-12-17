@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "minecrafttweaks",
   "version": "${version}",
-  "name": "Minecraft Tweaks",
+  "name": "Homestead Tweaks",
   "description": "Small switchable tweaks: a cave sky curtain, TNT blame in death messages, right-click harvest, farmland that survives jumps and double doors that open together.",
   "authors": ["Cillian Berragan"],
   "contact": {

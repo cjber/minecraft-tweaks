@@ -107,8 +107,8 @@ jobs:
                       status = json.load(response)["data"]["status"]
               except (urllib.error.URLError, ValueError, KeyError) as error:
                   fail(f"Could not read CurseForge project {project} from the Core API: {error}")
-              if status != 4:
-                  fail(f"The Core API lists no files for CurseForge project {project}, but the project is not approved yet (status {status}), and the API hides the files of an unapproved project. Once the last upload is known to be over 2 h old, run this workflow on the tag with rollback=true.")
+              if status not in (1, 4):
+                  fail(f"The Core API lists no files for CurseForge project {project}, but the project has status {status}, neither new (1) nor approved (4), and the API hides the files of an unapproved project. Once the last upload is known to be over 2 h old, run this workflow on the tag with rollback=true.")
               print(f"CurseForge project {project} has no files yet.")
               sys.exit(0)
           age = datetime.now(timezone.utc) - newest
@@ -122,7 +122,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.release.outputs.version }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --title "Minecraft Tweaks $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" "build/libs/minecraft-tweaks-$VERSION.jar"
+          gh release create "$GITHUB_REF_NAME" --title "Homestead Tweaks $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" "build/libs/minecraft-tweaks-$VERSION.jar"
       - name: Upload to CurseForge
         if: ${{ vars.CURSEFORGE_PROJECT_ID != '' }}
         env:
@@ -146,7 +146,7 @@ jobs:
             echo "::error::Expected 5 CurseForge game versions for Minecraft $MINECRAFT, Fabric, Java 21, Client and Server; found $ids."
             exit 1
           fi
-          metadata=$(jq -n --rawfile notes "$RUNNER_TEMP/release-notes.md" --argjson ids "$ids" --arg name "Minecraft Tweaks $VERSION" '{
+          metadata=$(jq -n --rawfile notes "$RUNNER_TEMP/release-notes.md" --argjson ids "$ids" --arg name "Homestead Tweaks $VERSION" '{
             changelog: $notes, changelogType: "markdown", displayName: $name, gameVersions: $ids, releaseType: "release",
             relations: {projects: [{slug: "fabric-api", type: "requiredDependency"}]}}')
           curl -fsS -H "X-Api-Token: $CF_API_KEY" -F "metadata=$metadata" -F "file=@build/libs/minecraft-tweaks-$VERSION.jar" \
@@ -169,7 +169,7 @@ jobs:
           modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
           files: build/libs/minecraft-tweaks-${{ steps.release.outputs.version }}.jar
-          name: Minecraft Tweaks ${{ steps.release.outputs.version }}
+          name: Homestead Tweaks ${{ steps.release.outputs.version }}
           version: ${{ steps.release.outputs.version }}
           version-type: release
           changelog-file: ${{ runner.temp }}/release-notes.md

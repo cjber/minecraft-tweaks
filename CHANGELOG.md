@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Rename the mod to Homestead Tweaks. The mod id, the jar name and `config/minecraft-tweaks.json` are unchanged, so existing installs keep working.
+
 ## [1.0.0]
 
 - Bring Cave Curtain and TNT Witness together in one mod, with a section for each in `config/minecraft-tweaks.json`. Settings from `config/cave-curtain.json` are copied over on first launch.
