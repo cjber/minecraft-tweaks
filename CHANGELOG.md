@@ -2,7 +2,9 @@
 
 ## [Unreleased]
 
-- Add glasses, folded in from the stand-alone Clearsight Glasses mod. Round, square and half-moon frames go in the Trinkets face slot, clear Blindness and award the Second Sight advancement, and turn up in village and stronghold chests and from the wandering trader. Operators can give a player a prescription with `/attribute`, and fog closes in until they wear glasses. Switch the tweak or the Blindness cure off under `glasses` in the config or with `/tweaks glasses off`. Trinkets is optional.
+## [1.1.0]
+
+- Add glasses, folded in from the Clearsight Glasses mod. Round, square and half-moon frames go in the Trinkets face slot. They clear Blindness, award the Second Sight advancement, and turn up in village and stronghold chests and from the wandering trader. Operators can set a prescription with `/attribute`, and fog closes in until the player wears glasses. Switch them off under `glasses` in the config or with `/tweaks glasses off`. Trinkets is optional. Worlds from Clearsight Glasses keep their glasses.
 - Rename the mod to Homestead Tweaks. The mod id, the jar name and `config/minecraft-tweaks.json` are unchanged, so existing installs keep working.
 
 ## [1.0.0]
