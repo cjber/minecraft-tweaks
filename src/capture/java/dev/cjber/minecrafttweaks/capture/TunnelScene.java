@@ -41,7 +41,7 @@ final class TunnelScene {
     c.add("setblock ~-10 ~1 ~3 copper_ore");
     c.add("setblock ~-6 ~1 ~-1 barrel[facing=up]");
     c.add("setblock ~-22 ~4 ~1 cobweb");
-    c.add("summon chest_minecart ~-16.5 ~1.1 ~0.5 {Rotation:[90f,0f]}");
+    c.add("summon chest_minecart ~-19.5 ~1.1 ~0.5 {Rotation:[90f,0f]}");
     CaptureClient.server(client, END, c.toArray(String[]::new));
   }
 

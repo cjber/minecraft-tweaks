@@ -80,9 +80,13 @@ public final class CaptureClient implements ClientModInitializer {
    * farmland protection switched off, then the right bed with it on. The player stays on the last
    * spot.
    */
-  private static final int[][] OFF_LANDINGS = {{1, 1}, {3, 5}, {5, 1}, {7, 5}};
+  private static final int[][] OFF_LANDINGS = {
+    {1, 5}, {3, 5}, {5, 5}, {7, 5}, {2, 1}, {4, 1}, {6, 1}, {8, 1}
+  };
 
-  private static final int[][] ON_LANDINGS = {{20, 5}, {18, 1}, {16, 5}, {14, 1}};
+  private static final int[][] ON_LANDINGS = {
+    {20, 1}, {18, 1}, {16, 1}, {14, 1}, {19, 5}, {17, 5}, {15, 5}, {13, 5}
+  };
 
   private static final List<Step> STEPS = steps();
 
@@ -161,16 +165,10 @@ public final class CaptureClient implements ClientModInitializer {
             null));
     shoot(
         steps,
-        "double-doors-a.png",
+        "double-doors.png",
         55,
         FreeCamera.View.looking(
             Vec3d.of(HOUSE).add(-2.8, 2.6, 7.5), Vec3d.of(HOUSE).add(1, 2.2, 1.5)));
-    shoot(
-        steps,
-        "double-doors-b.png",
-        50,
-        FreeCamera.View.looking(
-            Vec3d.of(HOUSE).add(0.8, 1.9, 9.5), Vec3d.of(HOUSE).add(1, 2.5, 1.5)));
   }
 
   /** Farmland protection: the same landings on two matching beds, with the tweak off and on. */
@@ -188,13 +186,14 @@ public final class CaptureClient implements ClientModInitializer {
     shoot(
         steps,
         "farmland-a.png",
-        60,
-        FreeCamera.View.looking(Vec3d.of(FARM).add(10.5, 10, 17), Vec3d.of(FARM).add(10.5, 0, 3)));
+        70,
+        FreeCamera.View.looking(Vec3d.of(FARM).add(10.5, 5, 12.5), Vec3d.of(FARM).add(10.5, 0, 3)));
     shoot(
         steps,
         "farmland-b.png",
-        60,
-        FreeCamera.View.looking(Vec3d.of(FARM).add(23, 4.5, 11), Vec3d.of(FARM).add(9, 0.5, 3)));
+        70,
+        FreeCamera.View.looking(
+            Vec3d.of(FARM).add(10.5, 6, -7.5), Vec3d.of(FARM).add(10.5, 0, 3.5)));
   }
 
   /** Drops the player onto one spot of a bed from five blocks up, facing the other bed. */
@@ -262,14 +261,14 @@ public final class CaptureClient implements ClientModInitializer {
             "gamemode spectator @a",
             "attribute @p clearsight:unaided_sight base set 0",
             "time set 6000",
-            "tp @a ~-9.5 ~1 ~0.5 90 0"));
+            "tp @a ~-14.5 ~1 ~0.5 90 2"));
     steps.add(new Step(IN_WORLD, TunnelScene::unloadAhead, 20, false, "cave-curtain-off-a.png"));
     steps.add(curtain("on", "cave-curtain-a.png"));
     steps.add(curtain("off", null));
     steps.add(
         new Step(
             IN_WORLD,
-            client -> server(client, TunnelScene.END, "tp @a ~-5.5 ~1.3 ~-1.2 93 2"),
+            client -> server(client, TunnelScene.END, "tp @a ~-12.5 ~1.4 ~-1.3 96 4"),
             30,
             false,
             "cave-curtain-off-b.png"));
@@ -285,12 +284,12 @@ public final class CaptureClient implements ClientModInitializer {
         shot);
   }
 
-  /** Glasses on the ridge at sunrise: poor sight without them, then round glasses on. */
+  /** Glasses on the hill above the village: poor sight without them, then round glasses on. */
   private static void glassesScene(List<Step> steps) {
     steps.add(
         new Step(
             IN_WORLD,
-            client -> server(client, GlassesScene.RIDGE, "gamemode spectator @a", "tp @a ~ ~25 ~"),
+            client -> server(client, GlassesScene.HILL, "gamemode spectator @a", "tp @a ~ ~25 ~"),
             200,
             true,
             null));
