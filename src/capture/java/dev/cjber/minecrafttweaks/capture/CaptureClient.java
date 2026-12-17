@@ -24,6 +24,7 @@ import net.minecraft.client.render.chunk.ChunkBuilder;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.tutorial.TutorialStep;
 import net.minecraft.client.util.ScreenshotRecorder;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.Items;
@@ -33,6 +34,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -116,8 +118,8 @@ public final class CaptureClient implements ClientModInitializer {
             60));
     steps.add(act(CaptureClient::harvestRow, 4));
     steps.add(act(CaptureClient::checkHarvest, 0));
-    steps.add(
-        view(60, FARM, "harvest.png", "gamemode spectator @a", "tp @a ~5.2 ~1.1 ~-1.4 12 30"));
+    steps.add(view(65, FARM, null, "gamemode spectator @a", "tp @a ~5.2 ~0.78 ~-0.6 12 30"));
+    steps.add(new Step(CaptureClient::wheatFacesCamera, client -> {}, 0, false, "harvest.png"));
     // Double doors: one click on one door.
     steps.add(
         act(
@@ -125,7 +127,7 @@ public final class CaptureClient implements ClientModInitializer {
             60));
     steps.add(act(CaptureClient::openDoor, 5));
     steps.add(
-        view(60, HOUSE, "double-doors.png", "gamemode spectator @a", "tp @a ~0.7 ~1 ~5.2 183 -2"));
+        view(45, HOUSE, "double-doors.png", "gamemode spectator @a", "tp @a ~3.6 ~1.1 ~4 135 10"));
     // Farmland: animals fall onto the crops first, then Ember lands among them.
     steps.add(act(CaptureClient::dropAnimals, 30));
     steps.add(
@@ -368,7 +370,9 @@ public final class CaptureClient implements ClientModInitializer {
         "setblock ~13 ~1 ~7 barrel[facing=up]");
   }
 
-  /** A timber cottage. The site is the ground under the left door; the front faces south. */
+  /**
+   * A timber cottage. The site is the ground under the doorway's left side; the front faces south.
+   */
   private static void buildHouse(MinecraftClient client) {
     server(
         client,
@@ -406,11 +410,13 @@ public final class CaptureClient implements ClientModInitializer {
         "fill ~-5 ~6 ~-6 ~6 ~6 ~-6 dark_oak_stairs[facing=south]",
         "fill ~-5 ~7 ~-5 ~6 ~7 ~-5 dark_oak_stairs[facing=south]",
         "fill ~-5 ~8 ~-4 ~6 ~8 ~-4 dark_oak_stairs[facing=south]",
-        // The matched pair of doors, hinges on the outer edges.
-        "setblock ~0 ~1 ~0 spruce_door[facing=north,hinge=left,half=lower]",
-        "setblock ~0 ~2 ~0 spruce_door[facing=north,hinge=left,half=upper]",
-        "setblock ~1 ~1 ~0 spruce_door[facing=north,hinge=right,half=lower]",
-        "setblock ~1 ~2 ~0 spruce_door[facing=north,hinge=right,half=upper]",
+        // The matched pair of doors on a stone step, hinged on the outer edges to open outwards.
+        "fill ~0 ~1 ~0 ~1 ~2 ~0 air",
+        "fill ~-1 ~ ~1 ~2 ~ ~1 stone_bricks",
+        "setblock ~0 ~1 ~1 birch_door[facing=south,hinge=right,half=lower]",
+        "setblock ~0 ~2 ~1 birch_door[facing=south,hinge=right,half=upper]",
+        "setblock ~1 ~1 ~1 birch_door[facing=south,hinge=left,half=lower]",
+        "setblock ~1 ~2 ~1 birch_door[facing=south,hinge=left,half=upper]",
         // Inside: hearth, shelves, rug and lanterns.
         "fill ~-1 ~1 ~-6 ~2 ~3 ~-6 bricks",
         "fill ~0 ~1 ~-6 ~1 ~2 ~-6 air",
@@ -425,13 +431,13 @@ public final class CaptureClient implements ClientModInitializer {
         "setblock ~-1 ~4 ~-3 lantern[hanging=true]",
         "setblock ~2 ~4 ~-3 lantern[hanging=true]",
         // Garden.
-        "fill ~0 ~ ~1 ~1 ~ ~8 dirt_path",
+        "fill ~0 ~ ~2 ~1 ~ ~8 dirt_path",
         "fill ~-3 ~1 ~1 ~-2 ~1 ~1 flowering_azalea_leaves[persistent=true]",
         "fill ~3 ~1 ~1 ~4 ~1 ~1 flowering_azalea_leaves[persistent=true]",
         "setblock ~-1 ~3 ~1 lantern[hanging=true]",
         "setblock ~2 ~3 ~1 lantern[hanging=true]",
         "setblock ~5 ~1 ~1 barrel[facing=up]",
-        "setblock ~2 ~1 ~2 oxeye_daisy",
+        "setblock ~-3 ~1 ~2 oxeye_daisy",
         "setblock ~-1 ~1 ~2 poppy",
         "setblock ~3 ~1 ~2 cornflower",
         "setblock ~-2 ~1 ~2 oxeye_daisy");
@@ -456,10 +462,29 @@ public final class CaptureClient implements ClientModInitializer {
     }
   }
 
+  /**
+   * Dropped items spin, each from its own random angle. Waits for the moment when the wheat near
+   * the camera is turned towards it, accepting a little less after every half turn.
+   */
+  private static boolean wheatFacesCamera(MinecraftClient client) {
+    Vec3d eye = client.player.getEyePos();
+    double needed = 0.8 - 0.1 * (ticks / 63);
+    for (ItemEntity item :
+        client.world.getEntitiesByClass(
+            ItemEntity.class,
+            Box.of(eye, 6, 6, 6),
+            entity -> entity.getStack().isOf(Items.WHEAT))) {
+      Vec3d toEye = eye.subtract(item.getPos()).multiply(1, 0, 1).normalize();
+      float turn = item.getRotation(0);
+      if (Math.abs(toEye.x * Math.sin(turn) + toEye.z * Math.cos(turn)) < needed) return false;
+    }
+    return true;
+  }
+
   private static void openDoor(MinecraftClient client) {
-    BlockPos pos = HOUSE.up();
+    BlockPos pos = HOUSE.add(0, 1, 1);
     BlockHitResult hit =
-        new BlockHitResult(Vec3d.ofCenter(pos).add(0, 0, 0.4), Direction.SOUTH, pos, false);
+        new BlockHitResult(Vec3d.ofCenter(pos).add(0, 0, -0.3), Direction.SOUTH, pos, false);
     client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, hit);
   }
 
