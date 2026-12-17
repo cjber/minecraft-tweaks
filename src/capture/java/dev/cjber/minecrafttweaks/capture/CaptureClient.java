@@ -75,6 +75,15 @@ public final class CaptureClient implements ClientModInitializer {
   private static final BlockPos HOUSE = new BlockPos(126, 112, 846);
   private static final BlockPos BLAST = new BlockPos(152, 118, 882);
 
+  /**
+   * Where the player lands on each carrot bed, as offsets from {@link #FARM}: the left bed with
+   * farmland protection switched off, then the right bed with it on. The player stays on the last
+   * spot.
+   */
+  private static final int[][] OFF_LANDINGS = {{1, 1}, {3, 5}, {5, 1}, {7, 5}};
+
+  private static final int[][] ON_LANDINGS = {{20, 5}, {18, 1}, {16, 5}, {14, 1}};
+
   private static final List<Step> STEPS = steps();
 
   private static Step act(Consumer<MinecraftClient> action, int delay) {
@@ -162,15 +171,6 @@ public final class CaptureClient implements ClientModInitializer {
         FreeCamera.View.looking(
             Vec3d.of(HOUSE).add(0.8, 1.9, 9.5), Vec3d.of(HOUSE).add(1, 2.5, 1.5)));
   }
-
-  /**
-   * Where the player lands on each carrot bed, as offsets from {@link #FARM}: the left bed with
-   * farmland protection switched off, then the right bed with it on. The player stays on the last
-   * spot.
-   */
-  private static final int[][] OFF_LANDINGS = {{1, 1}, {3, 5}, {5, 1}, {7, 5}};
-
-  private static final int[][] ON_LANDINGS = {{20, 5}, {18, 1}, {16, 5}, {14, 1}};
 
   /** Farmland protection: the same landings on two matching beds, with the tweak off and on. */
   private static void farmlandScene(List<Step> steps) {
