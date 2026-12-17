@@ -21,18 +21,38 @@ Everything lives in `config/minecraft-tweaks.json`. Operators can switch the ser
 
 This mod replaces all three. Remove the old jar. TNT owners saved by TNT Witness carry over, Clearsight Glasses worlds keep their glasses and prescriptions, and Cave Curtain settings are copied into the new config file on first launch.
 
+## Screenshots
+
+![Wheat harvested and replanted, with seedlings in the soil and drops on the ground](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/harvest.png)
+
+Right-click harvest cuts ripe wheat and replants it in one click.
+
+![A pair of wooden doors standing open together in a house wall](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/double-doors.png)
+
+Double doors open and close together from one click.
+
+![The death screen reading Ember was blown up by Builder](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/tnt-witness.png)
+
+TNT Witness names the player who placed the TNT on the death screen.
+
+![A dark curtain filling a gap at the end of an underground stone corridor](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/cave-curtain.png)
+
+Cave Curtain hides terrain that has not loaded yet underground.
+
+![The same corridor with the gap showing bright open sky](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/cave-curtain-off.png)
+
+With Cave Curtain off, sky shows through the missing terrain.
+
+![The same corridor with a purple curtain in the gap](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/cave-curtain-colour.png)
+
+The curtain colour and opacity are yours to set, here purple.
+
+![Chat showing Cave Curtain and Minecraft Tweaks command replies in an underground corridor](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/commands.png)
+
+The /tweaks and /cavecurtain commands report each setting in chat.
+
 ## Compatibility
 
 If you use another harvest, door or trampling mod, switch off the matching tweak here. Cave Curtain uses the vanilla renderer, so Sodium may show no curtain.
 
 Source and issues: https://github.com/cjber/minecraft-tweaks
-
-## Gallery
-
-1. `docs/screenshots/harvest.png`: Right-click harvest. A replanted row with its harvest on the ground.
-2. `docs/screenshots/double-doors.png`: Double doors. Both doors open from one click.
-3. `docs/screenshots/tnt-witness.png`: TNT Witness. The death screen names the player who placed the TNT.
-4. `docs/screenshots/cave-curtain.png`: Cave Curtain. The curtain covers a missing chunk underground.
-5. `docs/screenshots/cave-curtain-off.png`: Cave Curtain off. Sky shows through the missing chunk.
-6. `docs/screenshots/cave-curtain-colour.png`: A purple curtain at opacity 220.
-7. `docs/screenshots/commands.png`: The /tweaks and /cavecurtain commands in chat.
