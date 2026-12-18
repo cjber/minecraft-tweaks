@@ -92,6 +92,8 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.named('processResources') {
+    dependsOn("${commonProject.path}:processResources")
+    from(commonProject.layout.buildDirectory.dir('resources/main'))
     from(rootProject.file('media/icon-400.png')) {
         into 'assets/minecrafttweaks'
         rename { 'icon.png' }

@@ -28,47 +28,61 @@ public final class UnaidedSight extends MobEffect {
     super(MobEffectCategory.HARMFUL, 0x657983);
   }
 
+  private static boolean registered;
+
   public static void register() {
+    if (registered) {
+      return;
+    }
+    registered = true;
     ATTRIBUTES.register();
+  }
+
+  static {
+    // Fabric builds DefaultAttributes before mod initialisers run, so the attribute has to be
+    // present the first time the player attribute mixin touches it.
+    if (dev.architectury.platform.Platform.isFabric()) {
+      register();
+    }
+  }
+
+  private static net.minecraft.core.Holder<Attribute> attribute() {
+    //? if <1.21 {
+    /*return null;
+    *///?} else {
+    return net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.wrapAsHolder(ATTRIBUTE.get());
+    //?}
   }
 
   public static AttributeSupplier.Builder addAttribute(AttributeSupplier.Builder builder) {
     //? if <1.21 {
     /*return builder.add(ATTRIBUTE.get());
-    *///?} elif <26.4 {
-    return builder.add(ATTRIBUTE);
-    //?} else {
-    /*return builder.add(ATTRIBUTE.asHolder());
-    *///?}
+    *///?} else {
+    return builder.add(attribute());
+    //?}
   }
 
   public static void copySight(Player oldPlayer, Player newPlayer) {
     //? if <1.21 {
     /*newPlayer.getAttribute(ATTRIBUTE.get()).setBaseValue(oldPlayer.getAttributeBaseValue(ATTRIBUTE.get()));
-    *///?} elif <26.4 {
-    newPlayer.getAttribute(ATTRIBUTE).setBaseValue(oldPlayer.getAttributeBaseValue(ATTRIBUTE));
-    //?} else {
-    /*newPlayer.getAttribute(ATTRIBUTE.asHolder()).setBaseValue(oldPlayer.getAttributeBaseValue(ATTRIBUTE.asHolder()));
-    *///?}
+    *///?} else {
+    newPlayer.getAttribute(attribute()).setBaseValue(oldPlayer.getAttributeBaseValue(attribute()));
+    //?}
   }
 
   public static double sight(Player player) {
     //? if <1.21 {
     /*return player.getAttributeValue(ATTRIBUTE.get());
-    *///?} elif <26.4 {
-    return player.getAttributeValue(ATTRIBUTE);
-    //?} else {
-    /*return player.getAttributeValue(ATTRIBUTE.asHolder());
-    *///?}
+    *///?} else {
+    return player.getAttributeValue(attribute());
+    //?}
   }
 
   public static void setSight(Player player, double value) {
     //? if <1.21 {
     /*player.getAttribute(ATTRIBUTE.get()).setBaseValue(value);
-    *///?} elif <26.4 {
-    player.getAttribute(ATTRIBUTE).setBaseValue(value);
-    //?} else {
-    /*player.getAttribute(ATTRIBUTE.asHolder()).setBaseValue(value);
-    *///?}
+    *///?} else {
+    player.getAttribute(attribute()).setBaseValue(value);
+    //?}
   }
 }

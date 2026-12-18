@@ -15,6 +15,13 @@ version = "${modVersion}+${mcVersion}"
 group = rootProject.property('group') + '.common'
 base { archivesName = 'minecraft-tweaks-common' }
 
+sourceSets {
+    gametest {
+        java.srcDir 'src/gametest/java'
+        resources.srcDir 'src/gametest/resources'
+    }
+}
+
 architectury {
     common(platforms)
 }
@@ -69,4 +76,8 @@ tasks.named('test') {
 
 tasks.named('processResources') {
     filesMatching('fabric.mod.json') { expand version: project.version }
+}
+
+tasks.named('jar') {
+    exclude 'assets/**', 'data/**', '*.accesswidener', '*.mixins.json'
 }

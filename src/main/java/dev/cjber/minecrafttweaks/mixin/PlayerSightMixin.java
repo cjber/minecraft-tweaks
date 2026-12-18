@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Player.class)
 abstract class PlayerSightMixin {
-   @Inject(method = "createAttributes", at = @At("RETURN"))
+   @Inject(method = "createAttributes", at = @At("RETURN"), cancellable = true)
    private static void addSight(CallbackInfoReturnable<Builder> result) {
       result.setReturnValue(UnaidedSight.addAttribute((Builder)result.getReturnValue()));
    }
