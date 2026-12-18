@@ -82,7 +82,7 @@ final class GlassesScene {
           .getInventory()
           .get("head")
           .get("face")
-          .setStack(0, new ItemStack(Glasses.ROUND));
+          .setStack(0, new ItemStack(Glasses.ROUND.get()));
     });
   }
 

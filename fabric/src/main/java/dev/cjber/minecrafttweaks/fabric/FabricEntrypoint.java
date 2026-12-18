@@ -1,7 +1,7 @@
 package dev.cjber.minecrafttweaks.fabric;
 
 import dev.cjber.minecrafttweaks.MinecraftTweaks;
-import dev.cjber.minecrafttweaks.platform.FabricPlatformHooks;
+import dev.cjber.minecrafttweaks.fabric.FabricPlatformHooks;
 import dev.cjber.minecrafttweaks.platform.PlatformHooks;
 import net.fabricmc.api.ModInitializer;
 

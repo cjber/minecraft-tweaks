@@ -3,7 +3,7 @@ package dev.cjber.minecrafttweaks.forge;
 import dev.cjber.minecrafttweaks.client.CaveCurtainClient;
 import dev.cjber.minecrafttweaks.client.GlassesEntrypoint;
 import dev.cjber.minecrafttweaks.platform.ClientPlatformHooks;
-import dev.cjber.minecrafttweaks.platform.ForgeClientPlatformHooks;
+import dev.cjber.minecrafttweaks.forge.ForgeClientPlatformHooks;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;

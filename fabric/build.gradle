@@ -90,17 +90,17 @@ dependencies {
 
     if (mcVersion == '26.4.1') {
         commonBundle(project(path: commonProject.path)) {
-            exclude group: 'net.fabricmc', module: 'fabric-loader'
+            transitive = false
         }
         shadowBundle(project(path: commonProject.path)) {
-            exclude group: 'net.fabricmc', module: 'fabric-loader'
+            transitive = false
         }
     } else {
         commonBundle(project(path: commonProject.path, configuration: 'namedElements')) {
-            exclude group: 'net.fabricmc', module: 'fabric-loader'
+            transitive = false
         }
         shadowBundle(project(path: commonProject.path, configuration: 'transformProductionFabric')) {
-            exclude group: 'net.fabricmc', module: 'fabric-loader'
+            transitive = false
         }
     }
 }

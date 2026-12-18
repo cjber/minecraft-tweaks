@@ -15,10 +15,10 @@ public final class UnaidedSight extends MobEffect {
   // Vanilla builds the player attribute list while registries are still being filled, so the
   // attribute registers itself through the loader's deferred registry.
   public static final DeferredRegister<Attribute> ATTRIBUTES =
-      DeferredRegister.create(Ids.NAMESPACE, Registries.ATTRIBUTE);
+      DeferredRegister.create("minecrafttweaks", Registries.ATTRIBUTE);
   public static final RegistrySupplier<Attribute> ATTRIBUTE =
       ATTRIBUTES.register(
-          "unaided_sight",
+          Ids.of("unaided_sight"),
           () ->
               new RangedAttribute(
                       "attribute.name.clearsight.unaided_sight", 0.0, 0.0, 128.0)

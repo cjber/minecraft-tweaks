@@ -125,13 +125,13 @@ public final class NeoForgeClientPlatformHooks implements ClientPlatformHooks {
   public void registerGlassesRenderer() {
     if (!dev.architectury.platform.Platform.isModLoaded("curios")) return;
     //? if <1.21.11 {
-    CuriosRendererRegistry.register(Glasses.ROUND, Renderer::new);
-    CuriosRendererRegistry.register(Glasses.SQUARE, Renderer::new);
-    CuriosRendererRegistry.register(Glasses.HALF_MOON, Renderer::new);
+    CuriosRendererRegistry.register(Glasses.ROUND.get(), Renderer::new);
+    CuriosRendererRegistry.register(Glasses.SQUARE.get(), Renderer::new);
+    CuriosRendererRegistry.register(Glasses.HALF_MOON.get(), Renderer::new);
     //?} else {
-    /*ICurioRenderer.register(Glasses.ROUND, Renderer::new);
-    ICurioRenderer.register(Glasses.SQUARE, Renderer::new);
-    ICurioRenderer.register(Glasses.HALF_MOON, Renderer::new);
+    /*ICurioRenderer.register(Glasses.ROUND.get(), Renderer::new);
+    ICurioRenderer.register(Glasses.SQUARE.get(), Renderer::new);
+    ICurioRenderer.register(Glasses.HALF_MOON.get(), Renderer::new);
     *///?}
   }
 

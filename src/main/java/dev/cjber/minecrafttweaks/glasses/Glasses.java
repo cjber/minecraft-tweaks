@@ -44,28 +44,35 @@ import net.minecraft.world.item.trading.ItemCost;
  * limit that only glasses lift. Registered only when the loader's accessory mod is installed.
  */
 public final class Glasses {
+  private static final String MOD_ID = "minecrafttweaks";
   public static final TagKey<Item> TAG = TagKey.create(Registries.ITEM, Ids.of("glasses"));
   public static final DeferredRegister<Item> ITEMS =
-      DeferredRegister.create(Ids.NAMESPACE, Registries.ITEM);
+      DeferredRegister.create(MOD_ID, Registries.ITEM);
   public static final DeferredRegister<MobEffect> EFFECTS =
-      DeferredRegister.create(Ids.NAMESPACE, Registries.MOB_EFFECT);
+      DeferredRegister.create(MOD_ID, Registries.MOB_EFFECT);
   //? if >=1.21 {
   public static final DeferredRegister<CriterionTrigger<?>> CRITERIA =
-      DeferredRegister.create(Ids.NAMESPACE, Registries.TRIGGER_TYPE);
+      DeferredRegister.create(MOD_ID, Registries.TRIGGER_TYPE);
   //?}
   public static final CuredBlindnessCriterion CURED_BLINDNESS = new CuredBlindnessCriterion();
-  public static final Item ROUND = PlatformHooks.get().createGlassesItem(settings("round_glasses"));
-  public static final Item SQUARE = PlatformHooks.get().createGlassesItem(settings("square_glasses"));
-  public static final Item HALF_MOON = PlatformHooks.get().createGlassesItem(settings("half_moon_glasses"));
+  public static final RegistrySupplier<Item> ROUND =
+      ITEMS.register(
+          Ids.of("round_glasses"),
+          () -> PlatformHooks.get().createGlassesItem(settings("round_glasses")));
+  public static final RegistrySupplier<Item> SQUARE =
+      ITEMS.register(
+          Ids.of("square_glasses"),
+          () -> PlatformHooks.get().createGlassesItem(settings("square_glasses")));
+  public static final RegistrySupplier<Item> HALF_MOON =
+      ITEMS.register(
+          Ids.of("half_moon_glasses"),
+          () -> PlatformHooks.get().createGlassesItem(settings("half_moon_glasses")));
   public static final RegistrySupplier<MobEffect> UNAIDED =
-      EFFECTS.register("unaided_blindness", UnaidedSight::new);
+      EFFECTS.register(Ids.of("unaided_blindness"), UnaidedSight::new);
 
   static {
-    ITEMS.register("round_glasses", () -> ROUND);
-    ITEMS.register("square_glasses", () -> SQUARE);
-    ITEMS.register("half_moon_glasses", () -> HALF_MOON);
     //? if >=1.21 {
-    CRITERIA.register("cured_blindness", () -> CURED_BLINDNESS);
+    CRITERIA.register(Ids.of("cured_blindness"), () -> CURED_BLINDNESS);
     //?}
   }
 
@@ -152,10 +159,10 @@ public final class Glasses {
   public static net.minecraft.world.item.trading.MerchantOffer wanderingOffer() {
     //? if <1.21 {
     /*return new net.minecraft.world.item.trading.MerchantOffer(
-        new ItemStack(Items.EMERALD, 5), new ItemStack(ROUND), 2, 1, 0.05F);
+        new ItemStack(Items.EMERALD, 5), new ItemStack(ROUND.get()), 2, 1, 0.05F);
     *///?} else {
     return new net.minecraft.world.item.trading.MerchantOffer(
-        new ItemCost(Items.EMERALD, 5), new ItemStack(ROUND), 2, 1, 0.05F);
+        new ItemCost(Items.EMERALD, 5), new ItemStack(ROUND.get()), 2, 1, 0.05F);
     //?}
   }
 
@@ -196,11 +203,11 @@ public final class Glasses {
             return;
           }
           if (id.equals(BuiltInLootTables.VILLAGE_CARTOGRAPHER)) {
-            addPool(context, ROUND, 0.35F);
+            addPool(context, ROUND.get(), 0.35F);
           } else if (id.equals(BuiltInLootTables.VILLAGE_TOOLSMITH)) {
-            addPool(context, SQUARE, 0.30F);
+            addPool(context, SQUARE.get(), 0.30F);
           } else if (id.equals(BuiltInLootTables.STRONGHOLD_LIBRARY)) {
-            addPool(context, HALF_MOON, 0.30F);
+            addPool(context, HALF_MOON.get(), 0.30F);
           }
         });
     *///?} elif <26.4 {
@@ -210,11 +217,11 @@ public final class Glasses {
             return;
           }
           if (key == BuiltInLootTables.VILLAGE_CARTOGRAPHER) {
-            addPool(context, ROUND, 0.35F);
+            addPool(context, ROUND.get(), 0.35F);
           } else if (key == BuiltInLootTables.VILLAGE_TOOLSMITH) {
-            addPool(context, SQUARE, 0.30F);
+            addPool(context, SQUARE.get(), 0.30F);
           } else if (key == BuiltInLootTables.STRONGHOLD_LIBRARY) {
-            addPool(context, HALF_MOON, 0.30F);
+            addPool(context, HALF_MOON.get(), 0.30F);
           }
         });
     //?} else {
@@ -224,11 +231,11 @@ public final class Glasses {
             return;
           }
           if (key == BuiltInLootTables.VILLAGE_CARTOGRAPHER) {
-            addPool(context, ROUND, 0.35F);
+            addPool(context, ROUND.get(), 0.35F);
           } else if (key == BuiltInLootTables.VILLAGE_TOOLSMITH) {
-            addPool(context, SQUARE, 0.30F);
+            addPool(context, SQUARE.get(), 0.30F);
           } else if (key == BuiltInLootTables.STRONGHOLD_LIBRARY) {
-            addPool(context, HALF_MOON, 0.30F);
+            addPool(context, HALF_MOON.get(), 0.30F);
           }
         });
     *///?}

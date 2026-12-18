@@ -8,7 +8,7 @@
   },
   "entrypoints": {
     "fabric-gametest": [
-      "dev.cjber.minecrafttweaks.FabricGameTests"
+      "dev.cjber.minecrafttweaks.gametest.FabricGameTests"
     ]
   }
 }

@@ -2,6 +2,7 @@ package dev.cjber.minecrafttweaks.homestead;
 
 import dev.architectury.registry.CreativeTabRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
+import dev.architectury.registry.registries.RegistrySupplier;
 import dev.cjber.minecrafttweaks.config.ConfigFile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -33,44 +34,53 @@ public final class Homestead {
   public static final DeferredRegister<Item> ITEMS =
       DeferredRegister.create(NAMESPACE, Registries.ITEM);
 
-  public static final Block SPRINKLER =
-      new SprinklerBlock(
-          Properties.of()
-              .mapColor(MapColor.COLOR_ORANGE)
-              .strength(1.5F, 3.0F)
-              //? if <26.4 {
-              .sound(SoundType.COPPER)
-              //?} else {
-              /*.sound(BlockSoundSets.COPPER)
-              *///?}
-              .requiresCorrectToolForDrops()
-              //? if >=1.21.11 {
-              /*.setId(
-                  net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id("sprinkler")))
-              *///?}
-              .noOcclusion());
-  public static final Block SCARECROW =
-      new ScarecrowBlock(
-          Properties.of()
-              .mapColor(MapColor.COLOR_YELLOW)
-              .strength(0.8F)
-              //? if <26.4 {
-              .sound(SoundType.GRASS)
-              //?} else {
-              /*.sound(BlockSoundSets.GRASS)
-              *///?}
-              //? if <26.4 {
-              .pushReaction(PushReaction.DESTROY)
-              //?} else {
-              /*.pushReaction(PushReaction.POPPED)
-              *///?}
-              //? if >=1.21.11 {
-              /*.setId(
-                  net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id("scarecrow")))
-              *///?}
-              .noOcclusion());
-  public static final Item SPRINKLER_ITEM = new BlockItem(SPRINKLER, itemProperties("sprinkler"));
-  public static final Item SCARECROW_ITEM = new BlockItem(SCARECROW, itemProperties("scarecrow"));
+  public static final RegistrySupplier<Block> SPRINKLER =
+      BLOCKS.register(
+          "sprinkler",
+          () ->
+              new SprinklerBlock(
+                  Properties.of()
+                      .mapColor(MapColor.COLOR_ORANGE)
+                      .strength(1.5F, 3.0F)
+                      //? if <26.4 {
+                      .sound(SoundType.COPPER)
+                      //?} else {
+                      /*.sound(BlockSoundSets.COPPER)
+                      *///?}
+                      .requiresCorrectToolForDrops()
+                      //? if >=1.21.11 {
+                      /*.setId(
+                          net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id("sprinkler")))
+                      *///?}
+                      .noOcclusion()));
+  public static final RegistrySupplier<Block> SCARECROW =
+      BLOCKS.register(
+          "scarecrow",
+          () ->
+              new ScarecrowBlock(
+                  Properties.of()
+                      .mapColor(MapColor.COLOR_YELLOW)
+                      .strength(0.8F)
+                      //? if <26.4 {
+                      .sound(SoundType.GRASS)
+                      //?} else {
+                      /*.sound(BlockSoundSets.GRASS)
+                      *///?}
+                      //? if <26.4 {
+                      .pushReaction(PushReaction.DESTROY)
+                      //?} else {
+                      /*.pushReaction(PushReaction.POPPED)
+                      *///?}
+                      //? if >=1.21.11 {
+                      /*.setId(
+                          net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id("scarecrow")))
+                      *///?}
+                      .noOcclusion()));
+  public static final RegistrySupplier<Item> SPRINKLER_ITEM =
+      ITEMS.register("sprinkler", () -> new BlockItem(SPRINKLER.get(), itemProperties("sprinkler")));
+  public static final RegistrySupplier<Item> SCARECROW_ITEM =
+      ITEMS.register(
+          "scarecrow", () -> new BlockItem(SCARECROW.get(), itemProperties("scarecrow")));
 
   private static Item.Properties itemProperties(String path) {
     Item.Properties properties = new Item.Properties();
@@ -79,13 +89,6 @@ public final class Homestead {
         net.minecraft.resources.ResourceKey.create(Registries.ITEM, id(path)));
     *///?}
     return properties;
-  }
-
-  static {
-    BLOCKS.register("sprinkler", () -> SPRINKLER);
-    BLOCKS.register("scarecrow", () -> SCARECROW);
-    ITEMS.register("sprinkler", () -> SPRINKLER_ITEM);
-    ITEMS.register("scarecrow", () -> SCARECROW_ITEM);
   }
 
   private Homestead() {}
@@ -118,7 +121,7 @@ public final class Homestead {
     if (!ConfigFile.get().sprinkler) return false;
     int r = Reach.SPRINKLER_RADIUS;
     for (BlockPos pos : BlockPos.betweenClosed(farmland.offset(-r, 0, -r), farmland.offset(r, 2, r))) {
-      if (world.getBlockState(pos).is(SPRINKLER)
+      if (world.getBlockState(pos).is(SPRINKLER.get())
           && Reach.sprinklerWaters(
               pos.getX() - farmland.getX(),
               pos.getY() - farmland.getY(),

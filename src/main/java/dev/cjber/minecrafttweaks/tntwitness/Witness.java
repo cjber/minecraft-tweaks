@@ -19,6 +19,7 @@ public final class Witness {
   private record Placement(Level world, BlockPos pos, String owner) {}
 
   private static final ThreadLocal<Placement> CURRENT = new ThreadLocal<>();
+  private static final ThreadLocal<Placement> EXPECTED = new ThreadLocal<>();
 
   // The attachment ids keep the stand-alone TNT Witness names, so worlds that used it keep
   // their recorded owners.
@@ -45,6 +46,21 @@ public final class Witness {
     return current != null && current.world == world && current.pos.equals(pos)
         ? current.owner
         : null;
+  }
+
+  /** Remembers the placer across deferred block placement hooks. */
+  public static void expectPlacement(Level world, BlockPos pos, String name) {
+    EXPECTED.set(new Placement(world, pos.immutable(), name));
+  }
+
+  /** Consumes the deferred placer, if it belongs to this block. */
+  public static String takeExpectedPlacer(Level world, BlockPos pos) {
+    Placement expected = EXPECTED.get();
+    if (expected != null && expected.world == world && expected.pos.equals(pos)) {
+      EXPECTED.remove();
+      return expected.owner;
+    }
+    return null;
   }
 
   public static String placer(Level world, BlockPos pos) {

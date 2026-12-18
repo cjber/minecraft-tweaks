@@ -1,0 +1,161 @@
+package dev.cjber.minecrafttweaks.gametest;
+
+import dev.cjber.minecrafttweaks.homestead.Homestead;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
+
+@SuppressWarnings("removal")
+final class HomesteadTests {
+  private static final BlockPos FARM = new BlockPos(2, 2, 2);
+
+  private HomesteadTests() {}
+
+  private static BlockState farmland(int moisture) {
+    //? if <26.4 {
+    return Blocks.FARMLAND
+        .defaultBlockState()
+        .setValue(net.minecraft.world.level.block.FarmBlock.MOISTURE, moisture);
+    //?} else {
+    /*return Blocks.FARMLAND
+        .defaultBlockState()
+        .setValue(net.minecraft.world.level.block.FarmlandBlock.MOISTURE, moisture);
+    *///?}
+  }
+
+  private static int moistureValue(BlockState state) {
+    //? if <26.4 {
+    return state.getValue(net.minecraft.world.level.block.FarmBlock.MOISTURE);
+    //?} else {
+    /*return state.getValue(net.minecraft.world.level.block.FarmlandBlock.MOISTURE);
+    *///?}
+  }
+
+  /** A dry bed with a crop on it, so the farmland does not turn to dirt when it dries. */
+  private static void bed(GameTestHelper test, BlockPos pos, int moisture) {
+    test.setBlock(pos.below(), farmland(moisture));
+    test.setBlock(pos, ((CropBlock) Blocks.WHEAT).getStateForAge(0));
+  }
+
+  private static int moisture(GameTestHelper test, BlockPos pos) {
+    return moistureValue(test.getBlockState(pos.below()));
+  }
+
+  private static void tickFarmland(GameTestHelper test, BlockPos pos) {
+    ServerLevel world = test.getLevel();
+    BlockPos abs = test.absolutePos(pos.below());
+    BlockState state = world.getBlockState(abs);
+    state.randomTick(world, abs, world.getRandom());
+  }
+
+  public static void sprinklerWatersFarmlandInRange(GameTestHelper test) {
+    bed(test, FARM, 0);
+    test.setBlock(FARM.offset(4, 0, -4), Homestead.SPRINKLER.get());
+    tickFarmland(test, FARM);
+    TestSupport.assertEqual(test, moisture(test, FARM), 7, "Moisture beside a sprinkler");
+    test.succeed();
+  }
+
+  public static void sprinklerLeavesFarmlandOutOfRangeDry(GameTestHelper test) {
+    bed(test, FARM, 3);
+    test.setBlock(FARM.offset(5, 0, 0), Homestead.SPRINKLER.get());
+    tickFarmland(test, FARM);
+    TestSupport.assertEqual(test, moisture(test, FARM), 2, "Moisture out of range dries by one");
+    test.succeed();
+  }
+
+  public static void switchedOffSprinklerDoesNothing(GameTestHelper test) {
+    bed(test, FARM, 3);
+    test.setBlock(FARM.offset(1, 0, 0), Homestead.SPRINKLER.get());
+    Switches.with(config -> config.sprinkler = false, () -> tickFarmland(test, FARM));
+    TestSupport.assertEqual(test, moisture(test, FARM), 2, "Moisture with the sprinkler switched off");
+    test.succeed();
+  }
+
+  private static void tickScarecrow(GameTestHelper test, BlockPos scarecrow, int times) {
+    ServerLevel world = test.getLevel();
+    BlockPos abs = test.absolutePos(scarecrow);
+    for (int i = 0; i < times; i++) {
+      world.getBlockState(abs).tick(world, abs, world.getRandom());
+    }
+  }
+
+  private static int age(GameTestHelper test, BlockPos pos) {
+    return test.getBlockState(pos).getValue(CropBlock.AGE);
+  }
+
+  public static void scarecrowGrowsCropsInReachOnly(GameTestHelper test) {
+    TestSupport.setDayTime(test, 6000);
+    BlockPos near = new BlockPos(5, 2, 0);
+    BlockPos far = new BlockPos(0, 2, 8);
+    TestSupport.openSky(test, near);
+    test.runAfterDelay(2, () -> {
+      test.setBlock(new BlockPos(0, 2, 0), Homestead.SCARECROW.get());
+      bed(test, near, 7);
+      bed(test, far, 7);
+      tickScarecrow(test, new BlockPos(0, 2, 0), 2000);
+      test.assertTrue(age(test, near) > 0, "A crop in reach grows");
+      TestSupport.assertEqual(test, age(test, far), 0, "A crop out of reach does not");
+      test.succeed();
+    });
+  }
+
+  public static void switchedOffScarecrowDoesNothing(GameTestHelper test) {
+    test.setBlock(new BlockPos(0, 2, 0), Homestead.SCARECROW.get());
+    BlockPos near = new BlockPos(3, 2, 0);
+    bed(test, near, 7);
+    Switches.with(
+        config -> config.scarecrow = false,
+        () -> tickScarecrow(test, new BlockPos(0, 2, 0), 2000));
+    TestSupport.assertEqual(test, age(test, near), 0, "A crop beside a switched-off scarecrow");
+    test.succeed();
+  }
+
+  private static boolean recipeExists(ServerLevel world, String path) {
+    //? if <1.21 {
+    /*net.minecraft.resources.ResourceLocation id =
+        new net.minecraft.resources.ResourceLocation("minecrafttweaks", path);
+    return world.getServer().getRecipeManager().byKey(id).isPresent();
+    *///?} elif <1.21.11 {
+    net.minecraft.resources.ResourceLocation id =
+        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecrafttweaks", path);
+    return world.getServer().getRecipeManager().byKey(id).isPresent();
+    //?} else {
+    /*net.minecraft.resources.Identifier id =
+        net.minecraft.resources.Identifier.fromNamespaceAndPath("minecrafttweaks", path);
+    return world
+        .getServer()
+        .getRecipeManager()
+        .byKey(
+            net.minecraft.resources.ResourceKey.create(
+                net.minecraft.core.registries.Registries.RECIPE, id))
+        .isPresent();
+    *///?}
+  }
+
+  public static void recipesAndDropsExist(GameTestHelper test) {
+    ServerLevel world = test.getLevel();
+    for (String name : new String[] {"sprinkler", "scarecrow"}) {
+      test.assertTrue(recipeExists(world, name), "Recipe " + name);
+    }
+    BlockPos pos = test.absolutePos(FARM);
+    for (Block block : new Block[] {Homestead.SPRINKLER.get(), Homestead.SCARECROW.get()}) {
+      LootParams.Builder builder =
+          new LootParams.Builder(world)
+              .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
+              .withParameter(LootContextParams.TOOL, new ItemStack(Items.DIAMOND_PICKAXE));
+      var drops = block.defaultBlockState().getDrops(builder);
+      test.assertTrue(drops.size() == 1 && drops.get(0).getItem() == block.asItem(), "The block drops itself");
+    }
+    test.succeed();
+  }
+}

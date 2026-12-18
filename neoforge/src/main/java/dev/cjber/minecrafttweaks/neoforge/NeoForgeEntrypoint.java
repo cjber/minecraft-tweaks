@@ -22,7 +22,7 @@ public final class NeoForgeEntrypoint {
         RegisterGameTestsEvent.class,
         event -> {
           try {
-            Class<?> tests = Class.forName("dev.cjber.minecrafttweaks.NeoForgeGameTests");
+            Class<?> tests = Class.forName("dev.cjber.minecrafttweaks.gametest.NeoForgeGameTests");
             tests.getMethod("register", RegisterGameTestsEvent.class).invoke(null, event);
           } catch (ClassNotFoundException ignored) {
             // No test sources in production.

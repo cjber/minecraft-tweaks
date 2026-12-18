@@ -66,11 +66,19 @@ dependencies {
     }
 
     if (mcVersion == '26.4.1') {
-        commonBundle project(path: commonProject.path)
-        shadowBundle project(path: commonProject.path)
+        commonBundle(project(path: commonProject.path)) {
+            transitive = false
+        }
+        shadowBundle(project(path: commonProject.path)) {
+            transitive = false
+        }
     } else {
-        commonBundle project(path: commonProject.path, configuration: 'namedElements')
-        shadowBundle project(path: commonProject.path, configuration: 'transformProductionNeoForge')
+        commonBundle(project(path: commonProject.path, configuration: 'namedElements')) {
+            transitive = false
+        }
+        shadowBundle(project(path: commonProject.path, configuration: 'transformProductionNeoForge')) {
+            transitive = false
+        }
     }
 }
 
@@ -161,6 +169,8 @@ apply from: rootProject.file('gradle/resources.gradle')
 tasks.named('processResources') {
     dependsOn("${commonProject.path}:processResources")
     from(commonProject.layout.buildDirectory.dir('resources/main'))
+    def structureDir = mcVersion == '1.21.1' ? '1211' : (mcVersion == '1.21.11' ? '12111' : '264')
+    from(rootProject.file("neoforge/structures/${structureDir}"))
     from(rootProject.file('media/icon-400.png')) {
         into 'assets/minecrafttweaks'
         rename { 'icon.png' }

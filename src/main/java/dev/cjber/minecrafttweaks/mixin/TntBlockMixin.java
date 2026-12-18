@@ -32,7 +32,11 @@ abstract class TntBlockMixin extends Block {
    @Inject(method = "onPlace", at = @At("HEAD"))
    private void placed(BlockState state, Level world, BlockPos pos, BlockState old, boolean notify, CallbackInfo ci) {
       if (!world.isClientSide() && !old.is(state.getBlock())) {
-         Witness.record(world, pos, Witness.currentPlacer(world, pos));
+         String owner = Witness.takeExpectedPlacer(world, pos);
+         if (owner == null) {
+            owner = Witness.currentPlacer(world, pos);
+         }
+         Witness.record(world, pos, owner);
       }
    }
 

@@ -46,13 +46,18 @@ dependencies {
     mappings loom.officialMojangMappings()
     add('forge', "net.minecraftforge:forge:${mcVersion}-${versionProp('forge')}")
     modApi "dev.architectury:architectury-forge:${versionProp('architectury_version')}"
-    modImplementation "io.github.llamalad7:mixinextras-forge:${rootProject.property('mixin_extras_version')}"
+    runtimeOnly "io.github.llamalad7:mixinextras-forge:${rootProject.property('mixin_extras_version')}"
+    include "io.github.llamalad7:mixinextras-forge:${rootProject.property('mixin_extras_version')}"
     if (versionProp('curios')) {
         modImplementation "top.theillusivec4.curios:curios-forge:${versionProp('curios')}"
     }
 
-    commonBundle project(path: commonProject.path, configuration: 'namedElements')
-    shadowBundle project(path: commonProject.path, configuration: 'transformProductionForge')
+    commonBundle(project(path: commonProject.path, configuration: 'namedElements')) {
+            transitive = false
+        }
+    shadowBundle(project(path: commonProject.path, configuration: 'transformProductionForge')) {
+            transitive = false
+        }
 }
 
 def commonGametest = commonProject.layout.buildDirectory.dir('generated/stonecutter/gametest').get().asFile
@@ -75,6 +80,7 @@ loom {
     accessWidenerPath = project(commonProject.path).loom.accessWidenerPath
     forge {
         convertAccessWideners = true
+        mixinConfigs 'minecrafttweaks.mixins.json', 'minecrafttweaks.glasses.mixins.json', 'minecrafttweaks.glasses.client.mixins.json'
     }
 }
 
@@ -108,7 +114,13 @@ loom {
     }
 }
 
+def runToolchain = javaToolchains.launcherFor {
+    languageVersion = JavaLanguageVersion.of(javaVersion)
+}.getOrNull()
 tasks.withType(JavaExec).configureEach {
+    if (name == 'runGameTest' && runToolchain != null) {
+        javaLauncher = runToolchain
+    }
     if (name == 'runGameTest') {
         doFirst {
             def runDir = layout.buildDirectory.dir('run/gametest').get().asFile

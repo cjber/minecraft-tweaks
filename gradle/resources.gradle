@@ -135,16 +135,15 @@ tasks.named('processResources') {
             // Forge 1.20.1
             if (hadFabricCondition) {
                 def condition = [[type: 'forge:mod_loaded', modid: 'curios']]
-                if (rel.contains('/recipe/') || rel.contains('/recipes/')) {
+                if (rel.contains('/advancement/') || rel.contains('/advancements/')) {
+                    data.conditions = condition
+                } else if (rel.contains('/recipe/') || rel.contains('/recipes/')) {
                     def wrapped = [
                         type: 'forge:conditional',
                         recipes: [[conditions: condition, recipe: data]]
                     ]
                     writeJson(file, wrapped)
                     return
-                }
-                if (rel.contains('/advancement/') || rel.contains('/advancements/')) {
-                    data.conditions = condition
                 }
             }
             writeJson(file, data)
@@ -201,6 +200,8 @@ tasks.named('processResources') {
 
         // Curios head slot tag: glasses fit the head accessory slot on Forge and NeoForge.
         if (platform != 'fabric') {
+            File curiosEntity = dest.resolve('data/minecrafttweaks/curios/entities/player.json').toFile()
+            writeJson(curiosEntity, [entities: ['minecraft:player'], slots: ['head']])
             File curiosTag = dest.resolve(
                 mc == '1.20.1'
                     ? 'data/curios/tags/items/head.json'
