@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(BlockItem.class)
 abstract class BlockItemMixin {
-   @WrapMethod(method = "place(Lnet/minecraft/world/item/context/BlockPlaceContext;Lnet/minecraft/world/level/block/state/BlockState;)Z")
+   @WrapMethod(method = "placeBlock(Lnet/minecraft/world/item/context/BlockPlaceContext;Lnet/minecraft/world/level/block/state/BlockState;)Z")
    private boolean withPlacer(BlockPlaceContext context, BlockState state, Operation<Boolean> place) {
       return state.is(Blocks.TNT) && !context.getLevel().isClientSide && context.getPlayer() != null
          ? Witness.duringPlacement(
