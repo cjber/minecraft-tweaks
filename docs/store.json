@@ -49,7 +49,7 @@
     },
     {
       "file": "docs/screenshots/farmland.png",
-      "title": "Farmland protection: landing on crops leaves the field whole"
+      "title": "Farmland protection: the same landings trample the bed with it off and leave the bed whole with it on"
     },
     {
       "file": "docs/screenshots/tnt-witness.png",
@@ -57,19 +57,19 @@
     },
     {
       "file": "docs/screenshots/cave-curtain-off.png",
-      "title": "Cave Curtain off: sky shows through terrain that has not loaded"
+      "title": "Cave Curtain off: sky shows where the terrain past the tunnel has not loaded"
     },
     {
       "file": "docs/screenshots/cave-curtain.png",
-      "title": "Cave Curtain on: the gap is dark"
+      "title": "Cave Curtain on: the same gap is dark"
     },
     {
       "file": "docs/screenshots/glasses-off.png",
-      "title": "Poor sight without glasses: fog closes in"
+      "title": "Poor sight without glasses: fog hides the village"
     },
     {
       "file": "docs/screenshots/glasses.png",
-      "title": "Round glasses on: the view is clear"
+      "title": "Round glasses on: the village is clear"
     }
   ]
 }

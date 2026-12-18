@@ -27,33 +27,33 @@ This mod replaces all three. Remove the old jar. TNT owners saved by TNT Witness
 
 Right-click harvest picks a ripe plant and replants it in one go. The farm was built for the shot.
 
-![A cottage with both front doors standing open](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/double-doors.png)
+![A player beside a cottage at golden hour, with both front doors standing open](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/double-doors.png)
 
-Double doors: one click opened both.
+Double doors: the player clicked one door and both opened. The cottage was built for the shot.
 
-![A player landing in a carrot field beside a cow and a sheep, with every plant still growing](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/farmland.png)
+![Two carrot beds beside a path: a bare dirt lane is trampled through the left bed, while the right bed is whole with a player walking across it](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/farmland.png)
 
-Farmland protection: the cow, the sheep and the player all fell onto this field. Nothing was trampled.
+Farmland protection: the player landed on the same spots in both beds, with the tweak off for the left bed and on for the right. Only the left bed was trampled.
 
 ![The death screen reading Ember was blown up by Builder](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/tnt-witness.png)
 
 TNT Witness: the death message names the player who placed the TNT.
 
-![A torchlit cave with bright sky showing through a gap](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/cave-curtain-off.png)
+![A mine tunnel with rails and a chest minecart, with bright sky showing at the far end where the terrain has not loaded](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/cave-curtain-off.png)
 
-Cave Curtain off: sky shows where the next part of the cave has not loaded.
+Cave Curtain off: sky shows where the terrain past the tunnel has not loaded. The terrain was unloaded for the shot.
 
-![The same cave with the gap dark](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/cave-curtain.png)
+![The same tunnel with the far end dark](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/cave-curtain.png)
 
 Cave Curtain on: the same gap is dark.
 
-![A player without glasses, with thick fog behind them](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/glasses-off.png)
+![A player on a hilltop, with thick fog hiding the village below](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/glasses-off.png)
 
-Poor sight: an operator has limited how far this player can see, so fog closes in.
+Poor sight: an operator has limited how far this player can see, so fog hides the village below.
 
-![The same player wearing round glasses, with the view behind them clear](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/glasses.png)
+![The same player wearing round glasses, with the village below in clear view](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/glasses.png)
 
-With round glasses on, the fog is gone.
+With round glasses on, the village is clear.
 
 ## Compatibility
 
