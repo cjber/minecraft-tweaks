@@ -1,6 +1,6 @@
 # Homestead Tweaks
 
-Homestead Tweaks is a farming and homestead mod for Minecraft Java Edition 1.21.1. It adds a Sprinkler that waters the soil around it and a Scarecrow that speeds up the crops near it, and bundles small survival tweaks: right-click harvest, farmland protection, double doors, TNT death names, a cave sky curtain and glasses. Each tweak can be switched off on its own.
+Homestead Tweaks is a farming and homestead mod for Minecraft Java Edition 1.20.1, 1.21.1, 1.21.11 and 26.4.1 on Fabric, Forge and NeoForge. It adds a Sprinkler that waters the soil around it and a Scarecrow that speeds up the crops near it, and bundles small survival tweaks: right-click harvest, farmland protection, double doors, TNT death names, a cave sky curtain and glasses. Each tweak can be switched off on its own.
 
 [![CI](https://github.com/cjber/minecraft-tweaks/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/minecraft-tweaks/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/minecraft-tweaks)](https://github.com/cjber/minecraft-tweaks/releases)
@@ -13,19 +13,20 @@ Right-click harvest picks a ripe plant and replants it in one go. The farm was b
 
 ## Install
 
-Homestead Tweaks runs on Minecraft Java Edition 1.21.1 with Java 21, Fabric Loader 0.20.1 or later and Fabric API. Download the jar from [Releases](https://github.com/cjber/minecraft-tweaks/releases) and put it in the `mods` folder alongside Fabric API.
+Choose the jar for your Minecraft version and loader from [Releases](https://github.com/cjber/minecraft-tweaks/releases): Fabric and Forge on 1.20.1, and Fabric and NeoForge on 1.21.1, 1.21.11 and 26.4.1. Use Java 17 for 1.20.1, Java 21 for 1.21.1 and 1.21.11, and Java 25 for 26.4.1.
 
-- In singleplayer, install it on your client and every tweak works.
-- On a server, install it on the server and on every client: the Sprinkler and Scarecrow are new blocks, so a vanilla client cannot join.
-- Cave Curtain draws on the client, so each player who wants it installs the mod on their own client. It also works on servers without the mod.
-- Glasses need [Trinkets](https://modrinth.com/mod/trinkets) for the face slot. Without Trinkets the glasses are simply absent and everything else works. With it, install both on the server and on every client, since the glasses are new items.
+On Fabric you need Fabric Loader 0.20.1 or later and [Fabric API](https://modrinth.com/mod/fabric-api); on Forge and NeoForge you need their loader. Every loader also needs [Architectury API](https://modrinth.com/mod/architectury-api). Put the jars in your `mods` folder.
+
+Install it on the server and on every client: the Sprinkler and Scarecrow are new blocks, so a vanilla client cannot join a server running it. [Trinkets](https://modrinth.com/mod/trinkets) on Fabric, or [Curios](https://www.curseforge.com/minecraft/mc-mods/curios) on Forge and NeoForge, is optional and only the glasses use it. Without it the glasses are absent and everything else works. With it, install both on the server and every client, since the glasses are new items.
+
+Cave Curtain draws on the client, so each player who wants it installs the mod on their own client. It also works on servers without the mod.
 
 ## Quickstart
 
 1. Plant wheat, let it grow, and right-click it. You get the harvest and the crop is replanted.
 2. Jump on farmland. It stays farmland.
 3. Place two doors side by side and open one. Both open. Sneak to open just one.
-4. Craft glasses from glass panes and gold nuggets and put them in the face slot.
+4. Craft glasses from glass panes and gold nuggets and put them in the accessory slot (the Trinkets face slot on Fabric, or the Curios head slot on Forge and NeoForge).
 5. Craft a Sprinkler from copper ingots and a hopper and place it among dry farmland. Craft a Scarecrow from a carved pumpkin, a hay bale and sticks and stand it in a crop field.
 6. Type `/tweaks` as an operator to see which tweaks are on.
 
@@ -87,7 +88,7 @@ When you are under an opaque roof, terrain that has not loaded yet shows open sk
 
 ## Glasses
 
-Three frames, round, square and half-moon, that sit in the Trinkets face slot (`head/face`) and leave your helmet alone. They all craft from glass panes and gold nuggets in a different shape. Round glasses also turn up in village cartographer chests and from the wandering trader, square ones in toolsmith chests and half-moon ones in stronghold libraries.
+Three frames, round, square and half-moon, that sit in the accessory slot and leave your helmet alone: the Trinkets face slot on Fabric, or the Curios head slot on Forge and NeoForge. They all craft from glass panes and gold nuggets in a different shape. Round glasses also turn up in village cartographer chests and from the wandering trader, square ones in toolsmith chests and half-moon ones in stronghold libraries.
 
 Wearing glasses clears Blindness, and the Second Sight advancement is awarded the first time they do. Set `cure_blindness` to `false` to keep Blindness as it is.
 
@@ -142,14 +143,30 @@ Cave Curtain has its own client commands:
 
 ## Compatibility
 
-- Needs Fabric API. The Sprinkler, Scarecrow and glasses add blocks or items, so install the mod on the server and on every client. Trinkets is optional and only glasses use it.
+Homestead Tweaks runs on Minecraft 1.20.1, 1.21.1, 1.21.11 and 26.4.1 on Fabric, Forge and NeoForge.
+
+| Minecraft | Loader | Loader version | Java |
+| --- | --- | --- | --- |
+| 1.20.1 | Fabric | Fabric Loader 0.20.1 or later and Fabric API | 17 |
+| 1.20.1 | Forge | Forge 47.4.29 or later | 17 |
+| 1.21.1 | Fabric | Fabric Loader 0.20.1 or later and Fabric API | 21 |
+| 1.21.1 | NeoForge | NeoForge 21.1.217 or later | 21 |
+| 1.21.11 | Fabric | Fabric Loader 0.20.1 or later and Fabric API | 21 |
+| 1.21.11 | NeoForge | NeoForge 21.11.48 or later | 21 |
+| 26.4.1 | Fabric | Fabric Loader 0.20.1 or later and Fabric API | 25 |
+| 26.4.1 | NeoForge | NeoForge 26.4.1.1-beta or later | 25 |
+
+Every loader needs [Architectury API](https://modrinth.com/mod/architectury-api). Fabric versions also need Fabric API; Forge and NeoForge need only their loader and Architectury API. Glasses need Trinkets on Fabric or Curios on Forge and NeoForge; without it the glasses are absent and everything else works.
+
+- The Sprinkler and Scarecrow are new blocks, and glasses are new items. Install the mod on the server and on every client that joins.
+- Cave Curtain draws on the client, so each player who wants it runs the mod on their own client. It also works on servers without the mod.
 - If you use another harvest, door or trampling mod, switch off the matching section here so the two do not both act on one click.
 - Cave Curtain draws on the vanilla terrain renderer. Renderer replacements such as Sodium may show no curtain.
 - Replaces the stand-alone Cave Curtain, TNT Witness and Clearsight Glasses mods. Remove those jars when you install this one. Worlds from Clearsight Glasses keep their glasses, prescriptions and advancements. On first launch, settings from `config/cave-curtain.json` are copied into the `cave_curtain` section.
 
 ## Development
 
-Use JDK 21 and the Gradle wrapper. Run `./gradlew spotlessApply` to format Java. `./gradlew build runGametest` compiles, runs the unit tests and the Fabric gametests, and writes the jar to `build/libs/`. `scripts/capture.sh` starts a client on its own Xvfb display, builds its scenes in a new world with a fixed seed and rewrites `docs/screenshots/`. `scripts/make_icon.py` draws the icon.
+Use JDK 21 for Minecraft 1.20.1 to 1.21.11, or JDK 25 for 26.4.1, and the Gradle wrapper. The mod builds all eight cells from one source tree with [Stonecutter](https://stonecutter.kikugie.dev/) and Architectury Loom: Fabric and Forge on 1.20.1, and Fabric and NeoForge on 1.21.1, 1.21.11 and 26.4.1. Run `./gradlew spotlessApply` to format Java. Build and gametest one cell with `./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.1:test :fabric:1.21.1:build :fabric:1.21.1:runGameTest`; the jar lands in `fabric/versions/1.21.1/build/libs/`. Use the matching `:fabric:<version>`, `:forge:1.20.1` or `:neoforge:<version>` project for the other cells. `scripts/capture.sh` starts a client on its own Xvfb display, builds its scenes in a new world with a fixed seed and rewrites `docs/screenshots/`. `scripts/make_icon.py` draws the icon.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and test notes. Report security issues through the [security policy](https://github.com/cjber/.github/blob/main/SECURITY.md).
 

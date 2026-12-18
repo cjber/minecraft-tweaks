@@ -97,7 +97,9 @@ public final class ForgeClientPlatformHooks implements ClientPlatformHooks {
 
   private static final class Renderer implements ICurioRenderer {
     @Override
-    public <T extends net.minecraft.world.entity.LivingEntity, M extends net.minecraft.client.model.EntityModel<T>>
+    public <
+            T extends net.minecraft.world.entity.LivingEntity,
+            M extends net.minecraft.client.model.EntityModel<T>>
         void render(
             ItemStack stack,
             SlotContext slotContext,

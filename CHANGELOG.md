@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Support Fabric and Forge on Minecraft 1.20.1, and Fabric and NeoForge on Minecraft 1.21.1, 1.21.11 and 26.4.1. On Forge and NeoForge the glasses use the Curios head slot.
 - Cave Curtain also hides the clouds that showed through it.
 - Add the Sprinkler, a copper block that waters farmland within four blocks, so fields need no water channels. Craft it from copper ingots and a hopper.
 - Add the Scarecrow, which speeds up crops within six blocks. Craft it from a carved pumpkin, a hay bale and sticks.

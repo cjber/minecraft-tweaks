@@ -160,7 +160,7 @@ tasks.named('processResources') {
 
 tasks.named('shadowJar') {
     configurations = [project.configurations.shadowBundle]
-    archiveClassifier = 'dev-shadow'
+    archiveClassifier = tasks.names.contains('remapJar') ? 'dev-shadow' : ''
     exclude 'architectury.common.json'
 }
 

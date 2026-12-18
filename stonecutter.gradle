@@ -10,11 +10,16 @@ stonecutter.active '1.21.1' /* [SC] DO NOT EDIT */
 
 repositories { mavenCentral() }
 
-// One format pass over the shared tree, kept in its 1.21.1 form.
+// One format pass over the shared tree. Files carrying //? markers are formatted by hand because
+// google-java-format rewrites the markers Stonecutter reads.
 spotless {
     java {
-        target rootProject.fileTree('src', { include '*/java/**/*.java' })
-        target rootProject.fileTree('fabric/src', { include '**/java/**/*.java' })
+        target fileTree(dir: rootDir, include: [
+            'src/*/java/**/*.java',
+            'fabric/src/*/java/**/*.java',
+            'forge/src/*/java/**/*.java',
+            'neoforge/src/*/java/**/*.java'
+        ]).filter { !it.text.contains('//?') }
         googleJavaFormat('2.0.0')
     }
 }

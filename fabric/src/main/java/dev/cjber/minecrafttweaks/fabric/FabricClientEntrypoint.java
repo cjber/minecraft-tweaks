@@ -3,7 +3,6 @@ package dev.cjber.minecrafttweaks.fabric;
 import dev.cjber.minecrafttweaks.client.CaveCurtainClient;
 import dev.cjber.minecrafttweaks.client.GlassesEntrypoint;
 import dev.cjber.minecrafttweaks.platform.ClientPlatformHooks;
-import dev.cjber.minecrafttweaks.fabric.FabricClientPlatformHooks;
 import net.fabricmc.api.ClientModInitializer;
 
 public final class FabricClientEntrypoint implements ClientModInitializer {

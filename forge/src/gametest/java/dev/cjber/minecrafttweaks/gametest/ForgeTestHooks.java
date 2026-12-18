@@ -10,8 +10,8 @@ import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.npc.WanderingTrader;
@@ -50,16 +50,14 @@ final class ForgeTestHooks implements TestHooks {
   public void clearGlasses(Player player) {
     CuriosApi.getCuriosInventory(player)
         .resolve()
-        .ifPresent(
-            inventory ->
-                inventory
-                    .findFirstCurio(stack -> stack.is(Glasses.TAG))
-                    .ifPresent(
-                        found -> {
-                          var context = found.slotContext();
-                          inventory.setEquippedCurio(
-                              context.identifier(), context.index(), ItemStack.EMPTY);
-                        }));
+        .ifPresent(inventory ->
+            inventory
+                .findFirstCurio(stack -> stack.is(Glasses.TAG))
+                .ifPresent(found -> {
+                  var context = found.slotContext();
+                  inventory.setEquippedCurio(
+                      context.identifier(), context.index(), ItemStack.EMPTY);
+                }));
   }
 
   @Override

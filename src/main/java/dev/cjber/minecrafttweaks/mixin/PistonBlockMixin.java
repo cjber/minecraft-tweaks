@@ -14,22 +14,24 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(PistonBaseBlock.class)
 abstract class PistonBlockMixin {
-   @ModifyExpressionValue(
+  @ModifyExpressionValue(
       method = "moveBlocks",
-      at = @At(
-         value = "INVOKE",
-         target = "Lnet/minecraft/world/level/block/piston/MovingPistonBlock;newMovingBlockEntity(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;ZZ)Lnet/minecraft/world/level/block/entity/BlockEntity;"
-      )
-   )
-   private BlockEntity rememberMovingBlock(BlockEntity entity, @Local(argsOnly = true) Level world) {
-      if (!world.isClientSide() && entity instanceof PistonMovingBlockEntity piston && piston.getMovedState().is(Blocks.TNT)) {
-         Direction from = piston.getMovementDirection().getOpposite();
-         String owner = Witness.placer(world, piston.getBlockPos().relative(from));
-         if (owner != null) {
-            Witness.setBlockOwner(piston, owner);
-         }
+      at =
+          @At(
+              value = "INVOKE",
+              target =
+                  "Lnet/minecraft/world/level/block/piston/MovingPistonBlock;newMovingBlockEntity(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;ZZ)Lnet/minecraft/world/level/block/entity/BlockEntity;"))
+  private BlockEntity rememberMovingBlock(BlockEntity entity, @Local(argsOnly = true) Level world) {
+    if (!world.isClientSide()
+        && entity instanceof PistonMovingBlockEntity piston
+        && piston.getMovedState().is(Blocks.TNT)) {
+      Direction from = piston.getMovementDirection().getOpposite();
+      String owner = Witness.placer(world, piston.getBlockPos().relative(from));
+      if (owner != null) {
+        Witness.setBlockOwner(piston, owner);
       }
+    }
 
-      return entity;
-   }
+    return entity;
+  }
 }

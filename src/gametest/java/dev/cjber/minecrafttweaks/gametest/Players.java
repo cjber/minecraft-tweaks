@@ -26,7 +26,6 @@ final class Players {
     BlockPos pos = test.absolutePos(relative);
     BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
     ItemStack held = player.getMainHandItem();
-    return player.gameMode.useItemOn(
-        player, test.getLevel(), held, InteractionHand.MAIN_HAND, hit);
+    return player.gameMode.useItemOn(player, test.getLevel(), held, InteractionHand.MAIN_HAND, hit);
   }
 }

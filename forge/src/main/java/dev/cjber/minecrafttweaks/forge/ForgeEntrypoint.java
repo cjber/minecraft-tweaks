@@ -2,7 +2,6 @@ package dev.cjber.minecrafttweaks.forge;
 
 import dev.architectury.platform.forge.EventBuses;
 import dev.cjber.minecrafttweaks.MinecraftTweaks;
-import dev.cjber.minecrafttweaks.forge.ForgePlatformHooks;
 import dev.cjber.minecrafttweaks.platform.PlatformHooks;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;

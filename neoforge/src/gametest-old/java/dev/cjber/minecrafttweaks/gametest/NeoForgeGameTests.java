@@ -271,5 +271,4 @@ public final class NeoForgeGameTests {
   public void commandSwitchesAFeature(GameTestHelper test) {
     TweaksCommandTests.commandSwitchesAFeature(test);
   }
-
 }

@@ -1,9 +1,7 @@
 package dev.cjber.minecrafttweaks.forge;
 
 import dev.architectury.platform.Platform;
-import dev.cjber.minecrafttweaks.forge.ForgeGlassesItem;
 import dev.cjber.minecrafttweaks.glasses.Glasses;
-import dev.cjber.minecrafttweaks.glasses.GlassesItem;
 import dev.cjber.minecrafttweaks.platform.PlatformHooks;
 import java.util.HashMap;
 import java.util.Map;
@@ -53,8 +51,7 @@ public final class ForgePlatformHooks implements PlatformHooks {
 
   private void attachChunk(AttachCapabilitiesEvent<LevelChunk> event) {
     if (!event.getObject().getCapability(CHUNK_PLACERS).isPresent()) {
-      event.addCapability(
-          new ResourceLocation("tnt_witness", "chunk_placers"), new ChunkPlacers());
+      event.addCapability(new ResourceLocation("tnt_witness", "chunk_placers"), new ChunkPlacers());
     }
   }
 
@@ -80,11 +77,10 @@ public final class ForgePlatformHooks implements PlatformHooks {
   public boolean equipGlasses(Player player, ItemStack stack) {
     return CuriosApi.getCuriosInventory(player)
         .resolve()
-        .map(
-            inventory -> {
-              inventory.setEquippedCurio("head", 0, stack);
-              return true;
-            })
+        .map(inventory -> {
+          inventory.setEquippedCurio("head", 0, stack);
+          return true;
+        })
         .orElse(false);
   }
 
@@ -133,14 +129,13 @@ public final class ForgePlatformHooks implements PlatformHooks {
   public void setChunkPlacers(LevelChunk chunk, Map<String, String> placers) {
     chunk
         .getCapability(CHUNK_PLACERS)
-        .ifPresent(
-            data -> {
-              data.values.clear();
-              if (placers != null) {
-                data.values.putAll(placers);
-              }
-              chunk.setUnsaved(true);
-            });
+        .ifPresent(data -> {
+          data.values.clear();
+          if (placers != null) {
+            data.values.putAll(placers);
+          }
+          chunk.setUnsaved(true);
+        });
   }
 
   @Override
@@ -149,10 +144,7 @@ public final class ForgePlatformHooks implements PlatformHooks {
         EventPriority.NORMAL,
         false,
         WandererTradesEvent.class,
-        event ->
-            event
-                .getGenericTrades()
-                .add((trader, random) -> Glasses.wanderingOffer()));
+        event -> event.getGenericTrades().add((trader, random) -> Glasses.wanderingOffer()));
   }
 
   private static final class ChunkPlacers
@@ -161,8 +153,7 @@ public final class ForgePlatformHooks implements PlatformHooks {
     private final LazyOptional<ChunkPlacers> holder = LazyOptional.of(() -> this);
 
     @Override
-    public <T> LazyOptional<T> getCapability(
-        @NotNull Capability<T> cap, @Nullable Direction side) {
+    public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
       return cap == CHUNK_PLACERS ? holder.cast() : LazyOptional.empty();
     }
 

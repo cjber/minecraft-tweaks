@@ -2,10 +2,10 @@ package dev.cjber.minecrafttweaks.platform;
 
 import java.util.Map;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 /** Loader-specific pieces that Minecraft and Architectury do not cover. */

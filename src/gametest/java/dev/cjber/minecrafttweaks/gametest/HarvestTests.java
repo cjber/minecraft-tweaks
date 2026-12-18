@@ -72,7 +72,9 @@ final class HarvestTests {
     test.setBlock(CROP.below(), Blocks.SOUL_SAND);
     test.setBlock(
         CROP,
-        Blocks.NETHER_WART.defaultBlockState().setValue(NetherWartBlock.AGE, NetherWartBlock.MAX_AGE));
+        Blocks.NETHER_WART
+            .defaultBlockState()
+            .setValue(NetherWartBlock.AGE, NetherWartBlock.MAX_AGE));
     Players.rightClick(test, Players.named(test, "Farmer"), CROP);
     TestSupport.assertEqual(
         test, test.getBlockState(CROP).getValue(NetherWartBlock.AGE), 0, "Replanted wart");

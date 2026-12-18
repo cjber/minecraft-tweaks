@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
  * Glasses need the loader's accessory mod (Trinkets on Fabric, Curios on Forge and NeoForge).
- * Without it the glasses mixins stay out, so the other tweaks keep working and vanilla clients
- * can still join a server that does not have the accessory mod.
+ * Without it the glasses mixins stay out, so the other tweaks keep working and vanilla clients can
+ * still join a server that does not have the accessory mod.
  */
 public final class GlassesMixinPlugin implements IMixinConfigPlugin {
   @Override
@@ -44,7 +44,8 @@ public final class GlassesMixinPlugin implements IMixinConfigPlugin {
       if (list == null) {
         return false;
       }
-      Object file = list.getClass().getMethod("getModFileById", String.class).invoke(list, "curios");
+      Object file =
+          list.getClass().getMethod("getModFileById", String.class).invoke(list, "curios");
       return file != null;
     } catch (ReflectiveOperationException e) {
       throw new IllegalStateException("Could not ask the loader whether Curios is loaded", e);

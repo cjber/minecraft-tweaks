@@ -5,7 +5,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
-/** Loader-specific pieces the shared game tests need. Installed by each loader's test entrypoint. */
+/**
+ * Loader-specific pieces the shared game tests need. Installed by each loader's test entrypoint.
+ */
 interface TestHooks {
   static TestHooks get() {
     if (Holder.INSTANCE == null) {

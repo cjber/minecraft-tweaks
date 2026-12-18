@@ -114,9 +114,14 @@ loom {
     }
 }
 
-def runToolchain = javaToolchains.launcherFor {
-    languageVersion = JavaLanguageVersion.of(javaVersion)
-}.getOrNull()
+def runToolchain = null
+try {
+    runToolchain = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(javaVersion)
+    }.getOrNull()
+} catch (Exception ignored) {
+    // Fall back to the Gradle JVM when the matching Java version is not installed.
+}
 tasks.withType(JavaExec).configureEach {
     if (name == 'runGameTest' && runToolchain != null) {
         javaLauncher = runToolchain
