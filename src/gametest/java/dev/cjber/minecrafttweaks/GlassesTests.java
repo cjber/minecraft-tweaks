@@ -81,13 +81,13 @@ final class GlassesTests {
   private static void checkRecipe(
       GameTestHelper test, String path, Item expected) {
     //? if <1.21 {
-    /*var recipe = test.getLevel().getRecipeManager().byKey(Ids.of(path));
+    /*var recipe = test.getLevel().getServer().getRecipeManager().byKey(Ids.of(path));
     test.assertTrue(recipe.isPresent(), "Recipe for " + expected + " exists");
     test.assertTrue(
         recipe.get().getResultItem(test.getLevel().registryAccess()).getItem() == expected,
         "Recipe makes " + expected);
     *///?} elif <1.21.11 {
-    var recipe = test.getLevel().getRecipeManager().byKey(Ids.of(path));
+    var recipe = test.getLevel().getServer().getRecipeManager().byKey(Ids.of(path));
     test.assertTrue(recipe.isPresent(), "Recipe for " + expected + " exists");
     test.assertTrue(
         recipe.get().value().getResultItem(test.getLevel().registryAccess()).getItem() == expected,
@@ -96,7 +96,7 @@ final class GlassesTests {
     /*var key =
         net.minecraft.resources.ResourceKey.create(
             Registries.RECIPE, Ids.of(path));
-    var recipe = test.getLevel().getRecipeManager().byKey(key);
+    var recipe = test.getLevel().getServer().getRecipeManager().byKey(key);
     test.assertTrue(recipe.isPresent(), "Recipe for " + expected + " exists");
     boolean makes =
         recipe.get().value().display().stream()

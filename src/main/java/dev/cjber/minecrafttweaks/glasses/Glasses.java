@@ -54,9 +54,9 @@ public final class Glasses {
       DeferredRegister.create(Ids.NAMESPACE, Registries.TRIGGER_TYPE);
   //?}
   public static final CuredBlindnessCriterion CURED_BLINDNESS = new CuredBlindnessCriterion();
-  public static final Item ROUND = PlatformHooks.get().createGlassesItem(settings());
-  public static final Item SQUARE = PlatformHooks.get().createGlassesItem(settings());
-  public static final Item HALF_MOON = PlatformHooks.get().createGlassesItem(settings());
+  public static final Item ROUND = PlatformHooks.get().createGlassesItem(settings("round_glasses"));
+  public static final Item SQUARE = PlatformHooks.get().createGlassesItem(settings("square_glasses"));
+  public static final Item HALF_MOON = PlatformHooks.get().createGlassesItem(settings("half_moon_glasses"));
   public static final RegistrySupplier<MobEffect> UNAIDED =
       EFFECTS.register("unaided_blindness", UnaidedSight::new);
 
@@ -71,8 +71,13 @@ public final class Glasses {
 
   private Glasses() {}
 
-  private static Item.Properties settings() {
-    return new Item.Properties().stacksTo(1).fireResistant();
+  private static Item.Properties settings(String path) {
+    Item.Properties properties = new Item.Properties().stacksTo(1).fireResistant();
+    //? if >=1.21.11 {
+    /*properties.setId(
+        net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, Ids.of(path)));
+    *///?}
+    return properties;
   }
 
   public static MobEffect unaided() {

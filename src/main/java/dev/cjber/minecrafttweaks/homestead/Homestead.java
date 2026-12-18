@@ -44,6 +44,10 @@ public final class Homestead {
               /*.sound(BlockSoundSets.COPPER)
               *///?}
               .requiresCorrectToolForDrops()
+              //? if >=1.21.11 {
+              /*.setId(
+                  net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id("sprinkler")))
+              *///?}
               .noOcclusion());
   public static final Block SCARECROW =
       new ScarecrowBlock(
@@ -55,14 +59,27 @@ public final class Homestead {
               //?} else {
               /*.sound(BlockSoundSets.GRASS)
               *///?}
-              .noOcclusion()
               //? if <26.4 {
-              .pushReaction(PushReaction.DESTROY));
+              .pushReaction(PushReaction.DESTROY)
               //?} else {
-              /*.pushReaction(PushReaction.POPPED));
+              /*.pushReaction(PushReaction.POPPED)
               *///?}
-  public static final Item SPRINKLER_ITEM = new BlockItem(SPRINKLER, new Item.Properties());
-  public static final Item SCARECROW_ITEM = new BlockItem(SCARECROW, new Item.Properties());
+              //? if >=1.21.11 {
+              /*.setId(
+                  net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id("scarecrow")))
+              *///?}
+              .noOcclusion());
+  public static final Item SPRINKLER_ITEM = new BlockItem(SPRINKLER, itemProperties("sprinkler"));
+  public static final Item SCARECROW_ITEM = new BlockItem(SCARECROW, itemProperties("scarecrow"));
+
+  private static Item.Properties itemProperties(String path) {
+    Item.Properties properties = new Item.Properties();
+    //? if >=1.21.11 {
+    /*properties.setId(
+        net.minecraft.resources.ResourceKey.create(Registries.ITEM, id(path)));
+    *///?}
+    return properties;
+  }
 
   static {
     BLOCKS.register("sprinkler", () -> SPRINKLER);

@@ -15,6 +15,10 @@ version = "${modVersion}+${mcVersion}"
 group = rootProject.property('group') + '.common'
 base { archivesName = 'minecraft-tweaks-common' }
 
+if (mcVersion == '26.4.1') {
+    sourceSets.main.resources.srcDir rootProject.file('resources-26.4')
+}
+
 sourceSets {
     gametest {
         java.srcDir 'src/gametest/java'
@@ -80,4 +84,14 @@ tasks.named('processResources') {
 
 tasks.named('jar') {
     exclude 'assets/**', 'data/**', '*.accesswidener', '*.mixins.json'
+}
+
+if (stonecutter.current.version == '26.4.1') {
+    stonecutter.replacements.regex(true) {
+        replace('\\bEntityType\\.COW\\b', 'net.minecraft.world.entity.EntityTypes.COW', '\\bnet\\.minecraft\\.world\\.entity\\.EntityTypes\\.COW\\b', 'EntityType.COW')
+        replace('\\bEntityType\\.ITEM\\b', 'net.minecraft.world.entity.EntityTypes.ITEM', '\\bnet\\.minecraft\\.world\\.entity\\.EntityTypes\\.ITEM\\b', 'EntityType.ITEM')
+        replace('\\bEntityType\\.TNT_MINECART\\b', 'net.minecraft.world.entity.EntityTypes.TNT_MINECART', '\\bnet\\.minecraft\\.world\\.entity\\.EntityTypes\\.TNT_MINECART\\b', 'EntityType.TNT_MINECART')
+        replace('\\bEntityType\\.TNT\\b', 'net.minecraft.world.entity.EntityTypes.TNT', '\\bnet\\.minecraft\\.world\\.entity\\.EntityTypes\\.TNT\\b', 'EntityType.TNT')
+        replace('\\bEntityType\\.ARROW\\b', 'net.minecraft.world.entity.EntityTypes.ARROW', '\\bnet\\.minecraft\\.world\\.entity\\.EntityTypes\\.ARROW\\b', 'EntityType.ARROW')
+    }
 }

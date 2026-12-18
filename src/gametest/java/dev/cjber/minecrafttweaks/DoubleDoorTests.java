@@ -46,7 +46,11 @@ final class DoubleDoorTests {
     ServerPlayer player = Players.named(test, "Builder");
     // Standing south of the doorway and looking north, as a player placing the pair would.
     BlockPos at = test.absolutePos(RIGHT.south(2));
+    //? if <1.21.11 {
     player.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180.0F, 0.0F);
+    //?} else {
+    /*player.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180.0F, 0.0F);
+    *///?}
     player.setItemInHand(InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_DOOR));
     Players.rightClick(test, player, RIGHT.below());
     test.assertBlockPresent(Blocks.OAK_DOOR, RIGHT);

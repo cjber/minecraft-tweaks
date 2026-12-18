@@ -39,7 +39,11 @@ abstract class FarmlandBlockMixin {
          *///?}
       )
    )
+   //? if <26.4 {
    private void keepFarmland(Entity entity, BlockState state, Level world, BlockPos pos, Operation<Void> setToDirt) {
+   //?} else {
+   /*private void keepFarmland(FarmlandBlock self, Entity entity, BlockState state, Level world, BlockPos pos, Operation<Void> setToDirt) {
+   *///?}
       TweaksConfig config = ConfigFile.get();
       boolean featherFalling = false;
       if (entity instanceof LivingEntity living) {
@@ -56,7 +60,11 @@ abstract class FarmlandBlockMixin {
          *///?}
       }
       if (!FarmlandRule.protects(config.farmland, config.farmlandProtectsFromMobs, config.farmlandFeatherFallingOnly, entity instanceof Player, featherFalling)) {
+         //? if <26.4 {
          setToDirt.call(new Object[]{entity, state, world, pos});
+         //?} else {
+         /*setToDirt.call(new Object[]{self, entity, state, world, pos});
+         *///?}
       }
    }
 }

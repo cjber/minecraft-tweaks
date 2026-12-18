@@ -128,7 +128,7 @@ public final class NeoForgePlatformHooks implements PlatformHooks {
     return CuriosApi.getCuriosInventory(player)
         .map(
             inventory -> {
-              inventory.setEquippedCurio("face", 0, stack);
+              inventory.setEquippedCurio("head", 0, stack);
               return true;
             })
         .orElse(false);

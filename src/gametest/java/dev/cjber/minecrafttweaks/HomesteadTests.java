@@ -14,6 +14,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
+@SuppressWarnings("removal")
 final class HomesteadTests {
   private static final BlockPos FARM = new BlockPos(2, 2, 2);
 
@@ -117,14 +118,19 @@ final class HomesteadTests {
   }
 
   private static boolean recipeExists(ServerLevel world, String path) {
-    //? if <1.21.11 {
+    //? if <1.21 {
+    /*net.minecraft.resources.ResourceLocation id =
+        new net.minecraft.resources.ResourceLocation("minecrafttweaks", path);
+    return world.getServer().getRecipeManager().byKey(id).isPresent();
+    *///?} elif <1.21.11 {
     net.minecraft.resources.ResourceLocation id =
         net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecrafttweaks", path);
-    return world.getRecipeManager().byKey(id).isPresent();
+    return world.getServer().getRecipeManager().byKey(id).isPresent();
     //?} else {
     /*net.minecraft.resources.Identifier id =
         net.minecraft.resources.Identifier.fromNamespaceAndPath("minecrafttweaks", path);
     return world
+        .getServer()
         .getRecipeManager()
         .byKey(
             net.minecraft.resources.ResourceKey.create(

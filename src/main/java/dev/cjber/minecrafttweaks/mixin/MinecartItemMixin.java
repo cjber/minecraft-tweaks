@@ -18,7 +18,11 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 abstract class MinecartItemMixin {
    @ModifyArg(
       method = "useOn",
+      //? if <1.21 {
+      /*at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z")
+      *///?} else {
       at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z")
+      //?}
    )
    private Entity rememberPlacer(Entity entity, @Local(argsOnly = true) UseOnContext context) {
       if (entity instanceof MinecartTNT && context.getPlayer() != null) {

@@ -89,8 +89,12 @@ dependencies {
     }
 
     if (mcVersion == '26.4.1') {
-        commonBundle project(path: commonProject.path)
-        shadowBundle project(path: commonProject.path)
+        commonBundle(project(path: commonProject.path)) {
+            exclude group: 'net.fabricmc', module: 'fabric-loader'
+        }
+        shadowBundle(project(path: commonProject.path)) {
+            exclude group: 'net.fabricmc', module: 'fabric-loader'
+        }
     } else {
         commonBundle(project(path: commonProject.path, configuration: 'namedElements')) {
             exclude group: 'net.fabricmc', module: 'fabric-loader'
@@ -140,6 +144,8 @@ tasks.withType(JavaCompile).configureEach {
     options.release = javaVersion
     options.compilerArgs += ['-Xlint:all,-classfile,-processing,-cast,-rawtypes,-unchecked', '-Werror']
 }
+
+apply from: rootProject.file('gradle/resources.gradle')
 
 tasks.named('processResources') {
     dependsOn("${commonProject.path}:processResources")

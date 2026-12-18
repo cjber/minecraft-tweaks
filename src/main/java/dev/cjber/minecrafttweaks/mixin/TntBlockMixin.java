@@ -54,6 +54,21 @@ abstract class TntBlockMixin extends Block {
    }
    *///?}
 
+   //? if <1.21 {
+   /*@com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod(method = "wasExploded")
+   private void keepPlacer(Level world, BlockPos pos, Explosion blast, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
+      String owner = Witness.placer(world, pos);
+      if (owner == null) {
+         original.call(new Object[]{world, pos, blast});
+      } else {
+         Witness.duringPlacement(world, pos, owner, () -> {
+            original.call(new Object[]{world, pos, blast});
+            return null;
+         });
+      }
+   }
+   *///?}
+
    //? if >=1.21 && <1.21.11 {
    protected void onExplosionHit(BlockState state, Level world, BlockPos pos, Explosion blast, BiConsumer<ItemStack, BlockPos> drops) {
       Witness.duringPlacement(world, pos, Witness.placer(world, pos), () -> {

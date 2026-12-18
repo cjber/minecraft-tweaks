@@ -51,7 +51,7 @@ final class CaveCurtainTests {
     LevelChunk chunk = test.getLevel().getChunkAt(test.absolutePos(BlockPos.ZERO));
     int x = chunk.getPos().getMaxBlockX();
     int z = chunk.getPos().getMinBlockZ();
-    int y = test.getLevel().getMaxBuildHeight() - 32;
+    int y = TestSupport.maxBuildHeight(test.getLevel()) - 32;
     for (int i = 3; i <= 5; i++) {
       test.getLevel().setBlockAndUpdate(new BlockPos(x, y + 2, z + i), Blocks.STONE.defaultBlockState());
     }
@@ -83,7 +83,7 @@ final class CaveCurtainTests {
     LevelChunk chunk = test.getLevel().getChunkAt(test.absolutePos(BlockPos.ZERO));
     int x = chunk.getPos().getMinBlockX();
     int z = chunk.getPos().getMinBlockZ();
-    int y = test.getLevel().getMaxBuildHeight() - 32;
+    int y = TestSupport.maxBuildHeight(test.getLevel()) - 32;
     test.getLevel().setBlockAndUpdate(new BlockPos(x, y + 1, z + 2), Blocks.STONE.defaultBlockState());
     test.getLevel().setBlockAndUpdate(new BlockPos(x, y + 4, z + 6), Blocks.STONE.defaultBlockState());
     List<List<Integer>> faces = new ArrayList<>();

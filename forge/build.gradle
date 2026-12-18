@@ -55,10 +55,68 @@ dependencies {
     shadowBundle project(path: commonProject.path, configuration: 'transformProductionForge')
 }
 
+def commonGametest = commonProject.layout.buildDirectory.dir('generated/stonecutter/gametest').get().asFile
+sourceSets {
+    gametest {
+        java.srcDir new File(commonGametest, 'java')
+        resources.srcDir new File(commonGametest, 'resources')
+        compileClasspath += sourceSets.main.output + configurations.compileClasspath
+        runtimeClasspath += output + sourceSets.main.output + compileClasspath + configurations.runtimeClasspath
+    }
+}
+tasks.named('compileGametestJava') {
+    dependsOn("${commonProject.path}:stonecutterGenerateGametest")
+}
+tasks.named('processGametestResources') {
+    dependsOn("${commonProject.path}:stonecutterGenerateGametest")
+}
+
 loom {
     accessWidenerPath = project(commonProject.path).loom.accessWidenerPath
     forge {
         convertAccessWideners = true
+    }
+}
+
+
+loom {
+    mods {
+        minecrafttweaks {
+            sourceSet sourceSets.main
+        }
+        minecrafttweaks_gametest {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        gameTest {
+            forgeTemplate 'gameTestServer'
+            environment 'gametestserver'
+            name 'Homestead Tweaks Game Test Server'
+            source sourceSets.gametest
+            runDir layout.buildDirectory.dir('run/gametest').get().asFile.absolutePath
+            property 'neoforge.enabledGameTestNamespaces', 'minecrafttweaks'
+            property 'neoforge.enableGameTest', 'true'
+            property 'neoforge.gameTestServer', 'true'
+            property 'forge.enabledGameTestNamespaces', 'minecrafttweaks'
+            property 'forge.enableGameTest', 'true'
+            property 'forge.gameTestServer', 'true'
+            property 'fabric-api.gametest', ''
+            property 'fabric-api.gametest.report-file',
+                layout.buildDirectory.file('reports/gametest.xml').get().asFile.absolutePath
+        }
+    }
+}
+
+tasks.withType(JavaExec).configureEach {
+    if (name == 'runGameTest') {
+        doFirst {
+            def runDir = layout.buildDirectory.dir('run/gametest').get().asFile
+            def eula = new File(runDir, 'eula.txt')
+            eula.parentFile.mkdirs()
+            eula.text = 'eula=true\n'
+            delete new File(runDir, 'world')
+        }
     }
 }
 
@@ -72,6 +130,8 @@ tasks.withType(JavaCompile).configureEach {
     options.release = javaVersion
     options.compilerArgs += ['-Xlint:all,-classfile,-processing,-cast,-rawtypes,-unchecked', '-Werror']
 }
+
+apply from: rootProject.file('gradle/resources.gradle')
 
 tasks.named('processResources') {
     dependsOn("${commonProject.path}:processResources")

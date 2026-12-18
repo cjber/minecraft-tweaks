@@ -42,7 +42,7 @@ public final class GlassesClient {
             matrices.pushPose();
             biped.head.translateAndRotate(matrices);
             matrices.translate(0.0, -0.256, -0.267);
-            matrices.mulPose(new org.joml.Matrix4f().rotationZ((float)Math.PI));
+            matrices.mulPose(new org.joml.Quaternionf().rotationZ((float)Math.PI));
             matrices.scale(0.55F, 0.55F, 0.18F);
             Minecraft.getInstance()
                 .getItemRenderer()

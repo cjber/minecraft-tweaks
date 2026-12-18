@@ -8,7 +8,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -18,7 +17,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 //? if >=1.21.11 {
-/*import net.minecraft.world.level.storage.TagValueInput;
+/*import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 *///?}
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -39,15 +39,11 @@ final class TestSupport {
 
   static <T extends Entity> T findClosest(
       GameTestHelper test, EntityType<T> type, BlockPos relative, double radius) {
-    //? if >=1.21.1 {
-    return test.findClosestEntity(type, relative.getX(), relative.getY(), relative.getZ(), radius);
-    //?} else {
-    /*BlockPos pos = test.absolutePos(relative);
+    BlockPos pos = test.absolutePos(relative);
     Vec3 center = Vec3.atCenterOf(pos);
-    AABB box = new AABB(pos).inflate(radius);
     T found = null;
     double best = Double.MAX_VALUE;
-    for (T entity : test.getLevel().getEntitiesOfClass(type.getBaseClass(), box, e -> e.getType() == type)) {
+    for (T entity : test.getEntities(type, relative, radius)) {
       double distance = entity.position().distanceToSqr(center);
       if (distance <= radius * radius && distance < best) {
         best = distance;
@@ -58,7 +54,6 @@ final class TestSupport {
       throw new AssertionError("No " + type + " near " + relative);
     }
     return found;
-    *///?}
   }
 
   static <T extends Entity> T create(GameTestHelper test, EntityType<T> type) {
@@ -87,6 +82,14 @@ final class TestSupport {
     /*entity.load(
         TagValueInput.create(ProblemReporter.DISCARDING, test.getLevel().registryAccess(), tag));
     *///?}
+  }
+
+  static int maxBuildHeight(ServerLevel world) {
+    //? if >=1.21.11 {
+    /*return world.getMaxY();
+    *///?} else {
+    return world.getMaxBuildHeight();
+    //?}
   }
 
   static void setDayTime(GameTestHelper test, long time) {

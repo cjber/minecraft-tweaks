@@ -81,7 +81,7 @@ public final class ForgePlatformHooks implements PlatformHooks {
         .resolve()
         .map(
             inventory -> {
-              inventory.setEquippedCurio("face", 0, stack);
+              inventory.setEquippedCurio("head", 0, stack);
               return true;
             })
         .orElse(false);

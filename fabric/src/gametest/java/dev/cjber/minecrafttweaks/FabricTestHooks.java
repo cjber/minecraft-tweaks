@@ -79,27 +79,21 @@ final class FabricTestHooks implements TestHooks {
             Registries.VILLAGER_TRADE,
             net.minecraft.resources.Identifier.fromNamespaceAndPath(
                 "minecraft", "wandering_trader/common"));
-    return tradeRegistry
-        .get(tag)
-        .map(
-            holders -> {
-              for (Holder<net.minecraft.world.item.trading.VillagerTrade> holder : holders) {
-                if (holder.value()
-                    .getOffer(
-                        new net.minecraft.world.level.storage.loot.LootContext.Builder(level)
-                            .create(
-                                new net.minecraft.util.context.ContextKeySet.Builder()
-                                    .build()
-                                    .isEmpty()
-                                    ? null
-                                    : null))
-                    != null) {
-                  return true;
-                }
-              }
-              return false;
-            })
-        .orElse(false);
+    var holders = tradeRegistry.get(tag);
+    if (holders.isEmpty()) {
+      return false;
+    }
+    for (var raw : holders.get()) {
+      var trade = (net.minecraft.world.item.trading.VillagerTrade) ((net.minecraft.core.Holder) raw).value();
+      var encoded =
+          net.minecraft.world.item.trading.VillagerTrade.CODEC
+              .encodeStart(com.mojang.serialization.JsonOps.INSTANCE, trade)
+              .getOrThrow();
+      if (encoded.toString().contains("clearsight:round_glasses")) {
+        return true;
+      }
+    }
+    return false;
     *///?}
   }
 }

@@ -1,0 +1,103 @@
+package dev.cjber.minecrafttweaks;
+
+import com.mojang.authlib.GameProfile;
+import dev.cjber.minecrafttweaks.glasses.Glasses;
+import java.util.ArrayList;
+import java.util.UUID;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import top.theillusivec4.curios.api.CuriosApi;
+//? if <1.21.11 {
+import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.entity.npc.WanderingTrader;
+import net.neoforged.neoforge.event.village.WandererTradesEvent;
+//?} elif <26.4 {
+/*import net.minecraft.world.entity.npc.villager.VillagerTrades;
+import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
+import net.neoforged.neoforge.event.village.WandererTradesEvent;
+*///?} else {
+/*import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+*///?}
+
+@SuppressWarnings("removal")
+final class NeoForgeTestHooks implements TestHooks {
+  @Override
+  public ServerPlayer createPlayer(ServerLevel level, String name) {
+    return FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), name));
+  }
+
+  @Override
+  public void clearGlasses(Player player) {
+    CuriosApi.getCuriosInventory(player)
+        .ifPresent(
+            inventory ->
+                inventory
+                    .findFirstCurio(stack -> stack.is(Glasses.TAG))
+                    .ifPresent(
+                        found -> {
+                          var context = found.slotContext();
+                          inventory.setEquippedCurio(
+                              context.identifier(), context.index(), ItemStack.EMPTY);
+                        }));
+  }
+
+  @Override
+  public boolean hasWanderingGlassesOffer(ServerLevel level) {
+    //? if <1.21.11 {
+    var event = new WandererTradesEvent(new ArrayList<>(), new ArrayList<>());
+    NeoForge.EVENT_BUS.post(event);
+    var trader = new WanderingTrader(EntityType.WANDERING_TRADER, level);
+    for (var listing : event.getGenericTrades()) {
+      var offer = listing.getOffer(trader, level.getRandom());
+      if (offer != null && offer.getResult().getItem() == Glasses.ROUND) {
+        return true;
+      }
+    }
+    return false;
+    //?} elif <26.4 {
+    /*var generic = new ArrayList<VillagerTrades.ItemListing>();
+    var event =
+        new WandererTradesEvent(
+            new ArrayList<>(), 0, new ArrayList<>(), 0, generic, 5, new ArrayList<>(), level.registryAccess());
+    NeoForge.EVENT_BUS.post(event);
+    var trader = new WanderingTrader(EntityType.WANDERING_TRADER, level);
+    for (var listing : event.getGenericTrades()) {
+      var offer = listing.getOffer(level, trader, level.getRandom());
+      if (offer != null && offer.getResult().getItem() == Glasses.ROUND) {
+        return true;
+      }
+    }
+    return false;
+    *///?} else {
+    /*var tradeRegistry = level.getServer().registryAccess().lookupOrThrow(Registries.VILLAGER_TRADE);
+    var tag =
+        TagKey.create(
+            Registries.VILLAGER_TRADE,
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                "minecraft", "wandering_trader/common"));
+    var holders = tradeRegistry.get(tag);
+    if (holders.isEmpty()) {
+      return false;
+    }
+    for (var raw : holders.get()) {
+      var trade =
+          (net.minecraft.world.item.trading.VillagerTrade)
+              ((net.minecraft.core.Holder) raw).value();
+      var encoded =
+          net.minecraft.world.item.trading.VillagerTrade.CODEC
+              .encodeStart(com.mojang.serialization.JsonOps.INSTANCE, trade)
+              .getOrThrow();
+      if (encoded.toString().contains("clearsight:round_glasses")) {
+        return true;
+      }
+    }
+    return false;
+    *///?}
+  }
+}

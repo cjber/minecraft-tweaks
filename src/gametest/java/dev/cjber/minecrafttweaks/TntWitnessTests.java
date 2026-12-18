@@ -16,7 +16,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
+//? if <1.21.11 {
 import net.minecraft.world.level.GameRules;
+//?} else {
+/*import net.minecraft.world.level.gamerules.GameRules;
+*///?}
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
@@ -177,7 +181,13 @@ final class TntWitnessTests {
     //?}
     checkBlast(
         test,
-        () -> cart.hurt(test.getLevel().damageSources().arrow(arrow, shooter), 2),
+        () -> {
+          //? if <1.21.11 {
+          cart.hurt(test.getLevel().damageSources().arrow(arrow, shooter), 2);
+          //?} else {
+          /*cart.hurtServer(test.getLevel(), test.getLevel().damageSources().arrow(arrow, shooter), 2);
+          *///?}
+        },
         "Archer");
   }
 
@@ -238,10 +248,19 @@ final class TntWitnessTests {
       fireTick.set(wasEnabled, test.getLevel().getServer());
     }
     //?} else {
-    /*for (int i = 0; i < 100 && test.getBlockState(SITE).getBlock() == Blocks.TNT; i++) {
-      test.getBlockState(fire).tick(test.getLevel(), pos, random);
+    /*var rules = test.getLevel().getGameRules();
+    int oldRadius = rules.get(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER);
+    rules.set(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER, -1, test.getLevel().getServer());
+    try {
+      for (int i = 0; i < 100 && test.getBlockState(SITE).getBlock() == Blocks.TNT; i++) {
+        test.getBlockState(fire).tick(test.getLevel(), pos, random);
+      }
+    } finally {
+      rules.set(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER, oldRadius, test.getLevel().getServer());
     }
     *///?}
+    test.assertTrue(
+        test.getBlockState(SITE).getBlock() != Blocks.TNT, "Fire did not ignite the TNT block");
     PrimedTnt tnt = TestSupport.findClosest(test, EntityType.TNT, SITE, 1);
     checkBlast(
         test,

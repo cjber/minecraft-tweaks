@@ -17,7 +17,15 @@ final class TweaksCommand {
       LiteralArgumentBuilder<CommandSourceStack> root = (LiteralArgumentBuilder<CommandSourceStack>)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(
                      "tweaks"
                   )
-                  .requires(TweaksCommand::canUse))
+                  //? if <1.21.11 {
+                  .requires(TweaksCommand::canUse)
+                  //?} else {
+                  /*.requires(
+                     Commands.hasPermission(
+                        new net.minecraft.server.permissions.PermissionCheck.Require(
+                           net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))
+                  *///?}
+                  )
                .executes(TweaksCommand::status))
             .then(Commands.literal("status").executes(TweaksCommand::status)))
          .then(Commands.literal("reload").executes(context -> {
