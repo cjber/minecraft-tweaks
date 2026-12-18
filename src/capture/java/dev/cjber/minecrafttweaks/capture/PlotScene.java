@@ -28,12 +28,12 @@ final class PlotScene {
 
   static FreeCamera.View sprinklerView() {
     return FreeCamera.View.looking(
-        Vec3d.of(SPRINKLER_SITE).add(-2.6, 2.3, 4.6), Vec3d.of(SPRINKLER_SITE).add(1.5, 1.0, -1.0));
+        Vec3d.of(SPRINKLER_SITE).add(-3.2, 2.7, 5.2), Vec3d.of(SPRINKLER_SITE).add(1.5, 0.9, 0.4));
   }
 
   static FreeCamera.View scarecrowView() {
     return FreeCamera.View.looking(
-        Vec3d.of(SCARECROW_SITE).add(-3.2, 2.2, 9.6), Vec3d.of(SCARECROW_SITE).add(0.4, 1.4, 1.5));
+        Vec3d.of(SCARECROW_SITE).add(5.4, 2.8, 4.6), Vec3d.of(SCARECROW_SITE).add(0.5, 1.1, 0.0));
   }
 
   static void frame(MinecraftClient client, FreeCamera.View view, BlockPos site, int fov) {
@@ -70,7 +70,7 @@ final class PlotScene {
     List<String> c = new ArrayList<>();
     ground(c, 5);
     c.add("fill ~-9 ~ ~-8 ~9 ~ ~8 farmland[moisture=0]");
-    c.add("fill ~-9 ~1 ~-8 ~9 ~1 ~8 carrots[age=7]");
+    c.add("fill ~-9 ~1 ~-8 ~9 ~1 ~8 carrots[age=1]");
     c.add("setblock ~1 ~1 ~0 minecrafttweaks:sprinkler");
     c.add("fill ~-10 ~1 ~-9 ~10 ~1 ~-9 oak_fence");
     c.add("fill ~-10 ~1 ~9 ~10 ~1 ~9 oak_fence");
@@ -112,7 +112,8 @@ final class PlotScene {
     ground(c, 9);
     c.add("fill ~-12 ~ ~-9 ~12 ~ ~9 farmland[moisture=7]");
     c.add("fill ~-12 ~1 ~-9 ~12 ~1 ~9 wheat[age=0]");
-    c.add("setblock ~ ~1 ~ minecrafttweaks:scarecrow[facing=south]");
+    c.add("fill ~-1 ~1 ~-1 ~1 ~1 ~1 air");
+    c.add("setblock ~ ~1 ~ minecrafttweaks:scarecrow[facing=east]");
     c.add("fill ~-13 ~1 ~-10 ~13 ~1 ~-10 oak_fence");
     c.add("fill ~-13 ~1 ~10 ~13 ~1 ~10 oak_fence");
     c.add("fill ~-13 ~1 ~-10 ~-13 ~1 ~10 oak_fence");

@@ -152,7 +152,7 @@ public final class CaptureClient implements ClientModInitializer {
     steps.add(
         new Step(
             IN_WORLD,
-            client -> PlotScene.frame(client, PlotScene.sprinklerView(), sprinkler, 60),
+            client -> PlotScene.frame(client, PlotScene.sprinklerView(), sprinkler, 45),
             30,
             true,
             "sprinkler.png"));
@@ -170,7 +170,7 @@ public final class CaptureClient implements ClientModInitializer {
     steps.add(
         new Step(
             IN_WORLD,
-            client -> PlotScene.frame(client, PlotScene.scarecrowView(), scarecrow, 50),
+            client -> PlotScene.frame(client, PlotScene.scarecrowView(), scarecrow, 42),
             30,
             true,
             "scarecrow.png"));
