@@ -79,6 +79,7 @@ public final class HomesteadTests implements FabricGameTest {
 
   @GameTest(templateName = EMPTY_STRUCTURE)
   public void scarecrowGrowsCropsInReachOnly(TestContext test) {
+    test.getWorld().setTimeOfDay(6000);
     test.setBlockState(new BlockPos(0, 2, 0), Homestead.SCARECROW);
     BlockPos near = new BlockPos(5, 2, 0);
     BlockPos far = new BlockPos(0, 2, 8);

@@ -1,6 +1,5 @@
 package dev.cjber.minecrafttweaks.homestead;
 
-import dev.cjber.minecrafttweaks.config.ConfigFile;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
@@ -33,7 +32,6 @@ public final class SprinklerBlock extends Block {
   /** Droplets arc out of the nozzle, so a player can see which sprinklers are working. */
   @Override
   public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
-    if (!ConfigFile.get().sprinkler) return;
     for (int i = 0; i < 3; i++) {
       double angle = random.nextDouble() * Math.PI * 2;
       world.addParticle(
