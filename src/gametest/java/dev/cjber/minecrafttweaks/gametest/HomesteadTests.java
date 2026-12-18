@@ -94,19 +94,18 @@ final class HomesteadTests {
   }
 
   public static void scarecrowGrowsCropsInReachOnly(GameTestHelper test) {
+    // High above terrain so both crops start with full sky light and grow from the scarecrow alone.
     TestSupport.setDayTime(test, 6000);
-    BlockPos near = new BlockPos(5, 2, 0);
-    BlockPos far = new BlockPos(0, 2, 8);
-    TestSupport.openSky(test, near);
-    test.runAfterDelay(2, () -> {
-      test.setBlock(new BlockPos(0, 2, 0), Homestead.SCARECROW.get());
-      bed(test, near, 7);
-      bed(test, far, 7);
-      tickScarecrow(test, new BlockPos(0, 2, 0), 2000);
-      test.assertTrue(age(test, near) > 0, "A crop in reach grows");
-      TestSupport.assertEqual(test, age(test, far), 0, "A crop out of reach does not");
-      test.succeed();
-    });
+    BlockPos site = new BlockPos(0, 200, 0);
+    BlockPos near = site.offset(5, 0, 0);
+    BlockPos far = site.offset(0, 0, 8);
+    test.setBlock(site, Homestead.SCARECROW.get());
+    bed(test, near, 7);
+    bed(test, far, 7);
+    tickScarecrow(test, site, 2000);
+    test.assertTrue(age(test, near) > 0, "A crop in reach grows");
+    TestSupport.assertEqual(test, age(test, far), 0, "A crop out of reach does not");
+    test.succeed();
   }
 
   public static void switchedOffScarecrowDoesNothing(GameTestHelper test) {
