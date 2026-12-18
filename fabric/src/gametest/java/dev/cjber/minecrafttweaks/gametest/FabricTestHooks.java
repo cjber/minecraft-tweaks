@@ -30,6 +30,7 @@ final class FabricTestHooks implements TestHooks {
   }
 
   @Override
+  @SuppressWarnings("removal")
   public ServerPlayer createAdvancementPlayer(GameTestHelper test) {
     return test.makeMockServerPlayerInLevel();
   }

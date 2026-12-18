@@ -141,7 +141,18 @@ loom {
     }
 }
 
+def runToolchain = null
+try {
+    runToolchain = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(javaVersion)
+    }.getOrNull()
+} catch (Exception ignored) {
+    // No Java 25 locally: run 26.4.1 tests with the Gradle JVM.
+}
 tasks.withType(JavaExec).configureEach {
+    if (name == 'runGameTest' && runToolchain != null) {
+        javaLauncher = runToolchain
+    }
     if (name == 'runGameTest') {
         doFirst {
             def runDir = layout.buildDirectory.dir('run/gametest').get().asFile

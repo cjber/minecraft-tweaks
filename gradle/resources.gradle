@@ -90,9 +90,9 @@ tasks.named('processResources') {
             } else if (mc == '1.21.1') {
                 writeJson(pack, [pack: [description: desc, pack_format: 34]])
             } else if (mc == '1.21.11') {
-                writeJson(pack, [pack: [description: desc, min_format: 75, max_format: 75]])
+                writeJson(pack, [pack: [description: desc, min_format: [94, 1], max_format: [94, 1]]])
             } else {
-                writeJson(pack, [pack: [description: desc, min_format: 104, max_format: 104]])
+                writeJson(pack, [pack: [description: desc, min_format: 129, max_format: [129, 0]]])
             }
         }
 
@@ -175,8 +175,8 @@ tasks.named('processResources') {
             }
         }
 
-        // 1.21.11+ advancement criteria use "recipes" for recipe_unlocked.
-        if (mc == '1.21.11' || mc == '26.4.1') {
+        // 26.4.1 advancement criteria use "recipes" for recipe_unlocked.
+        if (mc == '26.4.1') {
             mapFiles('data') { File file ->
                 if (!file.name.endsWith('.json')) return
                 def rel = dest.relativize(file.toPath()).toString().replace('\\', '/')
@@ -277,6 +277,25 @@ tasks.named('processResources') {
                 if (file.name.endsWith('.mixins.json')) {
                     file.setText(file.getText('UTF-8').replace('"JAVA_21"', '"JAVA_17"'), 'UTF-8')
                 }
+            }
+        }
+    }
+}
+
+if (tasks.findByName('processGametestResources') != null) {
+    tasks.named('processGametestResources') {
+        doLast {
+            def pack = destinationDir.toPath().resolve('pack.mcmeta').toFile()
+            pack.parentFile.mkdirs()
+            def desc = 'Homestead Tweaks resources'
+            if (resourceMc == '1.20.1') {
+                pack.setText(JsonOutput.prettyPrint(JsonOutput.toJson([pack: [description: desc, pack_format: 15]])) + '\n', 'UTF-8')
+            } else if (resourceMc == '1.21.1') {
+                pack.setText(JsonOutput.prettyPrint(JsonOutput.toJson([pack: [description: desc, pack_format: 34]])) + '\n', 'UTF-8')
+            } else if (resourceMc == '1.21.11') {
+                pack.setText(JsonOutput.prettyPrint(JsonOutput.toJson([pack: [description: desc, min_format: [94, 1], max_format: [94, 1]]])) + '\n', 'UTF-8')
+            } else {
+                pack.setText(JsonOutput.prettyPrint(JsonOutput.toJson([pack: [description: desc, min_format: 129, max_format: [129, 0]]])) + '\n', 'UTF-8')
             }
         }
     }

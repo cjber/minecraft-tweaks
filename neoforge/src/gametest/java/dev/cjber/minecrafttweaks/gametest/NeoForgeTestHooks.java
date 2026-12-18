@@ -5,8 +5,18 @@ import dev.cjber.minecrafttweaks.glasses.Glasses;
 import java.util.ArrayList;
 import java.util.UUID;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+//? if <1.21.11 {
+import net.minecraft.network.PacketSendListener;
+//?} else {
+/*import io.netty.channel.ChannelFutureListener;
+*///?}
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -28,14 +38,40 @@ import net.minecraft.tags.TagKey;
 
 @SuppressWarnings("removal")
 final class NeoForgeTestHooks implements TestHooks {
+  private static ServerPlayer initCurios(ServerPlayer player) {
+    //? if >=1.21.11 {
+    /*CuriosApi.getCuriosInventory(player).ifPresent(inventory -> inventory.reset());
+    *///?}
+    return player;
+  }
+
   @Override
   public ServerPlayer createPlayer(ServerLevel level, String name) {
-    return FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), name));
+    return initCurios(
+        FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), name)));
   }
 
   @Override
   public ServerPlayer createAdvancementPlayer(GameTestHelper test) {
-    return test.makeMockServerPlayerInLevel();
+    ServerLevel level = test.getLevel();
+    var server = level.getServer();
+    GameProfile profile = new GameProfile(UUID.randomUUID(), "AdvancementPlayer");
+    CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
+    ServerPlayer player = new ServerPlayer(server, level, profile, cookie.clientInformation());
+    Connection connection = new Connection(PacketFlow.CLIENTBOUND);
+    player.connection =
+        new ServerGamePacketListenerImpl(server, connection, player, cookie) {
+          @Override
+          public void send(Packet<?> packet) {}
+          //? if <1.21.11 {
+          @Override
+          public void send(Packet<?> packet, PacketSendListener listener) {}
+          //?} else {
+          /*@Override
+          public void send(Packet<?> packet, ChannelFutureListener listener) {}
+          *///?}
+        };
+    return initCurios(player);
   }
 
   @Override

@@ -1,18 +1,18 @@
 package dev.cjber.minecrafttweaks.gametest;
 
+import com.mojang.serialization.MapCodec;
 import java.lang.reflect.InvocationTargetException;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInstance;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.Rotation;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 
 public final class NeoForgeGameTests {
@@ -73,18 +73,14 @@ public final class NeoForgeGameTests {
 
   private NeoForgeGameTests() {}
 
-  @SuppressWarnings({"removal"})
+  @SuppressWarnings({"removal", "rawtypes", "unchecked"})
   public static void register(RegisterGameTestsEvent event) {
     TestHooks.set(new NeoForgeTestHooks());
-    Holder<TestEnvironmentDefinition<?>> environment =
+    Holder environment =
         event.registerEnvironment(
             Identifier.fromNamespaceAndPath("minecrafttweaks", "empty"),
             new TestEnvironmentDefinition.AllOf());
-    Identifier structure = Identifier.fromNamespaceAndPath("minecrafttweaks", "empty");
     for (String[] test : TESTS) {
-      Identifier id = Identifier.fromNamespaceAndPath("minecrafttweaks", test[2]);
-      ResourceKey<Consumer<GameTestHelper>> functionKey =
-          ResourceKey.create(Registries.TEST_FUNCTION, id);
       Consumer<GameTestHelper> body =
           helper -> {
             try {
@@ -99,13 +95,43 @@ public final class NeoForgeGameTests {
               throw new RuntimeException(e);
             }
           };
-      net.minecraft.core.Registry.register(BuiltInRegistries.TEST_FUNCTION, functionKey, body);
-      TestData<Holder<TestEnvironmentDefinition<?>>> data =
-          new TestData<>(environment, structure, 300, 0, true);
+      TestData data =
+          new TestData(
+              environment,
+              Identifier.fromNamespaceAndPath("minecrafttweaks", "empty"),
+              300,
+              0,
+              true,
+              Rotation.NONE);
       event.registerTest(
-          id,
-          testData -> new FunctionGameTestInstance(functionKey, testData),
+          Identifier.fromNamespaceAndPath("minecrafttweaks", test[2]),
+          testData -> new MethodGameTest(testData, body),
           data);
+    }
+  }
+
+  @SuppressWarnings({"rawtypes", "unchecked"})
+  private static final class MethodGameTest extends GameTestInstance {
+    private final Consumer<GameTestHelper> body;
+
+    private MethodGameTest(TestData data, Consumer<GameTestHelper> body) {
+      super(data);
+      this.body = body;
+    }
+
+    @Override
+    public void run(GameTestHelper helper) {
+      body.accept(helper);
+    }
+
+    @Override
+    public MapCodec<? extends GameTestInstance> codec() {
+      return FunctionGameTestInstance.CODEC;
+    }
+
+    @Override
+    protected MutableComponent typeDescription() {
+      return Component.literal("Homestead Tweaks game test");
     }
   }
 }
