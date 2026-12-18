@@ -36,15 +36,17 @@ Right-click a fully grown crop to collect its drops and leave a fresh plant in i
 
 Landing on farmland no longer turns it to dirt. Fall damage still applies. By default the protection covers players and mobs. Set `protect_from_mobs` to `false` to let mobs trample, or set `feather_falling_only` to `true` so only players and mobs wearing Feather Falling boots are protected.
 
-![A player landing in a carrot field beside a cow and a sheep, with every plant still growing](docs/screenshots/farmland.png)
+![Two carrot beds beside a path: a bare dirt lane is trampled through the left bed, while the right bed is whole with a player walking across it](docs/screenshots/farmland.png)
 
-The cow, the sheep and the player all fell onto this field. Nothing was trampled.
+The player landed on matching spots in both beds, mirrored across the path, with farmland protection off for the left bed and on for the right. Only the left bed was trampled. The beds were built for the shot.
 
 ## Double doors
 
-![A cottage with both front doors standing open after one was clicked](docs/screenshots/double-doors.png)
+![A player beside a cottage with both front doors standing open](docs/screenshots/double-doors.png)
 
 Opening one door of a matched pair opens the other. A pair is two doors side by side that face the same way with their hinges on the outer edges, which is how the game places a second door next to the first. Sneak to open only the door you click. Iron doors still need redstone.
+
+In the picture the player clicked one door and both opened. The cottage was built for the shot.
 
 ## TNT Witness
 
@@ -56,11 +58,11 @@ The death message names the player who placed a TNT block or TNT minecart, or wh
 
 ## Cave Curtain
 
-![A torchlit cave with bright sky showing through a gap](docs/screenshots/cave-curtain-off.png)
+![A mine tunnel with rails and a chest minecart, with bright sky showing at the far end where the terrain has not loaded](docs/screenshots/cave-curtain-off.png)
 
-Curtain off: the next part of the cave has not loaded, so sky shows through.
+Curtain off: the next stretch of the tunnel has not loaded, so sky shows through. The tunnel was built and that stretch unloaded for the shot.
 
-![The same cave with the gap dark](docs/screenshots/cave-curtain.png)
+![The same tunnel with the far end dark](docs/screenshots/cave-curtain.png)
 
 Curtain on: the same gap is dark.
 
@@ -74,13 +76,13 @@ Wearing glasses clears Blindness, and the Second Sight advancement is awarded th
 
 Glasses also work as a prescription. An operator can give a player poor sight with `/attribute <player> clearsight:unaided_sight base set 12`, the distance in blocks they can see clearly. Fog closes in at that distance until they put glasses on, and the setting stays through death. A value of 0 means normal sight, and spectators are never affected. The fog is drawn on the client, so players need the mod installed to see it.
 
-![A player without glasses, with thick fog behind them](docs/screenshots/glasses-off.png)
+![A player on a hilltop, with thick fog hiding the village below](docs/screenshots/glasses-off.png)
 
-This player has poor sight and no glasses, so fog closes in.
+An operator has set this player's clear sight to 24 blocks and they wear no glasses, so fog hides the village below.
 
-![The same player wearing round glasses, with the view behind them clear](docs/screenshots/glasses.png)
+![The same player wearing round glasses, with the village below in clear view](docs/screenshots/glasses.png)
 
-With round glasses on, the fog is gone.
+With round glasses on, the fog is gone and the village is clear.
 
 ## Configuration
 
