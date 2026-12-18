@@ -42,7 +42,7 @@ The player landed on the same spots in both beds, with farmland protection off f
 
 ## Double doors
 
-![A player beside a cottage at golden hour, with both front doors standing open](docs/screenshots/double-doors.png)
+![A player beside a cottage with both front doors standing open](docs/screenshots/double-doors.png)
 
 Opening one door of a matched pair opens the other. A pair is two doors side by side that face the same way with their hinges on the outer edges, which is how the game places a second door next to the first. Sneak to open only the door you click. Iron doors still need redstone.
 

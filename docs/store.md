@@ -27,7 +27,7 @@ This mod replaces all three. Remove the old jar. TNT owners saved by TNT Witness
 
 Right-click harvest picks a ripe plant and replants it in one go. The farm was built for the shot.
 
-![A player beside a cottage at golden hour, with both front doors standing open](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/double-doors.png)
+![A player beside a cottage with both front doors standing open](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/double-doors.png)
 
 Double doors: the player clicked one door and both opened. The cottage was built for the shot.
 
