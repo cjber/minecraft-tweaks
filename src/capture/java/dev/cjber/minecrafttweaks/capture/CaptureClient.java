@@ -15,7 +15,6 @@ import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.DeathScreen;
-import net.minecraft.client.option.ParticlesMode;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.tutorial.TutorialStep;
@@ -238,34 +237,33 @@ public final class CaptureClient implements ClientModInitializer {
 
   /** TNT Witness at dusk on the hill above the village: the death screen names the builder. */
   private static void tntScene(List<Step> steps) {
-    ParticlesMode[] before = new ParticlesMode[1];
     steps.add(
         act(
             client -> {
               FreeCamera.view = null;
               client.options.setPerspective(Perspective.FIRST_PERSON);
               client.options.getFov().setValue(70);
-              // The blast's smoke would drift across the death screen.
-              before[0] = client.options.getParticles().getValue();
-              client.options.getParticles().setValue(ParticlesMode.MINIMAL);
               server(client, BLAST, "time set 12600", "tp @a ~0.5 ~1 ~3.8 180 6");
             },
             100));
     steps.add(act(CaptureClient::placeTnt, 0));
+    // The dead player gives off a puff of smoke 20 ticks after dying; wait for it, then clear it
+    // and the blast's smoke so neither drifts across the death screen.
+    steps.add(
+        new Step(
+            client -> client.currentScreen instanceof DeathScreen, client -> {}, 40, false, null));
     steps.add(
         new Step(
             client -> client.currentScreen instanceof DeathScreen,
-            client -> {},
-            60,
+            // Setting the same world again clears every particle.
+            client -> client.particleManager.setWorld(client.world),
+            2,
             false,
             "tnt-witness.png"));
     steps.add(
         new Step(
             client -> client.currentScreen instanceof DeathScreen,
-            client -> {
-              respawn(client);
-              client.options.getParticles().setValue(before[0]);
-            },
+            CaptureClient::respawn,
             40,
             false,
             null));
