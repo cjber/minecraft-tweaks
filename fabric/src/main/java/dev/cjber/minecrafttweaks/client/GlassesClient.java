@@ -1,19 +1,19 @@
 package dev.cjber.minecrafttweaks.client;
 
+import com.mojang.math.Axis;
 import dev.cjber.minecrafttweaks.glasses.Glasses;
 import dev.emi.trinkets.api.client.TrinketRenderer;
 import dev.emi.trinkets.api.client.TrinketRendererRegistry;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.entity.model.BipedEntityModel;
-import net.minecraft.client.render.model.json.ModelTransformationMode;
-import net.minecraft.util.math.RotationAxis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.item.ItemDisplayContext;
 
 /** Draws the glasses on the player's face. Loaded only when Trinkets is installed. */
-final class GlassesClient {
+public final class GlassesClient {
   private GlassesClient() {}
 
-  static void register() {
+  public static void register() {
     TrinketRenderer render =
         (stack,
             slot,
@@ -28,24 +28,24 @@ final class GlassesClient {
             progress,
             yaw,
             pitch) -> {
-          if (model instanceof BipedEntityModel<?> biped) {
-            matrices.push();
-            biped.head.rotate(matrices);
-            matrices.translate(0, -0.256, -0.267);
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180));
+          if (model instanceof HumanoidModel<?> biped) {
+            matrices.pushPose();
+            biped.head.translateAndRotate(matrices);
+            matrices.translate(0.0, -0.256, -0.267);
+            matrices.mulPose(Axis.ZP.rotationDegrees(180.0F));
             matrices.scale(0.55F, 0.55F, 0.18F);
-            MinecraftClient.getInstance()
+            Minecraft.getInstance()
                 .getItemRenderer()
-                .renderItem(
+                .renderStatic(
                     stack,
-                    ModelTransformationMode.NONE,
+                    ItemDisplayContext.NONE,
                     light,
-                    OverlayTexture.DEFAULT_UV,
+                    OverlayTexture.NO_OVERLAY,
                     matrices,
                     consumers,
-                    entity.getWorld(),
+                    entity.level(),
                     entity.getId());
-            matrices.pop();
+            matrices.popPose();
           }
         };
     TrinketRendererRegistry.registerRenderer(Glasses.ROUND, render);

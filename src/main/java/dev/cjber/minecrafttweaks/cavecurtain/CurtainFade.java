@@ -1,26 +1,27 @@
 package dev.cjber.minecrafttweaks.cavecurtain;
 
-/** Tick-based fade-in state for the curtain, free of game types. */
 public final class CurtainFade {
-  private int ticks;
-  private boolean active;
+   private int ticks;
+   private boolean active;
 
-  public void update(boolean active, int fadeTicks) {
-    this.active = active;
-    if (!active) {
-      ticks = 0;
-      return;
-    }
-    if (fadeTicks <= 0) {
-      ticks = 0;
-      return;
-    }
-    if (ticks < fadeTicks) ticks++;
-  }
+   public void update(boolean active, int fadeTicks) {
+      this.active = active;
+      if (!active) {
+         this.ticks = 0;
+      } else if (fadeTicks <= 0) {
+         this.ticks = 0;
+      } else {
+         if (this.ticks < fadeTicks) {
+            this.ticks++;
+         }
+      }
+   }
 
-  public float factor(int fadeTicks) {
-    if (!active) return 0.0F;
-    if (fadeTicks <= 0) return 1.0F;
-    return Math.min(ticks, fadeTicks) / (float) fadeTicks;
-  }
+   public float factor(int fadeTicks) {
+      if (!this.active) {
+         return 0.0F;
+      } else {
+         return fadeTicks <= 0 ? 1.0F : (float)Math.min(this.ticks, fadeTicks) / fadeTicks;
+      }
+   }
 }

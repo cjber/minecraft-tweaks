@@ -3,32 +3,25 @@ package dev.cjber.minecrafttweaks.glasses;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import net.minecraft.advancement.criterion.AbstractCriterion;
-import net.minecraft.predicate.entity.EntityPredicate;
-import net.minecraft.predicate.entity.LootContextPredicate;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.advancements.critereon.ContextAwarePredicate;
+import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
+import net.minecraft.advancements.critereon.SimpleCriterionTrigger.SimpleInstance;
+import net.minecraft.server.level.ServerPlayer;
 
-/** Fires when worn glasses clear Blindness; the Second Sight advancement listens for it. */
-public final class CuredBlindnessCriterion
-    extends AbstractCriterion<CuredBlindnessCriterion.Conditions> {
-  @Override
-  public Codec<Conditions> getConditionsCodec() {
-    return Conditions.CODEC;
-  }
+public final class CuredBlindnessCriterion extends SimpleCriterionTrigger<CuredBlindnessCriterion.Conditions> {
+   public Codec<CuredBlindnessCriterion.Conditions> codec() {
+      return CuredBlindnessCriterion.Conditions.CODEC;
+   }
 
-  public void trigger(ServerPlayerEntity player) {
-    trigger(player, conditions -> true);
-  }
+   public void trigger(ServerPlayer player) {
+      this.trigger(player, conditions -> true);
+   }
 
-  public record Conditions(Optional<LootContextPredicate> player)
-      implements AbstractCriterion.Conditions {
-    static final Codec<Conditions> CODEC =
-        RecordCodecBuilder.create(instance ->
-            instance
-                .group(
-                    EntityPredicate.LOOT_CONTEXT_PREDICATE_CODEC
-                        .optionalFieldOf("player")
-                        .forGetter(Conditions::player))
-                .apply(instance, Conditions::new));
-  }
+   public record Conditions(Optional<ContextAwarePredicate> player) implements SimpleInstance {
+      static final Codec<CuredBlindnessCriterion.Conditions> CODEC = RecordCodecBuilder.create(
+         instance -> instance.group(EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(CuredBlindnessCriterion.Conditions::player))
+            .apply(instance, CuredBlindnessCriterion.Conditions::new)
+      );
+   }
 }

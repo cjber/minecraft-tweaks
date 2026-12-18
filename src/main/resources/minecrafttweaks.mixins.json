@@ -13,7 +13,8 @@
     "PistonBlockEntityMixin",
     "PistonBlockMixin",
     "TntBlockMixin",
-    "TntMinecartMixin"
+    "TntMinecartMixin",
+    "HarvestUseBlockMixin"
   ],
   "injectors": {
     "defaultRequire": 1

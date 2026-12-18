@@ -2,92 +2,88 @@ package dev.cjber.minecrafttweaks.harvest;
 
 import dev.cjber.minecrafttweaks.config.ConfigFile;
 import java.util.List;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.CocoaBlock;
-import net.minecraft.block.CropBlock;
-import net.minecraft.block.NetherWartBlock;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.stat.Stats;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.event.GameEvent;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CocoaBlock;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.NetherWartBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gameevent.GameEvent.Context;
+import net.minecraft.world.phys.BlockHitResult;
 
-/** Right-click a fully grown crop to collect its drops and leave a freshly planted one. */
 public final class Harvest {
-  private Harvest() {}
+   private Harvest() {
+   }
 
-  public static ActionResult onUseBlock(
-      PlayerEntity player, World world, Hand hand, BlockHitResult hit) {
-    if (hand != Hand.MAIN_HAND
-        || !player.canModifyBlocks()
-        || !world.canPlayerModifyAt(player, hit.getBlockPos())
-        || player.isSneaking()
-        || !ConfigFile.get().rightClickHarvest) {
-      return ActionResult.PASS;
-    }
-    BlockPos pos = hit.getBlockPos();
-    BlockState state = world.getBlockState(pos);
-    BlockState replanted = replanted(state);
-    if (replanted == null) return ActionResult.PASS;
-    if (world instanceof ServerWorld server) harvest(server, pos, state, replanted, player);
-    return ActionResult.SUCCESS;
-  }
+   public static InteractionResult onUseBlock(Player player, Level world, InteractionHand hand, BlockHitResult hit) {
+      if (hand == InteractionHand.MAIN_HAND
+         && player.mayBuild()
+         && world.mayInteract(player, hit.getBlockPos())
+         && !player.isShiftKeyDown()
+         && ConfigFile.get().rightClickHarvest) {
+         BlockPos pos = hit.getBlockPos();
+         BlockState state = world.getBlockState(pos);
+         BlockState replanted = replanted(state);
+         if (replanted == null) {
+            return InteractionResult.PASS;
+         }
 
-  /** The age 0 state that replaces a fully grown crop, or null for anything else. */
-  public static BlockState replanted(BlockState state) {
-    Block block = state.getBlock();
-    if (block instanceof CropBlock crop) {
-      return crop.isMature(state) ? crop.withAge(0) : null;
-    }
-    if (block instanceof NetherWartBlock) {
-      return state.get(NetherWartBlock.AGE) >= NetherWartBlock.MAX_AGE
-          ? state.with(NetherWartBlock.AGE, 0)
-          : null;
-    }
-    if (block instanceof CocoaBlock) {
-      return state.get(CocoaBlock.AGE) >= CocoaBlock.MAX_AGE ? state.with(CocoaBlock.AGE, 0) : null;
-    }
-    return null;
-  }
+         if (world instanceof ServerLevel server) {
+            harvest(server, pos, state, replanted, player);
+         }
 
-  private static void harvest(
-      ServerWorld world,
-      BlockPos pos,
-      BlockState state,
-      BlockState replanted,
-      PlayerEntity player) {
-    ItemStack tool = player.getMainHandStack();
-    List<ItemStack> drops = Block.getDroppedStacks(state, world, pos, null, player, tool);
-    // The new plant costs one seed from the drops, as if the player had replanted it by hand (when
-    // the drops have no seed, the replant is free).
-    Item seed = state.getBlock().getPickStack(world, pos, state).getItem();
-    for (ItemStack stack : drops) {
-      if (stack.isOf(seed)) {
-        stack.decrement(1);
-        break;
+         return InteractionResult.SUCCESS;
+      } else {
+         return InteractionResult.PASS;
       }
-    }
-    world.setBlockState(pos, replanted, Block.NOTIFY_ALL);
-    world.emitGameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Emitter.of(player, replanted));
-    world.playSound(
-        null,
-        pos,
-        state.getSoundGroup().getBreakSound(),
-        SoundCategory.BLOCKS,
-        1.0F,
-        0.8F + world.random.nextFloat() * 0.4F);
-    for (ItemStack stack : drops) {
-      if (!stack.isEmpty()) Block.dropStack(world, pos, stack);
-    }
-    player.incrementStat(Stats.MINED.getOrCreateStat(state.getBlock()));
-    player.addExhaustion(0.005F);
-  }
+   }
+
+   public static BlockState replanted(BlockState state) {
+      Block block = state.getBlock();
+      if (block instanceof CropBlock crop) {
+         return crop.isMaxAge(state) ? crop.getStateForAge(0) : null;
+      } else if (block instanceof NetherWartBlock) {
+         return state.getValue(NetherWartBlock.AGE) >= 3 ? (BlockState)state.setValue(NetherWartBlock.AGE, 0) : null;
+      } else if (block instanceof CocoaBlock) {
+         return state.getValue(CocoaBlock.AGE) >= 2 ? (BlockState)state.setValue(CocoaBlock.AGE, 0) : null;
+      } else {
+         return null;
+      }
+   }
+
+   private static void harvest(ServerLevel world, BlockPos pos, BlockState state, BlockState replanted, Player player) {
+      ItemStack tool = player.getMainHandItem();
+      List<ItemStack> drops = Block.getDrops(state, world, pos, null, player, tool);
+      Item seed = state.getBlock().getCloneItemStack(world, pos, state).getItem();
+
+      for (ItemStack stack : drops) {
+         if (stack.is(seed)) {
+            stack.shrink(1);
+            break;
+         }
+      }
+
+      world.setBlock(pos, replanted, 3);
+      world.gameEvent(GameEvent.BLOCK_CHANGE, pos, Context.of(player, replanted));
+      world.playSound(null, pos, state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.0F, 0.8F + world.random.nextFloat() * 0.4F);
+
+      for (ItemStack stack : drops) {
+         if (!stack.isEmpty()) {
+            Block.popResource(world, pos, stack);
+         }
+      }
+
+      player.awardStat(Stats.BLOCK_MINED.get(state.getBlock()));
+      player.causeFoodExhaustion(0.005F);
+   }
 }

@@ -1,10 +1,10 @@
 package dev.cjber.minecrafttweaks.config;
 
+import dev.architectury.platform.Platform;
 import dev.cjber.minecrafttweaks.cavecurtain.CurtainConfig;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -14,11 +14,10 @@ import org.slf4j.LoggerFactory;
  */
 public final class ConfigFile {
   private static final Logger LOGGER = LoggerFactory.getLogger("minecrafttweaks");
-  private static final Path PATH =
-      FabricLoader.getInstance().getConfigDir().resolve("minecraft-tweaks.json");
+  private static final Path PATH = Platform.getConfigFolder().resolve("minecraft-tweaks.json");
   // Written by the stand-alone Cave Curtain mod; read once when this mod's own file is missing.
   private static final Path CAVE_CURTAIN_PATH =
-      FabricLoader.getInstance().getConfigDir().resolve("cave-curtain.json");
+      Platform.getConfigFolder().resolve("cave-curtain.json");
 
   private static volatile TweaksConfig config = new TweaksConfig();
 
@@ -28,7 +27,6 @@ public final class ConfigFile {
     return config;
   }
 
-  /** Reads the file, keeps defaults for anything missing, and writes back the complete file. */
   public static synchronized void load() {
     TweaksConfig loaded = new TweaksConfig();
     if (Files.exists(PATH)) {

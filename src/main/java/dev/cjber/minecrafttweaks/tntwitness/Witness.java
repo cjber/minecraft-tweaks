@@ -1,26 +1,20 @@
 package dev.cjber.minecrafttweaks.tntwitness;
 
-import com.mojang.serialization.Codec;
+import dev.cjber.minecrafttweaks.platform.PlatformHooks;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Supplier;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
 
 public final class Witness {
-  public static final AttachmentType<String> OWNER =
-      AttachmentRegistry.createPersistent(Identifier.of("tnt_witness", "owner"), Codec.STRING);
-  private static final AttachmentType<Map<String, String>> PLACERS =
-      AttachmentRegistry.createPersistent(
-          Identifier.of("tnt_witness", "placers"), Codec.unboundedMap(Codec.STRING, Codec.STRING));
-
   // Vanilla can remove or immediately prime the block inside a single placement or blast
   // callback.
-  private record Placement(World world, BlockPos pos, String owner) {}
+  private record Placement(Level world, BlockPos pos, String owner) {}
 
   private static final ThreadLocal<Placement> CURRENT = new ThreadLocal<>();
 
@@ -28,12 +22,14 @@ public final class Witness {
   // their recorded owners.
   private Witness() {}
 
-  /** Loads this class, which registers both attachment codecs. */
-  public static void register() {}
+  /** Loads the loader's persistent storage types. */
+  public static void register() {
+    PlatformHooks.get().registerPersistentData();
+  }
 
-  public static <T> T duringPlacement(World world, BlockPos pos, String name, Supplier<T> action) {
+  public static <T> T duringPlacement(Level world, BlockPos pos, String name, Supplier<T> action) {
     Placement previous = CURRENT.get();
-    CURRENT.set(new Placement(world, pos.toImmutable(), name));
+    CURRENT.set(new Placement(world, pos.immutable(), name));
     try {
       return action.get();
     } finally {
@@ -42,26 +38,43 @@ public final class Witness {
     }
   }
 
-  public static String currentPlacer(World world, BlockPos pos) {
+  public static String currentPlacer(Level world, BlockPos pos) {
     Placement current = CURRENT.get();
     return current != null && current.world == world && current.pos.equals(pos)
         ? current.owner
         : null;
   }
 
-  public static String placer(World world, BlockPos pos) {
-    Map<String, String> placers = world.getWorldChunk(pos).getAttached(PLACERS);
+  public static String placer(Level world, BlockPos pos) {
+    Map<String, String> placers = PlatformHooks.get().getChunkPlacers(world.getChunkAt(pos));
     return placers == null ? null : placers.get(Long.toString(pos.asLong()));
   }
 
-  public static void record(World world, BlockPos pos, String name) {
-    WorldChunk chunk = world.getWorldChunk(pos);
-    Map<String, String> old = chunk.getAttachedOrElse(PLACERS, Map.of());
+  public static void record(Level world, BlockPos pos, String name) {
+    LevelChunk chunk = world.getChunkAt(pos);
+    Map<String, String> old = PlatformHooks.get().getChunkPlacers(chunk);
+    if (old == null) old = Map.of();
     String key = Long.toString(pos.asLong());
-    if (java.util.Objects.equals(old.get(key), name)) return;
+    if (Objects.equals(old.get(key), name)) return;
     Map<String, String> updated = new HashMap<>(old);
     if (name == null) updated.remove(key);
     else updated.put(key, name);
-    chunk.setAttached(PLACERS, updated.isEmpty() ? null : updated);
+    PlatformHooks.get().setChunkPlacers(chunk, updated.isEmpty() ? null : updated);
+  }
+
+  public static String owner(Entity entity) {
+    return PlatformHooks.get().getEntityOwner(entity);
+  }
+
+  public static void setOwner(Entity entity, String owner) {
+    PlatformHooks.get().setEntityOwner(entity, owner);
+  }
+
+  public static String blockOwner(BlockEntity blockEntity) {
+    return PlatformHooks.get().getBlockEntityOwner(blockEntity);
+  }
+
+  public static void setBlockOwner(BlockEntity blockEntity, String owner) {
+    PlatformHooks.get().setBlockEntityOwner(blockEntity, owner);
   }
 }

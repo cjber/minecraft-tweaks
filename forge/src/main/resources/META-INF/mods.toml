@@ -1,0 +1,33 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/cjber/minecraft-tweaks/issues"
+
+[[mods]]
+modId = "minecrafttweaks"
+version = "${version}"
+displayName = "Homestead Tweaks"
+authors = "Cillian Berragan"
+description = "A copper Sprinkler and a Scarecrow for your fields, plus switchable tweaks: a cave sky curtain, TNT blame in death messages, right-click harvest, farmland that survives jumps, double doors that open together and glasses for the Curios face slot."
+logoFile = "assets/minecrafttweaks/icon.png"
+
+[[dependencies.minecrafttweaks]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.minecrafttweaks]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.20.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.minecrafttweaks]]
+modId = "architectury"
+mandatory = true
+versionRange = "[1,)"
+ordering = "NONE"
+side = "BOTH"

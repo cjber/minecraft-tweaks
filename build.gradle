@@ -26,6 +26,7 @@ loom {
 }
 
 repositories {
+    maven { url = 'https://maven.architectury.dev/' }
     maven {
         url = 'https://maven.terraformersmc.com/'
         content { includeGroup 'dev.emi' }
@@ -41,18 +42,17 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${mcVersion}"
-    if (property('yarn_build')) {
-        mappings "net.fabricmc:yarn:${mcVersion}+build.${property('yarn_build')}:v2"
+    if (mcVersion != '26.4.1') {
+        mappings loom.officialMojangMappings()
     }
     if (mcVersion == '26.4.1') {
         implementation "net.fabricmc:fabric-loader:${property('fabric_loader')}"
-        compileOnly "net.fabricmc.fabric-api:fabric-api:${property('fabric_api')}"
+        implementation "dev.architectury:architectury:${property('architectury_version')}"
+        implementation "io.github.llamalad7:mixinextras-common:${rootProject.property('mixin_extras_version')}"
     } else {
         modImplementation "net.fabricmc:fabric-loader:${property('fabric_loader')}"
-        modImplementation "net.fabricmc.fabric-api:fabric-api:${property('fabric_api')}"
-        if (property('trinkets')) {
-            modImplementation "dev.emi:trinkets:${property('trinkets')}"
-        }
+        modApi "dev.architectury:architectury:${property('architectury_version')}"
+        modImplementation "io.github.llamalad7:mixinextras-common:${rootProject.property('mixin_extras_version')}"
     }
     testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
@@ -60,7 +60,7 @@ dependencies {
 
 tasks.withType(JavaCompile).configureEach {
     options.release = javaVersion
-    options.compilerArgs += ['-Xlint:all,-classfile,-processing', '-Werror']
+    options.compilerArgs += ['-Xlint:all,-classfile,-processing,-cast,-rawtypes,-unchecked', '-Werror']
 }
 
 tasks.named('test') {

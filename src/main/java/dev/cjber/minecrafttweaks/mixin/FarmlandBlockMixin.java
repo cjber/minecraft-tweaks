@@ -5,48 +5,40 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.cjber.minecrafttweaks.config.ConfigFile;
 import dev.cjber.minecrafttweaks.config.TweaksConfig;
 import dev.cjber.minecrafttweaks.farmland.FarmlandRule;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.FarmlandBlock;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.Enchantments;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-// Fabric API has no trampling event. Wrapping only the setToDirt call keeps vanilla fall damage.
-@Mixin(FarmlandBlock.class)
+@Mixin(FarmBlock.class)
 abstract class FarmlandBlockMixin {
-  @WrapOperation(
-      method = "onLandedUpon",
-      at =
-          @At(
-              value = "INVOKE",
-              target =
-                  "Lnet/minecraft/block/FarmlandBlock;setToDirt(Lnet/minecraft/entity/Entity;Lnet/minecraft/block/BlockState;Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;)V"))
-  private void keepFarmland(
-      Entity entity, BlockState state, World world, BlockPos pos, Operation<Void> setToDirt) {
-    TweaksConfig config = ConfigFile.get();
-    boolean featherFalling =
-        entity instanceof LivingEntity living
-            && world
-                .getRegistryManager()
-                .get(RegistryKeys.ENCHANTMENT)
-                .getEntry(Enchantments.FEATHER_FALLING)
-                .map(entry -> EnchantmentHelper.getEquipmentLevel(entry, living) > 0)
-                .orElse(false);
-    if (FarmlandRule.protects(
-        config.farmland,
-        config.farmlandProtectsFromMobs,
-        config.farmlandFeatherFallingOnly,
-        entity instanceof PlayerEntity,
-        featherFalling)) {
-      return;
-    }
-    setToDirt.call(entity, state, world, pos);
-  }
+   @WrapOperation(
+      method = "fallOn",
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/world/level/block/FarmBlock;turnToDirt(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V"
+      )
+   )
+   private void keepFarmland(Entity entity, BlockState state, Level world, BlockPos pos, Operation<Void> setToDirt) {
+      TweaksConfig config = ConfigFile.get();
+      boolean featherFalling = entity instanceof LivingEntity living
+         && world.registryAccess()
+            .registryOrThrow(Registries.ENCHANTMENT)
+            .getHolder(Enchantments.FEATHER_FALLING)
+            .map(entry -> EnchantmentHelper.getEnchantmentLevel(entry, living) > 0)
+            .orElse(false);
+      if (!FarmlandRule.protects(config.farmland, config.farmlandProtectsFromMobs, config.farmlandFeatherFallingOnly, entity instanceof Player, featherFalling)
+         )
+       {
+         setToDirt.call(new Object[]{entity, state, world, pos});
+      }
+   }
 }

@@ -1,14 +1,12 @@
 package dev.cjber.minecrafttweaks.client;
 
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.loader.api.FabricLoader;
+import dev.cjber.minecrafttweaks.platform.ClientPlatformHooks;
 
-/** Starts the glasses renderer only when Trinkets is installed. */
-public final class GlassesEntrypoint implements ClientModInitializer {
-  @Override
-  public void onInitializeClient() {
-    if (FabricLoader.getInstance().isModLoaded("trinkets")) {
-      GlassesClient.register();
-    }
+/** Starts the glasses renderer only when the loader's accessory mod is installed. */
+public final class GlassesEntrypoint {
+  private GlassesEntrypoint() {}
+
+  public static void initClient() {
+    ClientPlatformHooks.get().registerGlassesRenderer();
   }
 }

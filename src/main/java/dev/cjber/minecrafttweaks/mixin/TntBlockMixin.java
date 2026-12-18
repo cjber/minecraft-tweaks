@@ -3,16 +3,17 @@ package dev.cjber.minecrafttweaks.mixin;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.cjber.minecrafttweaks.tntwitness.Witness;
 import java.util.function.BiConsumer;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.TntBlock;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.TntEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.explosion.Explosion;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.TntBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,81 +22,65 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(TntBlock.class)
 abstract class TntBlockMixin extends Block {
-  private TntBlockMixin(Settings settings) {
-    super(settings);
-  }
+   private TntBlockMixin(Properties settings) {
+      super(settings);
+   }
 
-  @Inject(method = "onBlockAdded", at = @At("HEAD"))
-  private void placed(
-      BlockState state,
-      World world,
-      BlockPos pos,
-      BlockState old,
-      boolean notify,
-      CallbackInfo ci) {
-    if (!world.isClient && !old.isOf(state.getBlock())) {
-      Witness.record(world, pos, Witness.currentPlacer(world, pos));
-    }
-  }
+   @Inject(method = "onPlace", at = @At("HEAD"))
+   private void placed(BlockState state, Level world, BlockPos pos, BlockState old, boolean notify, CallbackInfo ci) {
+      if (!world.isClientSide && !old.is(state.getBlock())) {
+         Witness.record(world, pos, Witness.currentPlacer(world, pos));
+      }
+   }
 
-  @Override
-  protected void onStateReplaced(
-      BlockState state, World world, BlockPos pos, BlockState next, boolean moved) {
-    if (!world.isClient && !next.isOf(state.getBlock())) Witness.record(world, pos, null);
-    super.onStateReplaced(state, world, pos, next, moved);
-  }
+   protected void onRemove(BlockState state, Level world, BlockPos pos, BlockState next, boolean moved) {
+      if (!world.isClientSide && !next.is(state.getBlock())) {
+         Witness.record(world, pos, null);
+      }
 
-  @Override
-  protected void onExploded(
-      BlockState state,
-      World world,
-      BlockPos pos,
-      Explosion blast,
-      BiConsumer<ItemStack, BlockPos> drops) {
-    Witness.duringPlacement(
-        world,
-        pos,
-        Witness.placer(world, pos),
-        () -> {
-          super.onExploded(state, world, pos, blast, drops);
-          return null;
-        });
-  }
+      super.onRemove(state, world, pos, next, moved);
+   }
 
-  @ModifyArg(
-      method =
-          "primeTnt(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/entity/LivingEntity;)V",
-      at =
-          @At(
-              value = "INVOKE",
-              target = "Lnet/minecraft/world/World;spawnEntity(Lnet/minecraft/entity/Entity;)Z"))
-  private static Entity rememberIgnition(Entity entity, @Local(argsOnly = true) BlockPos pos) {
-    TntEntity tnt = (TntEntity) entity;
-    String name =
-        tnt.getOwner() instanceof PlayerEntity player
-            ? player.getGameProfile().getName()
-            : Witness.placer(tnt.getWorld(), pos);
-    if (name == null) name = Witness.currentPlacer(tnt.getWorld(), pos);
-    if (name != null) tnt.setAttached(Witness.OWNER, name);
-    return tnt;
-  }
+   protected void onExplosionHit(BlockState state, Level world, BlockPos pos, Explosion blast, BiConsumer<ItemStack, BlockPos> drops) {
+      Witness.duringPlacement(world, pos, Witness.placer(world, pos), () -> {
+         super.onExplosionHit(state, world, pos, blast, drops);
+         return null;
+      });
+   }
 
-  @ModifyArg(
-      method = "onDestroyedByExplosion",
-      at =
-          @At(
-              value = "INVOKE",
-              target = "Lnet/minecraft/world/World;spawnEntity(Lnet/minecraft/entity/Entity;)Z"))
-  private Entity rememberChain(
-      Entity entity,
-      @Local(argsOnly = true) BlockPos pos,
-      @Local(argsOnly = true) Explosion blast) {
-    String name = Witness.currentPlacer(entity.getWorld(), pos);
-    if (name == null && blast.getEntity() != null)
-      name = blast.getEntity().getAttached(Witness.OWNER);
-    if (name == null && blast.getCausingEntity() instanceof PlayerEntity player)
-      name = player.getGameProfile().getName();
-    if (name != null) entity.setAttached(Witness.OWNER, name);
-    return entity;
-  }
+   @ModifyArg(
+      method = "explode(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/LivingEntity;)V",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z")
+   )
+   private static Entity rememberIgnition(Entity entity, @Local(argsOnly = true) BlockPos pos) {
+      PrimedTnt tnt = (PrimedTnt)entity;
+      String name = tnt.getOwner() instanceof Player player ? player.getGameProfile().getName() : Witness.placer(tnt.level(), pos);
+      if (name == null) {
+         name = Witness.currentPlacer(tnt.level(), pos);
+      }
+
+      if (name != null) {
+         Witness.setOwner(tnt, name);
+      }
+
+      return tnt;
+   }
+
+   @ModifyArg(method = "wasExploded", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
+   private Entity rememberChain(Entity entity, @Local(argsOnly = true) BlockPos pos, @Local(argsOnly = true) Explosion blast) {
+      String name = Witness.currentPlacer(entity.level(), pos);
+      if (name == null && blast.getDirectSourceEntity() != null) {
+         name = Witness.owner(blast.getDirectSourceEntity());
+      }
+
+      if (name == null && blast.getIndirectSourceEntity() instanceof Player player) {
+         name = player.getGameProfile().getName();
+      }
+
+      if (name != null) {
+         Witness.setOwner(entity, name);
+      }
+
+      return entity;
+   }
 }

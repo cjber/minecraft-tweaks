@@ -4,7 +4,9 @@
   "version": "${version}",
   "name": "Homestead Tweaks",
   "description": "A copper Sprinkler and a Scarecrow for your fields, plus switchable tweaks: a cave sky curtain, TNT blame in death messages, right-click harvest, farmland that survives jumps, double doors that open together and glasses for the Trinkets face slot.",
-  "authors": ["Cillian Berragan"],
+  "authors": [
+    "Cillian Berragan"
+  ],
   "contact": {
     "sources": "https://github.com/cjber/minecraft-tweaks",
     "issues": "https://github.com/cjber/minecraft-tweaks/issues"
@@ -14,17 +16,29 @@
   "environment": "*",
   "accessWidener": "minecrafttweaks.accesswidener",
   "entrypoints": {
-    "main": ["dev.cjber.minecrafttweaks.MinecraftTweaks"],
+    "main": [
+      "dev.cjber.minecrafttweaks.fabric.FabricEntrypoint"
+    ],
     "client": [
-      "dev.cjber.minecrafttweaks.client.CaveCurtainClient",
-      "dev.cjber.minecrafttweaks.client.GlassesEntrypoint"
+      "dev.cjber.minecrafttweaks.fabric.FabricClientEntrypoint"
     ]
   },
   "mixins": [
     "minecrafttweaks.mixins.json",
     "minecrafttweaks.glasses.mixins.json",
-    {"config": "minecrafttweaks.glasses.client.mixins.json", "environment": "client"}
+    {
+      "config": "minecrafttweaks.glasses.client.mixins.json",
+      "environment": "client"
+    }
   ],
-  "depends": {"fabricloader": ">=0.20.1", "fabric-api": "*", "minecraft": "1.21.1", "java": ">=21"},
-  "suggests": {"trinkets": ">=3.10.0"}
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "architectury": "*"
+  },
+  "suggests": {
+    "trinkets": ">=3.10.0"
+  }
 }

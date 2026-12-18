@@ -1,222 +1,239 @@
 package dev.cjber.minecrafttweaks.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.mojang.blaze3d.vertex.VertexBuffer.Usage;
+import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import dev.architectury.event.events.client.ClientCommandRegistrationEvent;
+import dev.architectury.event.events.client.ClientCommandRegistrationEvent.ClientCommandSourceStack;
 import dev.cjber.minecrafttweaks.cavecurtain.CaveBoundary;
 import dev.cjber.minecrafttweaks.cavecurtain.CurtainConfig;
 import dev.cjber.minecrafttweaks.cavecurtain.CurtainFade;
 import dev.cjber.minecrafttweaks.cavecurtain.CurtainGeometry;
 import dev.cjber.minecrafttweaks.cavecurtain.CurtainStyle;
 import dev.cjber.minecrafttweaks.config.ConfigFile;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.VertexBuffer;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BuiltBuffer;
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.render.VertexFormats;
-import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.render.chunk.ChunkBuilder;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.server.network.ChunkFilter;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.chunk.WorldChunk;
+import dev.cjber.minecrafttweaks.platform.ClientPlatformHooks;
+import dev.cjber.minecrafttweaks.platform.CurtainRenderContext;
+import it.unimi.dsi.fastutil.objects.ObjectListIterator;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ChunkTrackingView;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Cave Curtain: hides the sky that shows through missing terrain while the camera is underground.
  */
-public final class CaveCurtainClient implements ClientModInitializer {
+public final class CaveCurtainClient {
   private static final Direction[] SIDES = Direction.values();
   private static final CurtainFade FADE = new CurtainFade();
 
-  private static KeyBinding toggleKey;
+  private static KeyMapping toggleKey;
   private static VertexBuffer curtain;
   private static Matrix4f view;
   private static boolean drawn;
 
-  @Override
-  public void onInitializeClient() {
+  private CaveCurtainClient() {}
+
+  public static void init() {
+    ClientPlatformHooks hooks = ClientPlatformHooks.get();
     toggleKey =
-        KeyBindingHelper.registerKeyBinding(
-            new KeyBinding(
-                "key.minecrafttweaks.cave_curtain",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_K,
-                "key.categories.minecrafttweaks"));
-    WorldRenderEvents.AFTER_SETUP.register(CaveCurtainClient::render);
-    WorldRenderEvents.AFTER_TRANSLUCENT.register(CaveCurtainClient::hideClouds);
-    ClientTickEvents.END_CLIENT_TICK.register(CaveCurtainClient::tick);
-    ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-        dispatcher.register(
-            ClientCommandManager.literal("cavecurtain")
-                .executes(CaveCurtainClient::statusCommand)
-                .then(
-                    ClientCommandManager.literal("toggle")
-                        .executes(context -> {
-                          CurtainConfig config = ConfigFile.get().caveCurtain;
-                          boolean enabled = config.toggle();
-                          ConfigFile.save();
-                          context
-                              .getSource()
-                              .sendFeedback(
-                                  Text.translatable(
-                                      enabled
-                                          ? "message.minecrafttweaks.cave_curtain.on"
-                                          : "message.minecrafttweaks.cave_curtain.off"));
-                          return 1;
-                        }))
-                .then(
-                    ClientCommandManager.literal("on")
-                        .executes(context -> {
-                          ConfigFile.get().caveCurtain.setEnabled(true);
-                          ConfigFile.save();
-                          context
-                              .getSource()
-                              .sendFeedback(
-                                  Text.translatable("message.minecrafttweaks.cave_curtain.on"));
-                          return 1;
-                        }))
-                .then(
-                    ClientCommandManager.literal("off")
-                        .executes(context -> {
-                          ConfigFile.get().caveCurtain.setEnabled(false);
-                          ConfigFile.save();
-                          context
-                              .getSource()
-                              .sendFeedback(
-                                  Text.translatable("message.minecrafttweaks.cave_curtain.off"));
-                          return 1;
-                        }))
-                .then(
-                    ClientCommandManager.literal("color")
-                        .then(
-                            ClientCommandManager.argument("hex", StringArgumentType.greedyString())
-                                .executes(context -> {
-                                  String value = StringArgumentType.getString(context, "hex");
+        new KeyMapping(
+            "key.minecrafttweaks.cave_curtain",
+            InputConstants.Type.KEYSYM,
+            75,
+            "key.categories.minecrafttweaks");
+    hooks.registerKeyMapping(toggleKey);
+    hooks.onRenderAfterSetup(CaveCurtainClient::render);
+    hooks.onRenderAfterTranslucent(CaveCurtainClient::hideClouds);
+    hooks.onEndClientTick(CaveCurtainClient::tick);
+    ClientCommandRegistrationEvent.EVENT.register(
+        (dispatcher, registryAccess) ->
+            dispatcher.register(
+                ClientCommandRegistrationEvent.literal("cavecurtain")
+                    .executes(CaveCurtainClient::statusCommand)
+                    .then(
+                        ClientCommandRegistrationEvent.literal("toggle")
+                            .executes(
+                                context -> {
                                   CurtainConfig config = ConfigFile.get().caveCurtain;
-                                  if (!config.setColorHex(value)) {
-                                    context
-                                        .getSource()
-                                        .sendError(
-                                            Text.translatable(
-                                                "message.minecrafttweaks.cave_curtain.invalid_color",
-                                                value));
-                                    return 0;
-                                  }
+                                  boolean enabled = config.toggle();
                                   ConfigFile.save();
-                                  context
-                                      .getSource()
-                                      .sendFeedback(
-                                          Text.translatable(
-                                              "message.minecrafttweaks.cave_curtain.color",
-                                              config.colorHex()));
+                                  response(
+                                      context,
+                                      Component.translatable(
+                                          enabled
+                                              ? "message.minecrafttweaks.cave_curtain.on"
+                                              : "message.minecrafttweaks.cave_curtain.off"));
                                   return 1;
-                                })))
-                .then(
-                    ClientCommandManager.literal("opacity")
-                        .then(
-                            ClientCommandManager.argument(
-                                    "value", IntegerArgumentType.integer(0, 255))
-                                .executes(context -> {
-                                  int value = IntegerArgumentType.getInteger(context, "value");
-                                  CurtainConfig config = ConfigFile.get().caveCurtain;
-                                  config.setOpacity(value);
+                                }))
+                    .then(
+                        ClientCommandRegistrationEvent.literal("on")
+                            .executes(
+                                context -> {
+                                  ConfigFile.get().caveCurtain.setEnabled(true);
                                   ConfigFile.save();
-                                  context
-                                      .getSource()
-                                      .sendFeedback(
-                                          Text.translatable(
-                                              "message.minecrafttweaks.cave_curtain.opacity",
-                                              config.getOpacity()));
+                                  response(
+                                      context,
+                                      Component.translatable(
+                                          "message.minecrafttweaks.cave_curtain.on"));
                                   return 1;
-                                })))
-                .then(
-                    ClientCommandManager.literal("fade")
-                        .then(
-                            ClientCommandManager.argument(
-                                    "ticks",
-                                    IntegerArgumentType.integer(0, CurtainConfig.MAX_FADE_TICKS))
-                                .executes(context -> {
-                                  int value = IntegerArgumentType.getInteger(context, "ticks");
-                                  CurtainConfig config = ConfigFile.get().caveCurtain;
-                                  config.setFadeTicks(value);
+                                }))
+                    .then(
+                        ClientCommandRegistrationEvent.literal("off")
+                            .executes(
+                                context -> {
+                                  ConfigFile.get().caveCurtain.setEnabled(false);
                                   ConfigFile.save();
-                                  context
-                                      .getSource()
-                                      .sendFeedback(
-                                          Text.translatable(
-                                              "message.minecrafttweaks.cave_curtain.fade",
-                                              config.getFadeTicks()));
+                                  response(
+                                      context,
+                                      Component.translatable(
+                                          "message.minecrafttweaks.cave_curtain.off"));
                                   return 1;
-                                })))
-                .then(
-                    ClientCommandManager.literal("reset")
-                        .executes(context -> {
-                          ConfigFile.get().caveCurtain.reset();
-                          ConfigFile.save();
-                          context
-                              .getSource()
-                              .sendFeedback(
-                                  Text.translatable("message.minecrafttweaks.cave_curtain.reset"));
-                          return 1;
-                        }))
-                .then(
-                    ClientCommandManager.literal("reload")
-                        .executes(context -> {
-                          ConfigFile.load();
-                          context
-                              .getSource()
-                              .sendFeedback(
-                                  Text.translatable(
-                                      "message.minecrafttweaks.cave_curtain.reloaded"));
-                          return 1;
-                        }))
-                .then(
-                    ClientCommandManager.literal("status")
-                        .executes(CaveCurtainClient::statusCommand))));
+                                }))
+                    .then(
+                        ClientCommandRegistrationEvent.literal("color")
+                            .then(
+                                ClientCommandRegistrationEvent.argument(
+                                        "hex", StringArgumentType.greedyString())
+                                    .executes(
+                                        context -> {
+                                          String value =
+                                              StringArgumentType.getString(context, "hex");
+                                          CurtainConfig config = ConfigFile.get().caveCurtain;
+                                          if (!config.setColorHex(value)) {
+                                            failure(
+                                                context,
+                                                Component.translatable(
+                                                    "message.minecrafttweaks.cave_curtain.invalid_color",
+                                                    value));
+                                            return 0;
+                                          }
+                                          ConfigFile.save();
+                                          response(
+                                              context,
+                                              Component.translatable(
+                                                  "message.minecrafttweaks.cave_curtain.color",
+                                                  config.colorHex()));
+                                          return 1;
+                                        })))
+                    .then(
+                        ClientCommandRegistrationEvent.literal("opacity")
+                            .then(
+                                ClientCommandRegistrationEvent.argument(
+                                        "value", IntegerArgumentType.integer(0, 255))
+                                    .executes(
+                                        context -> {
+                                          int value =
+                                              IntegerArgumentType.getInteger(context, "value");
+                                          CurtainConfig config = ConfigFile.get().caveCurtain;
+                                          config.setOpacity(value);
+                                          ConfigFile.save();
+                                          response(
+                                              context,
+                                              Component.translatable(
+                                                  "message.minecrafttweaks.cave_curtain.opacity",
+                                                  config.getOpacity()));
+                                          return 1;
+                                        })))
+                    .then(
+                        ClientCommandRegistrationEvent.literal("fade")
+                            .then(
+                                ClientCommandRegistrationEvent.argument(
+                                        "ticks",
+                                        IntegerArgumentType.integer(
+                                            0, CurtainConfig.MAX_FADE_TICKS))
+                                    .executes(
+                                        context -> {
+                                          int value =
+                                              IntegerArgumentType.getInteger(context, "ticks");
+                                          CurtainConfig config = ConfigFile.get().caveCurtain;
+                                          config.setFadeTicks(value);
+                                          ConfigFile.save();
+                                          response(
+                                              context,
+                                              Component.translatable(
+                                                  "message.minecrafttweaks.cave_curtain.fade",
+                                                  config.getFadeTicks()));
+                                          return 1;
+                                        })))
+                    .then(
+                        ClientCommandRegistrationEvent.literal("reset")
+                            .executes(
+                                context -> {
+                                  ConfigFile.get().caveCurtain.reset();
+                                  ConfigFile.save();
+                                  response(
+                                      context,
+                                      Component.translatable(
+                                          "message.minecrafttweaks.cave_curtain.reset"));
+                                  return 1;
+                                }))
+                    .then(
+                        ClientCommandRegistrationEvent.literal("reload")
+                            .executes(
+                                context -> {
+                                  ConfigFile.load();
+                                  response(
+                                      context,
+                                      Component.translatable(
+                                          "message.minecrafttweaks.cave_curtain.reloaded"));
+                                  return 1;
+                                }))
+                    .then(
+                        ClientCommandRegistrationEvent.literal("status")
+                            .executes(CaveCurtainClient::statusCommand))));
   }
 
-  private static int statusCommand(
-      com.mojang.brigadier.context.CommandContext<FabricClientCommandSource> context) {
+  private static void response(
+      CommandContext<ClientCommandSourceStack> context, Component message) {
+    context.getSource().arch$sendSuccess(() -> message, false);
+  }
+
+  private static void failure(
+      CommandContext<ClientCommandSourceStack> context, Component message) {
+    context.getSource().arch$sendFailure(message);
+  }
+
+  private static int statusCommand(CommandContext<ClientCommandSourceStack> context) {
     CurtainConfig config = ConfigFile.get().caveCurtain;
-    context
-        .getSource()
-        .sendFeedback(
-            Text.translatable(
-                config.isEnabled()
-                    ? "message.minecrafttweaks.cave_curtain.status.on"
-                    : "message.minecrafttweaks.cave_curtain.status.off",
-                config.colorHex(),
-                config.getOpacity(),
-                config.getFadeTicks()));
+    response(
+        context,
+        Component.translatable(
+            config.isEnabled()
+                ? "message.minecrafttweaks.cave_curtain.status.on"
+                : "message.minecrafttweaks.cave_curtain.status.off",
+            config.colorHex(),
+            config.getOpacity(),
+            config.getFadeTicks()));
     return 1;
   }
 
-  private static void tick(MinecraftClient client) {
+  private static void tick(Minecraft client) {
     CurtainConfig config = ConfigFile.get().caveCurtain;
-    while (toggleKey.wasPressed()) {
+    while (toggleKey.consumeClick()) {
       boolean enabled = config.toggle();
       ConfigFile.save();
       if (client.player != null) {
-        client.player.sendMessage(
-            Text.translatable(
+        client.player.displayClientMessage(
+            Component.translatable(
                 enabled
                     ? "message.minecrafttweaks.cave_curtain.on"
                     : "message.minecrafttweaks.cave_curtain.off"),
@@ -225,29 +242,31 @@ public final class CaveCurtainClient implements ClientModInitializer {
     }
 
     boolean active = false;
-    if (config.isEnabled() && client.world != null) {
-      var camera = client.getCameraEntity();
-      if (camera != null) active = CaveBoundary.underground(client.world, camera.getBlockPos());
+    if (config.isEnabled() && client.level != null) {
+      Entity camera = client.getCameraEntity();
+      if (camera != null) {
+        active = CaveBoundary.underground(client.level, camera.blockPosition());
+      }
     }
     FADE.update(active, config.getFadeTicks());
   }
 
-  private static void render(WorldRenderContext context) {
+  private static void render(CurtainRenderContext context) {
     drawn = false;
     CurtainConfig config = ConfigFile.get().caveCurtain;
     if (!config.isEnabled()) return;
-    ClientWorld world = context.world();
-    BlockPos eye = context.camera().getBlockPos();
+    ClientLevel world = context.world();
+    BlockPos eye = context.camera().getBlockPosition();
     if (!CaveBoundary.underground(world, eye)) return;
     float factor = FADE.factor(config.getFadeTicks());
     if (factor <= 0.0F) return;
     int color = CurtainStyle.argb(config.getColor(), config.getOpacity(), factor);
 
-    WorldRenderer renderer = context.worldRenderer();
-    int distance = (int) renderer.getViewDistance();
-    Vec3d camera = context.camera().getPos();
+    LevelRenderer renderer = context.renderer();
+    int distance = (int) renderer.getLastViewDistance();
+    Vec3 camera = context.camera().getPosition();
     BufferBuilder vertices =
-        Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
     CaveBoundary.Face face =
         (x1, y1, z1, x2, y2, z2, side) -> {
           float leftX = (float) (x1 - camera.x);
@@ -256,35 +275,39 @@ public final class CaveCurtainClient implements ClientModInitializer {
           float farZ = (float) (z2 - camera.z);
           float low = (float) (y1 - camera.y);
           float high = (float) (y2 - camera.y);
-          vertices.vertex(context.positionMatrix(), leftX, low, nearZ).color(color);
           vertices
-              .vertex(context.positionMatrix(), rightX, low, y1 == y2 ? nearZ : farZ)
-              .color(color);
-          vertices.vertex(context.positionMatrix(), rightX, high, farZ).color(color);
+              .addVertex(context.positionMatrix(), leftX, low, nearZ)
+              .setColor(color);
           vertices
-              .vertex(context.positionMatrix(), leftX, high, y1 == y2 ? farZ : nearZ)
-              .color(color);
+              .addVertex(context.positionMatrix(), rightX, low, y1 == y2 ? nearZ : farZ)
+              .setColor(color);
+          vertices
+              .addVertex(context.positionMatrix(), rightX, high, farZ)
+              .setColor(color);
+          vertices
+              .addVertex(context.positionMatrix(), leftX, high, y1 == y2 ? farZ : nearZ)
+              .setColor(color);
         };
 
-    for (ChunkBuilder.BuiltChunk section : renderer.builtChunks) {
+    ObjectListIterator<?> mesh = renderer.visibleSections.iterator();
+    while (mesh.hasNext()) {
+      RenderSection section = (RenderSection) mesh.next();
       BlockPos origin = section.getOrigin();
       int chunkX = origin.getX() >> 4;
       int chunkZ = origin.getZ() >> 4;
-      WorldChunk chunk = world.getChunkManager().getWorldChunk(chunkX, chunkZ, false);
-      if (chunk == null) {
-        continue;
-      }
+      LevelChunk chunk = world.getChunkSource().getChunk(chunkX, chunkZ, false);
+      if (chunk == null) continue;
       for (Direction side : SIDES) {
-        BlockPos neighbor = section.getNeighborPosition(side);
-        if (world.isOutOfHeightLimit(neighbor)) continue;
+        BlockPos neighbor = section.getRelativeOrigin(side);
+        if (world.isOutsideBuildHeight(neighbor)) continue;
         int x = neighbor.getX() >> 4;
         int z = neighbor.getZ() >> 4;
         boolean withinDistance =
-            ChunkFilter.isWithinDistanceExcludingEdge(
+            ChunkTrackingView.isInViewDistance(
                 eye.getX() >> 4, eye.getZ() >> 4, distance, x, z);
-        boolean withinHeight = Math.abs((eye.getY() & ~15) - neighbor.getY()) <= 16 * distance;
-        boolean loaded = world.getChunkManager().isChunkLoaded(x, z);
-        boolean ready = loaded && renderer.isRenderingReady(neighbor);
+        boolean withinHeight = Math.abs((eye.getY() & -16) - neighbor.getY()) <= 16 * distance;
+        boolean loaded = world.getChunkSource().hasChunk(x, z);
+        boolean ready = loaded && renderer.isSectionCompiled(neighbor);
         if (!CurtainGeometry.needsCurtain(withinDistance, withinHeight, loaded, ready)) continue;
         if (side.getAxis().isVertical()) {
           CaveBoundary.cap(
@@ -295,11 +318,11 @@ public final class CaveCurtainClient implements ClientModInitializer {
       }
     }
 
-    BuiltBuffer mesh = vertices.endNullable();
-    if (mesh == null) return;
-    if (curtain == null) curtain = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
+    MeshData built = vertices.build();
+    if (built == null) return;
+    if (curtain == null) curtain = new VertexBuffer(Usage.DYNAMIC);
     curtain.bind();
-    curtain.upload(mesh);
+    curtain.upload(built);
     view = new Matrix4f(RenderSystem.getModelViewMatrix());
     drawn = true;
     // The sky is already drawn. Leave depth untouched so every later terrain pixel wins,
@@ -321,7 +344,7 @@ public final class CaveCurtainClient implements ClientModInitializer {
    * Clouds are drawn after the terrain, so they would show on top of the curtain. Once the terrain
    * is finished, the curtain goes into the depth buffer alone and the clouds behind it are skipped.
    */
-  private static void hideClouds(WorldRenderContext context) {
+  private static void hideClouds() {
     if (!drawn) return;
     RenderSystem.enableDepthTest();
     RenderSystem.depthMask(true);
@@ -337,7 +360,8 @@ public final class CaveCurtainClient implements ClientModInitializer {
 
   private static void drawCurtain() {
     curtain.bind();
-    curtain.draw(view, RenderSystem.getProjectionMatrix(), GameRenderer.getPositionColorProgram());
+    curtain.drawWithShader(
+        view, RenderSystem.getProjectionMatrix(), GameRenderer.getPositionColorShader());
     VertexBuffer.unbind();
   }
 }

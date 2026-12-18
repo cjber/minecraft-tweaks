@@ -1,9 +1,9 @@
 package dev.cjber.minecrafttweaks.mixin;
 
 import dev.cjber.minecrafttweaks.tntwitness.Witness;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.vehicle.TntMinecartEntity;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.MinecartTNT;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -11,35 +11,25 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(TntMinecartEntity.class)
+@Mixin(MinecartTNT.class)
 abstract class TntMinecartMixin {
-  @Inject(
-      method = "damage",
-      at =
-          @At(
-              value = "INVOKE",
-              target =
-                  "Lnet/minecraft/entity/vehicle/TntMinecartEntity;explode(Lnet/minecraft/entity/damage/DamageSource;D)V"))
-  private void flamingProjectile(
-      DamageSource hit, float amount, CallbackInfoReturnable<Boolean> ci) {
-    tntWitness$rememberIgniter(hit);
-  }
+   @Inject(
+      method = "hurt",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/vehicle/MinecartTNT;explode(Lnet/minecraft/world/damagesource/DamageSource;D)V")
+   )
+   private void flamingProjectile(DamageSource hit, float amount, CallbackInfoReturnable<Boolean> ci) {
+      this.tntWitness$rememberIgniter(hit);
+   }
 
-  @Inject(
-      method = "killAndDropSelf",
-      at =
-          @At(
-              value = "INVOKE",
-              target = "Lnet/minecraft/entity/vehicle/TntMinecartEntity;prime()V"))
-  private void primedByDamage(DamageSource hit, CallbackInfo ci) {
-    tntWitness$rememberIgniter(hit);
-  }
+   @Inject(method = "destroy", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/vehicle/MinecartTNT;primeFuse()V"))
+   private void primedByDamage(DamageSource hit, CallbackInfo ci) {
+      this.tntWitness$rememberIgniter(hit);
+   }
 
-  @Unique
-  private void tntWitness$rememberIgniter(DamageSource hit) {
-    if (hit.getAttacker() instanceof PlayerEntity player) {
-      ((TntMinecartEntity) (Object) this)
-          .setAttached(Witness.OWNER, player.getGameProfile().getName());
-    }
-  }
+   @Unique
+   private void tntWitness$rememberIgniter(DamageSource hit) {
+      if (hit.getEntity() instanceof Player player) {
+         Witness.setOwner((MinecartTNT)(Object)this, player.getGameProfile().getName());
+      }
+   }
 }

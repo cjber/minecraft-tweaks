@@ -1,12 +1,11 @@
 plugins {
     id 'dev.architectury.loom'
     id 'architectury-plugin'
-    id 'com.gradleup.shadow' version '9.3.0'
+    id 'com.gradleup.shadow'
 }
 
 def commonNode = stonecutter.node.sibling('')
 def commonProject = commonNode.project
-println "FABRIC ${project.path} commonNode=${commonNode} commonProject=${commonProject.path} props=${commonProject.findProperty('yarn_build')}"
 def versionProp = { String key -> commonProject.findProperty(key) ?: findProperty(key) }
 def mcVersion = stonecutter.current.version
 if (mcVersion == '26.4.1') {
@@ -40,6 +39,7 @@ configurations {
 }
 
 repositories {
+    maven { url = 'https://maven.architectury.dev/' }
     maven {
         url = 'https://maven.terraformersmc.com/'
         content { includeGroup 'dev.emi' }
@@ -55,15 +55,17 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${mcVersion}"
-    if (versionProp('yarn_build')) {
-        mappings "net.fabricmc:yarn:${mcVersion}+build.${versionProp('yarn_build')}:v2"
+    if (mcVersion != '26.4.1') {
+        mappings loom.officialMojangMappings()
     }
     if (mcVersion == '26.4.1') {
         implementation "net.fabricmc:fabric-loader:${versionProp('fabric_loader')}"
         implementation "net.fabricmc.fabric-api:fabric-api:${versionProp('fabric_api')}"
+        implementation "dev.architectury:architectury-fabric:${versionProp('architectury_version')}"
     } else {
         modImplementation "net.fabricmc:fabric-loader:${versionProp('fabric_loader')}"
         modImplementation "net.fabricmc.fabric-api:fabric-api:${versionProp('fabric_api')}"
+        modApi "dev.architectury:architectury-fabric:${versionProp('architectury_version')}"
         if (versionProp('trinkets')) {
             modImplementation "dev.emi:trinkets:${versionProp('trinkets')}"
         }
@@ -87,7 +89,7 @@ java {
 
 tasks.withType(JavaCompile).configureEach {
     options.release = javaVersion
-    options.compilerArgs += ['-Xlint:all,-classfile,-processing', '-Werror']
+    options.compilerArgs += ['-Xlint:all,-classfile,-processing,-cast,-rawtypes,-unchecked', '-Werror']
 }
 
 tasks.named('processResources') {

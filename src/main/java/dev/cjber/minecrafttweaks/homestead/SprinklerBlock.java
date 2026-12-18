@@ -1,47 +1,34 @@
 package dev.cjber.minecrafttweaks.homestead;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** A copper nozzle on a pedestal. {@link Homestead#waters} makes farmland near it count as wet. */
 public final class SprinklerBlock extends Block {
-  private static final VoxelShape SHAPE =
-      VoxelShapes.union(
-          Block.createCuboidShape(4, 0, 4, 12, 3, 12),
-          Block.createCuboidShape(7, 3, 7, 9, 10, 9),
-          Block.createCuboidShape(5, 10, 5, 11, 13, 11));
+   private static final VoxelShape SHAPE = Shapes.or(
+      Block.box(4.0, 0.0, 4.0, 12.0, 3.0, 12.0), new VoxelShape[]{Block.box(7.0, 3.0, 7.0, 9.0, 10.0, 9.0), Block.box(5.0, 10.0, 5.0, 11.0, 13.0, 11.0)}
+   );
 
-  public SprinklerBlock(Settings settings) {
-    super(settings);
-  }
+   public SprinklerBlock(Properties settings) {
+      super(settings);
+   }
 
-  @Override
-  protected VoxelShape getOutlineShape(
-      BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-    return SHAPE;
-  }
+   protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+      return SHAPE;
+   }
 
-  /** Droplets arc out of the nozzle, so a player can see which sprinklers are working. */
-  @Override
-  public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
-    for (int i = 0; i < 3; i++) {
-      double angle = random.nextDouble() * Math.PI * 2;
-      world.addParticle(
-          ParticleTypes.SPLASH,
-          pos.getX() + 0.5,
-          pos.getY() + 0.85,
-          pos.getZ() + 0.5,
-          Math.cos(angle) * 0.25,
-          0.3,
-          Math.sin(angle) * 0.25);
-    }
-  }
+   public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource random) {
+      for (int i = 0; i < 3; i++) {
+         double angle = random.nextDouble() * Math.PI * 2.0;
+         world.addParticle(ParticleTypes.SPLASH, pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5, Math.cos(angle) * 0.25, 0.3, Math.sin(angle) * 0.25);
+      }
+   }
 }
