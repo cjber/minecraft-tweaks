@@ -66,7 +66,7 @@ final class GlassesScene {
         "attribute @p clearsight:unaided_sight base set " + SIGHT,
         "kill @e[type=item]",
         // Village mobs wander; keep them out of the foreground.
-        "kill @e[type=!player,distance=..12]",
+        "kill @e[type=!player,distance=..32]",
         "fill ~-8 ~ ~-8 ~8 ~2 ~8 air replace short_grass",
         "fill ~-8 ~ ~-8 ~8 ~2 ~8 air replace tall_grass",
         "tp @a ~0.5 ~ ~0.5 %.0f 0".formatted(yaw + 100));

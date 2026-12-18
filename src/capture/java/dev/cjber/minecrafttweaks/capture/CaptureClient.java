@@ -159,6 +159,8 @@ public final class CaptureClient implements ClientModInitializer {
                     HOUSE,
                     "time set 11800",
                     "gamemode survival @a",
+                    // Village animals wander; keep them out of the doorway.
+                    "kill @e[type=!player,distance=..16]",
                     "tp @a %.2f %.2f %.2f %.1f %.1f"
                         .formatted(stand.x, stand.y, stand.z, eyes.yaw(), eyes.pitch())),
             60));
