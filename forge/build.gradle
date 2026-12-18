@@ -77,9 +77,7 @@ tasks.named('processGametestResources') {
 }
 
 loom {
-    accessWidenerPath = project(commonProject.path).loom.accessWidenerPath
     forge {
-        convertAccessWideners = true
         mixinConfigs 'minecrafttweaks.mixins.json', 'minecrafttweaks.glasses.mixins.json', 'minecrafttweaks.glasses.client.mixins.json'
     }
 }

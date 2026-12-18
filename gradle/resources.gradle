@@ -56,7 +56,11 @@ tasks.named('processResources') {
                 mod.remove('accessWidener')
                 mod.suggests = [trinkets_updated: '*']
             } else {
-                mod.accessWidener = 'minecrafttweaks.accesswidener'
+                if (mc != '1.20.1') {
+                    mod.accessWidener = 'minecrafttweaks.accesswidener'
+                } else {
+                    mod.remove('accessWidener')
+                }
                 mod.suggests = [trinkets: '*']
             }
             writeJson(fabricMod, mod)
