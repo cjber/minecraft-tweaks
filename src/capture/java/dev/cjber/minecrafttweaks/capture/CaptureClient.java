@@ -116,6 +116,7 @@ public final class CaptureClient implements ClientModInitializer {
     List<Step> steps = new ArrayList<>();
     steps.add(act(CaptureClient::prepare, 60));
     farmScene(steps);
+    plotScenes(steps);
     steps.add(
         new Step(IN_WORLD, client -> server(client, HOUSE, "tp @a ~20 ~25 ~"), 200, true, null));
     steps.add(act(CaptureClient::buildFarm, 40));
@@ -128,6 +129,52 @@ public final class CaptureClient implements ClientModInitializer {
     // Last, since dropping the chunk deletes its built sections and nothing may render them again.
     caveScene(steps);
     return steps;
+  }
+
+  /** The Sprinkler and Scarecrow shots, each in a plot built beside the lead farm. */
+  private static void plotScenes(List<Step> steps) {
+    BlockPos sprinkler = PlotScene.SPRINKLER_SITE;
+    steps.add(
+        new Step(
+            IN_WORLD,
+            client -> server(client, sprinkler, "gamemode spectator @a", "tp @a ~ ~14 ~"),
+            300,
+            true,
+            null));
+    steps.add(act(PlotScene::buildSprinkler, 60));
+    steps.add(act(PlotScene::water, 10));
+    steps.add(
+        act(
+            client -> {
+              if (!PlotScene.watered(client)) fail(client, "the sprinkler did not water its plot");
+            },
+            5));
+    steps.add(
+        new Step(
+            IN_WORLD,
+            client -> PlotScene.frame(client, PlotScene.sprinklerView(), sprinkler, 60),
+            30,
+            true,
+            "sprinkler.png"));
+    BlockPos scarecrow = PlotScene.SCARECROW_SITE;
+    steps.add(
+        new Step(IN_WORLD, client -> server(client, scarecrow, "tp @a ~ ~14 ~"), 300, true, null));
+    steps.add(act(PlotScene::buildScarecrow, 60));
+    steps.add(act(PlotScene::grow, 10));
+    steps.add(
+        act(
+            client -> {
+              if (!PlotScene.grown(client)) fail(client, "the scarecrow did not grow the wheat");
+            },
+            5));
+    steps.add(
+        new Step(
+            IN_WORLD,
+            client -> PlotScene.frame(client, PlotScene.scarecrowView(), scarecrow, 50),
+            30,
+            true,
+            "scarecrow.png"));
+    steps.add(act(PlotScene::leave, 5));
   }
 
   /** Moves the free camera to a view of the player, waits for it to finish loading and saves it. */
