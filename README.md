@@ -1,6 +1,6 @@
 # Homestead Tweaks
 
-Homestead Tweaks is one Fabric mod with six small survival tweaks for Minecraft Java Edition 1.21.1. Right-click grown crops to harvest and replant them, keep farmland from being trampled, open double doors together, see who placed the TNT that killed you, stop the sky showing through unloaded terrain in caves, and wear glasses that clear Blindness. Each tweak can be switched off on its own.
+Homestead Tweaks is a farming and homestead mod for Minecraft Java Edition 1.21.1. It adds a Sprinkler that waters the soil around it and a Scarecrow that speeds up the crops near it, and bundles small survival tweaks: right-click harvest, farmland protection, double doors, TNT death names, a cave sky curtain and glasses. Each tweak can be switched off on its own.
 
 [![CI](https://github.com/cjber/minecraft-tweaks/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/minecraft-tweaks/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/minecraft-tweaks)](https://github.com/cjber/minecraft-tweaks/releases)
@@ -16,7 +16,7 @@ Right-click harvest picks a ripe plant and replants it in one go. The farm was b
 Homestead Tweaks runs on Minecraft Java Edition 1.21.1 with Java 21, Fabric Loader 0.20.1 or later and Fabric API. Download the jar from [Releases](https://github.com/cjber/minecraft-tweaks/releases) and put it in the `mods` folder alongside Fabric API.
 
 - In singleplayer, install it on your client and every tweak works.
-- On a server, install it on the server for harvest, farmland, doors and TNT names. Players can join with a vanilla client.
+- On a server, install it on the server and on every client: the Sprinkler and Scarecrow are new blocks, so a vanilla client cannot join.
 - Cave Curtain draws on the client, so each player who wants it installs the mod on their own client. It also works on servers without the mod.
 - Glasses need [Trinkets](https://modrinth.com/mod/trinkets) for the face slot. Without Trinkets the glasses are simply absent and everything else works. With it, install both on the server and on every client, since the glasses are new items.
 
@@ -26,7 +26,24 @@ Homestead Tweaks runs on Minecraft Java Edition 1.21.1 with Java 21, Fabric Load
 2. Jump on farmland. It stays farmland.
 3. Place two doors side by side and open one. Both open. Sneak to open just one.
 4. Craft glasses from glass panes and gold nuggets and put them in the face slot.
-5. Type `/tweaks` as an operator to see which tweaks are on.
+5. Craft a Sprinkler from copper ingots and a hopper and place it among dry farmland. Craft a Scarecrow from a carved pumpkin, a hay bale and sticks and stand it in a crop field.
+6. Type `/tweaks` as an operator to see which tweaks are on.
+
+## Sprinkler
+
+A copper block you craft from copper ingots and a hopper. Farmland within four blocks of it, up to two blocks below, counts as watered, so you can lay out a field without digging water channels. It does not need water itself and puts out a light spray you can see. Switch it off with `/tweaks sprinkler off`.
+
+![A copper sprinkler in the middle of a fenced carrot field at sunset, with dark watered soil around it](docs/screenshots/sprinkler.png)
+
+The sprinkler waters the soil around it. The field was built for the shot.
+
+## Scarecrow
+
+A straw scarecrow with a pumpkin head, crafted from a carved pumpkin, a hay bale and sticks. Crops within six blocks of it grow faster, as if they had a few extra growth ticks. It stands in the field and faces the way you placed it. Switch it off with `/tweaks scarecrow off`.
+
+![A scarecrow standing in a wheat field, with grown wheat around it and green shoots further out](docs/screenshots/scarecrow.png)
+
+The wheat near the scarecrow has grown while the shoots further out have not. The field was built for the shot.
 
 ## Right-click harvest
 
@@ -95,7 +112,9 @@ The mod writes `config/minecraft-tweaks.json` on first launch with one section p
   "right_click_harvest": { "enabled": true },
   "farmland": { "enabled": true, "protect_from_mobs": true, "feather_falling_only": false },
   "double_doors": { "enabled": true },
-  "glasses": { "enabled": true, "cure_blindness": true }
+  "glasses": { "enabled": true, "cure_blindness": true },
+  "sprinkler": { "enabled": true },
+  "scarecrow": { "enabled": true }
 }
 ```
 
@@ -106,7 +125,7 @@ Operators change the server tweaks in game with `/tweaks`. Replies are plain tex
 | Command | Effect |
 | --- | --- |
 | `/tweaks` or `/tweaks status` | List each server tweak and whether it is on |
-| `/tweaks <tweak> on` or `off` | Switch `tnt_witness`, `right_click_harvest`, `farmland`, `double_doors` or `glasses` and save the file |
+| `/tweaks <tweak> on` or `off` | Switch `tnt_witness`, `right_click_harvest`, `farmland`, `double_doors`, `glasses`, `sprinkler` or `scarecrow` and save the file |
 | `/tweaks reload` | Reload `config/minecraft-tweaks.json` |
 
 Cave Curtain has its own client commands:
@@ -123,7 +142,7 @@ Cave Curtain has its own client commands:
 
 ## Compatibility
 
-- Needs Fabric API. Server tweaks work with vanilla clients, except glasses, which add items. Trinkets is optional and only glasses use it.
+- Needs Fabric API. The Sprinkler, Scarecrow and glasses add blocks or items, so install the mod on the server and on every client. Trinkets is optional and only glasses use it.
 - If you use another harvest, door or trampling mod, switch off the matching section here so the two do not both act on one click.
 - Cave Curtain draws on the vanilla terrain renderer. Renderer replacements such as Sodium may show no curtain.
 - Replaces the stand-alone Cave Curtain, TNT Witness and Clearsight Glasses mods. Remove those jars when you install this one. Worlds from Clearsight Glasses keep their glasses, prescriptions and advancements. On first launch, settings from `config/cave-curtain.json` are copied into the `cave_curtain` section.
@@ -133,6 +152,14 @@ Cave Curtain has its own client commands:
 Use JDK 21 and the Gradle wrapper. Run `./gradlew spotlessApply` to format Java. `./gradlew build runGametest` compiles, runs the unit tests and the Fabric gametests, and writes the jar to `build/libs/`. `scripts/capture.sh` starts a client on its own Xvfb display, builds its scenes in a new world with a fixed seed and rewrites `docs/screenshots/`. `scripts/make_icon.py` draws the icon.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and test notes. Report security issues through the [security policy](https://github.com/cjber/.github/blob/main/SECURITY.md).
+
+## Support
+
+Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help or bug reports, [join me on Discord](https://discord.gg/FpHugGxRJY) or [open an issue](https://github.com/cjber/minecraft-tweaks/issues).
+
+[![Join me on Discord](https://raw.githubusercontent.com/cjber/forever-core/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/forever-core/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/forever-core/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
+
+Made by Cillian Berragan · [cillian.dev](https://cillian.dev/) · [GitHub](https://github.com/cjber)
 
 ## Licence
 

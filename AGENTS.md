@@ -1,6 +1,6 @@
 # Homestead Tweaks
 
-Fabric mod for Minecraft Java 1.21.1 (Java 21) bundling six switchable tweaks: Cave Curtain (client render), TNT Witness, right-click harvest, farmland protection, double doors and glasses (server, with a client fog mixin and renderer). Vanilla clients can join a server running it unless Trinkets is installed, which adds the glasses items.
+Fabric mod for Minecraft Java 1.21.1 (Java 21): a craftable Sprinkler and Scarecrow plus six switchable tweaks: Cave Curtain (client render), TNT Witness, right-click harvest, farmland protection, double doors and glasses (server, with a client fog mixin and renderer). The two blocks need the mod on the server and every client; Trinkets adds the glasses items.
 
 ## Commands
 

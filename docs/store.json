@@ -1,7 +1,7 @@
 {
   "name": "Homestead Tweaks",
   "slug": "homestead-tweaks",
-  "summary": "Right-click harvest, farmland protection, double doors, TNT death blame, a cave sky curtain and glasses, each switchable.",
+  "summary": "A copper Sprinkler that waters your fields, a Scarecrow that speeds crops, plus right-click harvest, farmland protection, double doors, TNT names, a cave curtain and glasses.",
   "curseforge_project_id": 1881770,
   "modrinth_project_id": "eOrQ981Q",
   "categories": [
@@ -41,35 +41,53 @@
     {
       "file": "docs/screenshots/harvest.png",
       "title": "Right-click harvest picks a ripe plant and replants it in one go. The farm was built for the shot.",
+      "description": "A player with a hoe at sunset harvesting ripe wheat",
       "featured": true
     },
     {
+      "file": "docs/screenshots/sprinkler.png",
+      "title": "Sprinkler: a copper block that waters the farmland around it. The field was built for the shot.",
+      "description": "A copper sprinkler in a fenced carrot field"
+    },
+    {
+      "file": "docs/screenshots/scarecrow.png",
+      "title": "Scarecrow: crops near it grow faster than the shoots further out. The field was built for the shot.",
+      "description": "A scarecrow in a wheat field"
+    },
+    {
       "file": "docs/screenshots/double-doors.png",
-      "title": "Double doors: one click opens both"
+      "title": "Double doors: one click opens both",
+      "description": "Double doors: one click opens both"
     },
     {
       "file": "docs/screenshots/farmland.png",
-      "title": "Farmland protection: matching landings trample the bed with it off and leave the bed whole with it on"
+      "title": "Farmland protection: matching landings trample the bed with it off and leave the bed whole with it on",
+      "description": "Farmland protection: matching landings trample the bed with it off and leave the bed whole with it on"
     },
     {
       "file": "docs/screenshots/tnt-witness.png",
-      "title": "TNT Witness: the death message names who placed the TNT"
+      "title": "TNT Witness: the death message names who placed the TNT",
+      "description": "TNT Witness: the death message names who placed the TNT"
     },
     {
       "file": "docs/screenshots/cave-curtain-off.png",
-      "title": "Cave Curtain off: sky shows where the next stretch of the tunnel has not loaded"
+      "title": "Cave Curtain off: sky shows where the next stretch of the tunnel has not loaded",
+      "description": "Cave Curtain off: sky shows where the next stretch of the tunnel has not loaded"
     },
     {
       "file": "docs/screenshots/cave-curtain.png",
-      "title": "Cave Curtain on: the same gap is dark"
+      "title": "Cave Curtain on: the same gap is dark",
+      "description": "Cave Curtain on: the same gap is dark"
     },
     {
       "file": "docs/screenshots/glasses-off.png",
-      "title": "Poor sight without glasses: fog hides the village"
+      "title": "Poor sight without glasses: fog hides the village",
+      "description": "Poor sight without glasses: fog hides the village"
     },
     {
       "file": "docs/screenshots/glasses.png",
-      "title": "Round glasses on: the village is clear"
+      "title": "Round glasses on: the village is clear",
+      "description": "Round glasses on: the village is clear"
     }
   ]
 }

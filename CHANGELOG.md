@@ -3,7 +3,10 @@
 ## [Unreleased]
 
 - Cave Curtain also hides the clouds that showed through it.
-- New icon: a wheat sheaf.
+- Add the Sprinkler, a copper block that waters farmland within four blocks, so fields need no water channels. Craft it from copper ingots and a hopper.
+- Add the Scarecrow, which speeds up crops within six blocks. Craft it from a carved pumpkin, a hay bale and sticks.
+- Switch them with `/tweaks sprinkler` and `/tweaks scarecrow`, or under `sprinkler` and `scarecrow` in the config. The new blocks need the mod on the server and on every client, so vanilla clients can no longer join.
+- New icon: a scarecrow.
 
 ## [1.1.0]
 

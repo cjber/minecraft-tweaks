@@ -1,62 +1,86 @@
-# Homestead Tweaks
+[![Source on GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/cjber/minecraft-tweaks) [![Discord](https://img.shields.io/badge/help-Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/FpHugGxRJY)
+Homestead Tweaks is a farming and homestead mod for Minecraft 1.21.1. It adds a Sprinkler that waters the soil around it and a Scarecrow that speeds up the crops near it, and bundles small survival tweaks: right-click harvest, farmland protection, double doors, TNT death names, a cave sky curtain and glasses. Each tweak can be switched off on its own.
 
-Six small survival tweaks in one Fabric mod for Minecraft 1.21.1. Each one can be switched off on its own.
-
-- **Right-click harvest.** Right-click a grown crop to collect it and replant it. Works on wheat, carrots, potatoes, beetroot, nether wart and cocoa. Fortune applies, and the new plant takes one seed from the drops when there is one. Sneak to skip it.
-- **Farmland protection.** Jumping or falling on farmland no longer turns it to dirt. Choose whether mobs are covered, or protect only players and mobs wearing armour with Feather Falling.
-- **Double doors.** Open one door of a pair and the other opens too. Sneak to open just one. Iron doors still need redstone.
-- **TNT Witness.** Death messages name the player who placed or lit the TNT, through redstone, fire, chain explosions, pistons and TNT minecarts.
-- **Cave Curtain.** Underground, terrain that has not loaded yet shows open sky. A dark curtain covers that gap while cave mouths and skylights stay bright. Press K to toggle it.
-- **Glasses.** Round, square and half-moon frames for the Trinkets face slot. Wearing them clears Blindness. Operators can give a player poor sight with `/attribute`, and fog closes in until they put glasses on. Craft them from glass panes and gold nuggets, or find them in village cartographer chests (round), village toolsmith chests (square) and stronghold libraries (half-moon). Wandering traders sometimes sell the round frames.
-
-## Install
-
-Needs Fabric Loader and Fabric API. In singleplayer, install it on your client. On a server, install it on the server for harvest, farmland, doors and TNT names; players can join with a vanilla client. Cave Curtain runs on each player's own client. Glasses need Trinkets, which is optional, on the server and on every client.
-
-## Settings
-
-Everything lives in `config/minecraft-tweaks.json`. Operators can switch the server tweaks in game with `/tweaks <tweak> on` or `off`, and `/tweaks` lists them. Cave Curtain has `/cavecurtain` commands for colour, opacity and fade.
-
-## Moving from Cave Curtain, TNT Witness or Clearsight Glasses
-
-This mod replaces all three. Remove the old jar. TNT owners saved by TNT Witness carry over, Clearsight Glasses worlds keep their glasses and prescriptions, and Cave Curtain settings are copied into the new config file on first launch.
-
-## Screenshots
-
-![A player with a hoe at sunset harvesting a strip of ripe wheat towards the camera, with fresh shoots behind them leading back to a farmhouse](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/harvest.png)
+![A player with a hoe at sunset harvesting ripe wheat, with a farmhouse behind](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/harvest.png)
 
 Right-click harvest picks a ripe plant and replants it in one go. The farm was built for the shot.
 
-![A player beside a cottage with both front doors standing open](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/double-doors.png)
+## Sprinkler
 
-Double doors: the player clicked one door and both opened. The cottage was built for the shot.
+A copper block you craft from copper ingots and a hopper. Farmland within four blocks of it, up to two blocks below, counts as watered, so you can lay out a field without digging water channels. It does not need water itself and puts out a light spray you can see. Switch it off with `/tweaks sprinkler off`.
+
+![A copper sprinkler in the middle of a fenced carrot field at sunset, with dark watered soil around it](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/sprinkler.png)
+
+The sprinkler waters the soil around it. The field was built for the shot.
+
+## Scarecrow
+
+A straw scarecrow with a pumpkin head, crafted from a carved pumpkin, a hay bale and sticks. Crops within six blocks of it grow faster, as if they had a few extra growth ticks. It stands in the field and faces the way you placed it. Switch it off with `/tweaks scarecrow off`.
+
+![A scarecrow standing in a wheat field, with grown wheat around it and green shoots further out](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/scarecrow.png)
+
+The wheat near the scarecrow has grown while the shoots further out have not. The field was built for the shot.
+
+## Right-click harvest
+
+Right-click a fully grown crop to collect its drops and leave a fresh plant in its place. It works on wheat, carrots, potatoes, beetroot, nether wart, cocoa and modded crops that use the vanilla crop block. Fortune applies, and the new plant takes one seed from the drops when there is one. Sneak to skip the harvest.
+
+## Farmland protection
+
+Landing on farmland no longer turns it to dirt. Fall damage still applies. You choose whether mobs are covered, or protect only players and mobs wearing Feather Falling boots.
 
 ![Two carrot beds beside a path: a bare dirt lane is trampled through the left bed, while the right bed is whole with a player walking across it](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/farmland.png)
 
-Farmland protection: the player landed on matching spots in both beds, mirrored across the path, with the tweak off for the left bed and on for the right. Only the left bed was trampled. The beds were built for the shot.
+The player landed on matching spots in both beds, with the tweak off for the left bed and on for the right. Only the left bed was trampled. The beds were built for the shot.
+
+## Double doors
+
+Opening one door of a matched pair opens the other. Sneak to open only the door you click. Iron doors still need redstone.
+
+![A player beside a cottage with both front doors standing open](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/double-doors.png)
+
+The player clicked one door and both opened. The cottage was built for the shot.
+
+## TNT Witness
+
+The death message names the player who placed or lit the TNT. The name carries through redstone, fire, chain explosions, pistons and TNT minecarts, and is saved with the world.
 
 ![The death screen reading Ember was blown up by Builder](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/tnt-witness.png)
 
-TNT Witness: the death message names the player who placed the TNT.
+Ember stood next to TNT that another player, Builder, placed.
+
+## Cave Curtain
+
+Under an opaque roof, terrain that has not loaded yet shows open sky. Cave Curtain draws a dark curtain over that gap and leaves daylight through cave mouths and skylights. Press `K` to toggle it.
 
 ![A mine tunnel with rails and a chest minecart, with bright sky showing at the far end where the terrain has not loaded](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/cave-curtain-off.png)
 
-Cave Curtain off: the next stretch of the tunnel has not loaded, so sky shows through. The tunnel was built and that stretch unloaded for the shot.
+Curtain off: the next stretch of the tunnel has not loaded, so sky shows through. The tunnel was built and that stretch unloaded for the shot.
 
 ![The same tunnel with the far end dark](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/cave-curtain.png)
 
-Cave Curtain on: the same gap is dark.
+Curtain on: the same gap is dark.
+
+## Glasses
+
+Round, square and half-moon frames for the Trinkets face slot. Wearing them clears Blindness. Operators can give a player poor sight with `/attribute`, and fog closes in until they put glasses on. Craft them from glass panes and gold nuggets, or find them in village cartographer and toolsmith chests and stronghold libraries.
 
 ![A player on a hilltop, with thick fog hiding the village below](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/glasses-off.png)
 
-Poor sight: an operator has limited how far this player can see, so fog hides the village below.
+The player has poor sight and wears no glasses, so fog hides the village.
 
 ![The same player wearing round glasses, with the village below in clear view](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/glasses.png)
 
-With round glasses on, the village is clear.
+With round glasses on, the fog is gone.
 
 ## Compatibility
 
-If you use another harvest, door or trampling mod, switch off the matching tweak here. Cave Curtain uses the vanilla renderer, so Sodium may show no curtain.
+Minecraft 1.21.1 on Fabric with Fabric API. The Sprinkler and Scarecrow are new blocks, so install the mod on the server and on every client that joins. Trinkets is optional and only the glasses use it. The other tweaks are server side, except Cave Curtain, which each player runs on their own client. If you use another harvest, door or trampling mod, switch off the matching tweak here. Cave Curtain uses the vanilla renderer, so Sodium may show no curtain.
 
-Source and issues: https://github.com/cjber/minecraft-tweaks
+## Support
+
+Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help or bug reports, [join me on Discord](https://discord.gg/FpHugGxRJY) or [open an issue](https://github.com/cjber/minecraft-tweaks/issues).
+
+[![Join me on Discord](https://raw.githubusercontent.com/cjber/forever-core/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/forever-core/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/forever-core/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
+
+Made by Cillian Berragan · [cillian.dev](https://cillian.dev/) · [GitHub](https://github.com/cjber)
