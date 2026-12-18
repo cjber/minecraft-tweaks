@@ -3,6 +3,7 @@ package dev.cjber.minecrafttweaks;
 import dev.cjber.minecrafttweaks.config.ConfigFile;
 import dev.cjber.minecrafttweaks.glasses.Glasses;
 import dev.cjber.minecrafttweaks.harvest.Harvest;
+import dev.cjber.minecrafttweaks.homestead.Homestead;
 import dev.cjber.minecrafttweaks.tntwitness.Witness;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -19,6 +20,7 @@ public final class MinecraftTweaks implements ModInitializer {
     if (FabricLoader.getInstance().isModLoaded("trinkets")) {
       Glasses.register();
     }
+    Homestead.register();
     UseBlockCallback.EVENT.register(Harvest::onUseBlock);
     CommandRegistrationCallback.EVENT.register(
         (dispatcher, registries, environment) -> TweaksCommand.register(dispatcher));

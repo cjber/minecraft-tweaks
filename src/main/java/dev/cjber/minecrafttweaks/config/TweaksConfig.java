@@ -24,6 +24,8 @@ public final class TweaksConfig {
   public boolean doubleDoors = true;
   public boolean glasses = true;
   public boolean glassesCureBlindness = true;
+  public boolean sprinkler = true;
+  public boolean scarecrow = true;
 
   /** The server-side features, in the order /tweaks lists them. */
   public enum Feature {
@@ -31,7 +33,9 @@ public final class TweaksConfig {
     RIGHT_CLICK_HARVEST("right_click_harvest"),
     FARMLAND("farmland"),
     DOUBLE_DOORS("double_doors"),
-    GLASSES("glasses");
+    GLASSES("glasses"),
+    SPRINKLER("sprinkler"),
+    SCARECROW("scarecrow");
 
     public final String key;
 
@@ -47,6 +51,8 @@ public final class TweaksConfig {
       case FARMLAND -> farmland;
       case DOUBLE_DOORS -> doubleDoors;
       case GLASSES -> glasses;
+      case SPRINKLER -> sprinkler;
+      case SCARECROW -> scarecrow;
     };
   }
 
@@ -57,6 +63,8 @@ public final class TweaksConfig {
       case FARMLAND -> farmland = enabled;
       case DOUBLE_DOORS -> doubleDoors = enabled;
       case GLASSES -> glasses = enabled;
+      case SPRINKLER -> sprinkler = enabled;
+      case SCARECROW -> scarecrow = enabled;
     }
   }
 
@@ -73,6 +81,8 @@ public final class TweaksConfig {
     JsonObject glassesSection = section(glasses);
     glassesSection.addProperty("cure_blindness", glassesCureBlindness);
     json.add("glasses", glassesSection);
+    json.add("sprinkler", section(sprinkler));
+    json.add("scarecrow", section(scarecrow));
     return json;
   }
 
@@ -106,6 +116,8 @@ public final class TweaksConfig {
     config.glasses = flag(glassesSection, "enabled", config.glasses);
     config.glassesCureBlindness =
         flag(glassesSection, "cure_blindness", config.glassesCureBlindness);
+    config.sprinkler = flag(object(json, "sprinkler"), "enabled", config.sprinkler);
+    config.scarecrow = flag(object(json, "scarecrow"), "enabled", config.scarecrow);
     return config;
   }
 
