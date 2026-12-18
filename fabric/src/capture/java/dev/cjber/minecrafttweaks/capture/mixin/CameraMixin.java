@@ -19,12 +19,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Camera.class)
 abstract class CameraMixin {
   @Shadow
-  protected abstract void setPos(Vec3 pos);
+  protected abstract void setPosition(Vec3 pos);
 
   @Shadow
   protected abstract void setRotation(float yaw, float pitch);
 
-  @Inject(method = "update", at = @At("TAIL"))
+  @Inject(method = "setup", at = @At("TAIL"))
   private void minecrafttweaks$frameScene(
       BlockGetter area,
       Entity focusedEntity,
@@ -34,7 +34,7 @@ abstract class CameraMixin {
       CallbackInfo info) {
     FreeCamera.View view = FreeCamera.view;
     if (view == null) return;
-    setPos(view.pos());
+    setPosition(view.pos());
     setRotation(view.yaw(), view.pitch());
   }
 }
