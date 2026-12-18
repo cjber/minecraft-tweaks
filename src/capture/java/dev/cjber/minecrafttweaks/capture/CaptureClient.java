@@ -196,7 +196,8 @@ public final class CaptureClient implements ClientModInitializer {
         steps,
         null,
         70,
-        FreeCamera.View.looking(Vec3d.of(FARM).add(10.5, 4, 12), Vec3d.of(FARM).add(10.5, 0, 2.5)));
+        FreeCamera.View.looking(
+            Vec3d.of(FARM).add(10.5, 3.5, 11.5), Vec3d.of(FARM).add(10.5, 0, 0.5)));
     int[] start = {17, 5};
     steps.add(
         act(
