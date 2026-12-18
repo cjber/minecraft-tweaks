@@ -122,7 +122,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.release.outputs.version }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --title "Homestead Tweaks $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" "build/libs/minecraft-tweaks-$VERSION.jar"
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "Homestead Tweaks $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" "build/libs/minecraft-tweaks-$VERSION.jar"
       - name: Upload to CurseForge
         if: ${{ vars.CURSEFORGE_PROJECT_ID != '' }}
         env:
@@ -149,7 +149,7 @@ jobs:
           metadata=$(jq -n --rawfile notes "$RUNNER_TEMP/release-notes.md" --argjson ids "$ids" --arg name "Homestead Tweaks $VERSION" '{
             changelog: $notes, changelogType: "markdown", displayName: $name, gameVersions: $ids, releaseType: "release",
             relations: {projects: [{slug: "fabric-api", type: "requiredDependency"}]}}')
-          curl -fsS -H "X-Api-Token: $CF_API_KEY" -F "metadata=$metadata" -F "file=@build/libs/minecraft-tweaks-$VERSION.jar" \
+          curl -fsS -H "X-Api-Token: $CF_API_KEY" --form-string "metadata=$metadata" -F "file=@build/libs/minecraft-tweaks-$VERSION.jar" \
             "$api/projects/$PROJECT_ID/upload-file"
       - name: Check for the Modrinth project
         id: store
