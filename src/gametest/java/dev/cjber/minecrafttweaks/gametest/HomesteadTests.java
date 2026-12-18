@@ -17,6 +17,9 @@ import net.minecraft.world.phys.Vec3;
 @SuppressWarnings("removal")
 final class HomesteadTests {
   private static final BlockPos FARM = new BlockPos(2, 2, 2);
+  // High above terrain, where the chunk already has full sky light: blocks the test places get no
+  // light update, and a crop below light level 9 never grows however often it is ticked.
+  private static final BlockPos SCARECROW_SITE = new BlockPos(0, 200, 0);
 
   private HomesteadTests() {}
 
@@ -94,27 +97,25 @@ final class HomesteadTests {
   }
 
   public static void scarecrowGrowsCropsInReachOnly(GameTestHelper test) {
-    // High above terrain so both crops start with full sky light and grow from the scarecrow alone.
     TestSupport.setDayTime(test, 6000);
-    BlockPos site = new BlockPos(0, 200, 0);
-    BlockPos near = site.offset(5, 0, 0);
-    BlockPos far = site.offset(0, 0, 8);
-    test.setBlock(site, Homestead.SCARECROW.get());
+    BlockPos near = SCARECROW_SITE.offset(5, 0, 0);
+    BlockPos far = SCARECROW_SITE.offset(0, 0, 8);
+    test.setBlock(SCARECROW_SITE, Homestead.SCARECROW.get());
     bed(test, near, 7);
     bed(test, far, 7);
-    tickScarecrow(test, site, 2000);
+    tickScarecrow(test, SCARECROW_SITE, 400);
     test.assertTrue(age(test, near) > 0, "A crop in reach grows");
     TestSupport.assertEqual(test, age(test, far), 0, "A crop out of reach does not");
     test.succeed();
   }
 
   public static void switchedOffScarecrowDoesNothing(GameTestHelper test) {
-    test.setBlock(new BlockPos(0, 2, 0), Homestead.SCARECROW.get());
-    BlockPos near = new BlockPos(3, 2, 0);
+    TestSupport.setDayTime(test, 6000);
+    test.setBlock(SCARECROW_SITE, Homestead.SCARECROW.get());
+    BlockPos near = SCARECROW_SITE.offset(3, 0, 0);
     bed(test, near, 7);
     Switches.with(
-        config -> config.scarecrow = false,
-        () -> tickScarecrow(test, new BlockPos(0, 2, 0), 2000));
+        config -> config.scarecrow = false, () -> tickScarecrow(test, SCARECROW_SITE, 400));
     TestSupport.assertEqual(test, age(test, near), 0, "A crop beside a switched-off scarecrow");
     test.succeed();
   }

@@ -1,5 +1,6 @@
 package dev.cjber.minecrafttweaks.capture;
 
+import dev.cjber.minecrafttweaks.mixin.LevelRendererAccess;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -59,7 +60,9 @@ final class TunnelScene {
     ChunkPos ahead =
         new ChunkPos((client.player.getBlockX() >> 4) - 1, client.player.getBlockZ() >> 4);
     client.level.getChunkSource().drop(ahead);
-    for (SectionRenderDispatcher.RenderSection section : client.levelRenderer.visibleSections) {
+    for (Object raw :
+        ((LevelRendererAccess) client.levelRenderer).minecrafttweaks$visibleSections()) {
+      SectionRenderDispatcher.RenderSection section = (SectionRenderDispatcher.RenderSection) raw;
       if (new ChunkPos(section.getOrigin()).equals(ahead)) section.releaseBuffers();
     }
   }

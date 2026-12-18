@@ -4,7 +4,6 @@ import java.util.Map;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 
@@ -31,9 +30,10 @@ public interface PlatformHooks {
 
   Item createGlassesItem(Item.Properties properties);
 
+  /**
+   * Whether glasses sit in the one slot they work from: Trinkets head/face or the Curios head slot.
+   */
   boolean isWearingGlasses(Player player);
-
-  boolean equipGlasses(Player player, ItemStack stack);
 
   String getEntityOwner(Entity entity);
 
@@ -47,5 +47,8 @@ public interface PlatformHooks {
 
   void setChunkPlacers(LevelChunk chunk, Map<String, String> placers);
 
+  //? if <26.4 {
+  /** Adds the glasses to the wandering trader's common trades. */
   void registerWanderingTrade();
+  //?}
 }

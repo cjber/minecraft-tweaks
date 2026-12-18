@@ -63,7 +63,7 @@ Curtain on: the same gap is dark.
 
 ## Glasses
 
-Round, square and half-moon frames for the accessory slot: the Trinkets face slot on Fabric, or the Curios head slot on Forge and NeoForge. Wearing them clears Blindness. Operators can give a player poor sight with `/attribute`, and fog closes in until they put glasses on. Craft them from glass panes and gold nuggets, or find them in village cartographer and toolsmith chests and stronghold libraries.
+Round, square and half-moon frames for the accessory slot: the Trinkets face slot on Fabric (Trinkets Updated on 1.21.11 and 26.4.1), or the Curios head slot on Forge and NeoForge. Wearing them clears Blindness. Operators can give a player poor sight with `/attribute`, and fog closes in until they put glasses on. Craft them from glass panes and gold nuggets, or find them in village cartographer and toolsmith chests and stronghold libraries.
 
 ![A player on a hilltop, with thick fog hiding the village below](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/glasses-off.png)
 
@@ -82,10 +82,11 @@ Homestead Tweaks runs on Minecraft 1.20.1, 1.21.1, 1.21.11 and 26.4.1 on Fabric,
 - 1.21.11: Fabric with Fabric Loader 0.20.1 or later and Fabric API, or NeoForge 21.11.48 or later, on Java 21.
 - 26.4.1: Fabric with Fabric Loader 0.20.1 or later and Fabric API, or NeoForge 26.4.1.1-beta or later, on Java 25.
 
-Choose the jar for your Minecraft version and loader. Every loader needs [Architectury API](https://modrinth.com/mod/architectury-api), and Fabric versions also need Fabric API; Forge and NeoForge need only their loader and Architectury API. Install it on the server and on every client. The Sprinkler and Scarecrow are new blocks, so a client without the mod cannot join a server running it. Glasses need Trinkets on Fabric or Curios on Forge and NeoForge; without it the glasses are absent and everything else works. With it, install all three on the server and on every client who joins. Cave Curtain draws on the client, so each player who wants it runs the mod on their own client, and it also works on servers without the mod.
+Choose the jar for your Minecraft version and loader. Every loader needs Architectury API, and Fabric also needs Fabric API. Install Homestead Tweaks and its dependencies on the server and on every client: the Sprinkler and Scarecrow are new blocks, so a client without the mod cannot join a server running it. The glasses need an accessory mod: Trinkets on Fabric for 1.20.1 and 1.21.1, Trinkets Updated on Fabric for 1.21.11 and 26.4.1, or Curios on Forge and NeoForge. Without one the glasses are absent and everything else works; with one, install it on the server and on every client too. Cave Curtain draws on the client, so each player who wants it runs the mod on their own client, and it also works on servers without the mod.
 
 - If you use another harvest, door or trampling mod, switch off the matching tweak here.
 - Cave Curtain uses the vanilla terrain renderer, so Sodium may show no curtain.
+- On 1.21.11 and 26.4.1, Cave Curtain does not hide clouds, so clouds can show through the curtain.
 - Homestead Tweaks replaces the stand-alone Cave Curtain, TNT Witness and Clearsight Glasses mods. Remove those jars first. Worlds from Clearsight Glasses keep their glasses, prescriptions and advancements.
 
 ## Support

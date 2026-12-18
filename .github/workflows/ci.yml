@@ -59,7 +59,18 @@ jobs:
           distribution: 'temurin'
           java-version: ${{ matrix.java }}
           cache: 'gradle'
-      - run: ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :${{ matrix.minecraft }}:test ${{ matrix.project }}:build ${{ matrix.project }}:runGameTest
+      - name: Build and run the game tests
+        env:
+          # Every cell runs the same shared game tests; fewer passes means some were never registered.
+          MIN_GAMETESTS: 52
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :${{ matrix.minecraft }}:test ${{ matrix.project }}:build ${{ matrix.project }}:runGameTest 2>&1 | tee gradle.log
+          passed=$(grep -oE 'All [0-9]+ required tests passed' gradle.log | grep -oE '[0-9]+' | tail -n 1)
+          if [ "${passed:-0}" -lt "$MIN_GAMETESTS" ]; then
+            echo "::error::${passed:-No} required game tests passed, expected at least $MIN_GAMETESTS"
+            exit 1
+          fi
       - name: Collect the tested mod
         run: |
           mkdir -p dist

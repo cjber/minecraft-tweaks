@@ -31,15 +31,19 @@ final class GlassesTests {
     ServerPlayer other = Players.named(test, "Glasses");
     UnaidedSight.setSight(player, 12);
     player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
-    TestHooks.get().clearGlasses(player);
+    test.assertTrue(
+        TestHooks.get().wearInWrongSlot(player, new ItemStack(Glasses.SQUARE.get())),
+        "Square glasses sit in another accessory slot");
+    var stack = new ItemStack(Glasses.ROUND.get());
+    player.getInventory().setItem(0, stack);
     Glasses.updateSight(player);
     Glasses.updateSight(other);
+    test.assertFalse(PlatformHooks.get().isWearingGlasses(player), "Only the glasses slot counts");
     test.assertTrue(Glasses.hasUnaided(player), "Unaided blindness applies");
     test.assertFalse(Glasses.hasUnaided(other), "Another player is unaffected");
 
-    var stack = new ItemStack(Glasses.ROUND.get());
-    boolAssert(test, PlatformHooks.get().equipGlasses(player, stack), "Round glasses equip");
-    test.assertTrue(PlatformHooks.get().isWearingGlasses(player), "Glasses enter head/face");
+    test.assertTrue(TestHooks.get().equipGlasses(player, stack), "Round glasses equip");
+    test.assertTrue(PlatformHooks.get().isWearingGlasses(player), "Glasses enter their slot");
     Glasses.updateSight(player);
     test.assertFalse(Glasses.hasUnaided(player), "Glasses clear unaided blindness");
     test.assertTrue(player.getItemBySlot(EquipmentSlot.HEAD).getItem() == Items.IRON_HELMET, "Helmet stays on");
@@ -53,17 +57,13 @@ final class GlassesTests {
     test.succeed();
   }
 
-  private static void boolAssert(GameTestHelper test, boolean condition, String message) {
-    test.assertTrue(condition, message);
-  }
-
   public static void glassesCureOnlyBlindness(GameTestHelper test) {
     ServerPlayer player = Players.named(test, "Glasses");
     TestSupport.addBlindness(player, 300);
     TestSupport.addSpeed(player, 300);
     Glasses.updateSight(player);
     test.assertTrue(player.hasEffect(MobEffects.BLINDNESS), "Bare-faced stays blind");
-    test.assertTrue(PlatformHooks.get().equipGlasses(player, new ItemStack(Glasses.SQUARE.get())), "Square equips");
+    test.assertTrue(TestHooks.get().equipGlasses(player, new ItemStack(Glasses.SQUARE.get())), "Square equips");
     Glasses.updateSight(player);
     test.assertFalse(player.hasEffect(MobEffects.BLINDNESS), "Blindness cleared");
     test.assertTrue(TestSupport.hasSpeed(player), "Other effects stay");
@@ -125,7 +125,7 @@ final class GlassesTests {
     TestSupport.addBlindness(player, 200);
     var server = test.getLevel().getServer();
     player.getAdvancements().reload(server.getAdvancements());
-    test.assertTrue(PlatformHooks.get().equipGlasses(player, new ItemStack(Glasses.ROUND.get())), "Round equips");
+    test.assertTrue(TestHooks.get().equipGlasses(player, new ItemStack(Glasses.ROUND.get())), "Round equips");
     Glasses.updateSight(player);
     test.assertFalse(player.hasEffect(MobEffects.BLINDNESS), "Blindness cured");
     //? if <1.21 {
@@ -197,7 +197,7 @@ final class GlassesTests {
         () -> {
           ServerPlayer player = Players.named(test, "Glasses");
           TestSupport.addBlindness(player, 300);
-          test.assertTrue(PlatformHooks.get().equipGlasses(player, new ItemStack(Glasses.SQUARE.get())), "Equips");
+          test.assertTrue(TestHooks.get().equipGlasses(player, new ItemStack(Glasses.SQUARE.get())), "Equips");
           Glasses.updateSight(player);
           test.assertTrue(player.hasEffect(MobEffects.BLINDNESS), "Not cured when off");
           Switches.with(
@@ -217,7 +217,7 @@ final class GlassesTests {
           ServerPlayer player = Players.named(test, "Glasses");
           UnaidedSight.setSight(player, 12);
           TestSupport.addBlindness(player, 300);
-          PlatformHooks.get().equipGlasses(player, new ItemStack(Glasses.ROUND.get()));
+          TestHooks.get().equipGlasses(player, new ItemStack(Glasses.ROUND.get()));
           Glasses.updateSight(player);
           test.assertFalse(Glasses.hasUnaided(player), "No unaided blindness");
           test.assertTrue(player.hasEffect(MobEffects.BLINDNESS), "Blindness stays");
@@ -226,15 +226,9 @@ final class GlassesTests {
   }
 
   public static void lootChestsCanDropGlasses(GameTestHelper test) {
-    //? if <1.21 {
-    /*chestDrops(test, BuiltInLootTables.VILLAGE_CARTOGRAPHER, Glasses.ROUND.get());
-    chestDrops(test, BuiltInLootTables.VILLAGE_TOOLSMITH, Glasses.SQUARE.get());
-    chestDrops(test, BuiltInLootTables.STRONGHOLD_LIBRARY, Glasses.HALF_MOON.get());
-    *///?} else {
     chestDrops(test, BuiltInLootTables.VILLAGE_CARTOGRAPHER, Glasses.ROUND.get());
     chestDrops(test, BuiltInLootTables.VILLAGE_TOOLSMITH, Glasses.SQUARE.get());
     chestDrops(test, BuiltInLootTables.STRONGHOLD_LIBRARY, Glasses.HALF_MOON.get());
-    //?}
     test.succeed();
   }
 

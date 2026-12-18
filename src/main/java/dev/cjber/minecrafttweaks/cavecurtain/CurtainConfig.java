@@ -6,18 +6,20 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import java.util.Locale;
 
+/** Player settings, independent of Minecraft types so they can be unit tested. */
 public final class CurtainConfig {
-  public static final int DEFAULT_COLOR = 1052692;
+  public static final int DEFAULT_COLOR = 0x101014;
   public static final int DEFAULT_OPACITY = 255;
   public static final int DEFAULT_FADE_TICKS = 4;
   public static final int MAX_FADE_TICKS = 40;
+
   private boolean enabled = true;
-  private int color = 1052692;
-  private int opacity = 255;
-  private int fadeTicks = 4;
+  private int color = DEFAULT_COLOR;
+  private int opacity = DEFAULT_OPACITY;
+  private int fadeTicks = DEFAULT_FADE_TICKS;
 
   public boolean isEnabled() {
-    return this.enabled;
+    return enabled;
   }
 
   public CurtainConfig setEnabled(boolean enabled) {
@@ -26,53 +28,38 @@ public final class CurtainConfig {
   }
 
   public boolean toggle() {
-    this.enabled = !this.enabled;
-    return this.enabled;
+    enabled = !enabled;
+    return enabled;
   }
 
   public int getColor() {
-    return this.color;
+    return color;
   }
 
   public boolean setColorHex(String value) {
     Integer parsed = parseColor(value);
-    if (parsed == null) {
-      return false;
-    }
-
-    this.color = parsed;
+    if (parsed == null) return false;
+    color = parsed;
     return true;
   }
 
   public String colorHex() {
-    return String.format(Locale.ROOT, "#%06x", this.color);
+    return String.format(Locale.ROOT, "#%06x", color);
   }
 
   public static Integer parseColor(String value) {
-    if (value == null) {
-      return null;
-    }
-
+    if (value == null) return null;
     String text = value.trim();
-    if (text.startsWith("#")) {
-      text = text.substring(1);
-    }
-
-    if (text.length() != 6) {
-      return null;
-    }
-
+    if (text.startsWith("#")) text = text.substring(1);
+    if (text.length() != 6) return null;
     for (int i = 0; i < 6; i++) {
-      if (Character.digit(text.charAt(i), 16) < 0) {
-        return null;
-      }
+      if (Character.digit(text.charAt(i), 16) < 0) return null;
     }
-
     return Integer.parseInt(text, 16);
   }
 
   public int getOpacity() {
-    return this.opacity;
+    return opacity;
   }
 
   public CurtainConfig setOpacity(int opacity) {
@@ -81,28 +68,28 @@ public final class CurtainConfig {
   }
 
   public int getFadeTicks() {
-    return this.fadeTicks;
+    return fadeTicks;
   }
 
   public CurtainConfig setFadeTicks(int fadeTicks) {
-    this.fadeTicks = Math.max(0, Math.min(40, fadeTicks));
+    this.fadeTicks = Math.max(0, Math.min(MAX_FADE_TICKS, fadeTicks));
     return this;
   }
 
   public CurtainConfig reset() {
-    this.enabled = true;
-    this.color = 1052692;
-    this.opacity = 255;
-    this.fadeTicks = 4;
+    enabled = true;
+    color = DEFAULT_COLOR;
+    opacity = DEFAULT_OPACITY;
+    fadeTicks = DEFAULT_FADE_TICKS;
     return this;
   }
 
   public JsonObject toJson() {
     JsonObject json = new JsonObject();
-    json.addProperty("enabled", this.enabled);
-    json.addProperty("color", this.colorHex());
-    json.addProperty("opacity", this.opacity);
-    json.addProperty("fade_ticks", this.fadeTicks);
+    json.addProperty("enabled", enabled);
+    json.addProperty("color", colorHex());
+    json.addProperty("opacity", opacity);
+    json.addProperty("fade_ticks", fadeTicks);
     return json;
   }
 
@@ -114,38 +101,33 @@ public final class CurtainConfig {
         && enabledValue.getAsJsonPrimitive().isBoolean()) {
       config.enabled = enabledValue.getAsBoolean();
     }
-
     JsonElement colorValue = json.get("color");
     if (colorValue != null
         && colorValue.isJsonPrimitive()
         && colorValue.getAsJsonPrimitive().isString()) {
       Integer parsed = parseColor(colorValue.getAsString());
-      if (parsed != null) {
-        config.color = parsed;
-      }
+      if (parsed != null) config.color = parsed;
     }
-
     JsonElement opacityValue = json.get("opacity");
     if (opacityValue != null
         && opacityValue.isJsonPrimitive()
         && opacityValue.getAsJsonPrimitive().isNumber()) {
       config.opacity = Math.max(0, Math.min(255, opacityValue.getAsInt()));
     }
-
     JsonElement fadeValue = json.get("fade_ticks");
     if (fadeValue != null
         && fadeValue.isJsonPrimitive()
         && fadeValue.getAsJsonPrimitive().isNumber()) {
-      config.fadeTicks = Math.max(0, Math.min(40, fadeValue.getAsInt()));
+      config.fadeTicks = Math.max(0, Math.min(MAX_FADE_TICKS, fadeValue.getAsInt()));
     }
-
     return config;
   }
 
   public static CurtainConfig fromJsonString(String text) {
     try {
       JsonElement element = JsonParser.parseString(text);
-      return !element.isJsonObject() ? new CurtainConfig() : fromJson(element.getAsJsonObject());
+      if (!element.isJsonObject()) return new CurtainConfig();
+      return fromJson(element.getAsJsonObject());
     } catch (JsonParseException | IllegalStateException e) {
       return new CurtainConfig();
     }

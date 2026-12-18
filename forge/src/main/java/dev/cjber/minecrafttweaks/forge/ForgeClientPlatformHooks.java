@@ -1,8 +1,7 @@
 package dev.cjber.minecrafttweaks.forge;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
+import dev.cjber.minecrafttweaks.client.GlassesModel;
 import dev.cjber.minecrafttweaks.glasses.Glasses;
 import dev.cjber.minecrafttweaks.platform.ClientPlatformHooks;
 import dev.cjber.minecrafttweaks.platform.CurtainRenderContext;
@@ -12,8 +11,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
@@ -69,7 +66,7 @@ public final class ForgeClientPlatformHooks implements ClientPlatformHooks {
                     minecraft.level,
                     event.getLevelRenderer(),
                     event.getCamera(),
-                    RenderSystem.getModelViewMatrix()));
+                    event.getPoseStack().last().pose()));
           }
         });
   }
@@ -114,23 +111,7 @@ public final class ForgeClientPlatformHooks implements ClientPlatformHooks {
             float netHeadYaw,
             float headPitch) {
       if (renderLayerParent.getModel() instanceof HumanoidModel<?> biped) {
-        poseStack.pushPose();
-        biped.head.translateAndRotate(poseStack);
-        poseStack.translate(0.0, -0.256, -0.267);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
-        poseStack.scale(0.55F, 0.55F, 0.18F);
-        Minecraft.getInstance()
-            .getItemRenderer()
-            .renderStatic(
-                stack,
-                ItemDisplayContext.NONE,
-                packedLight,
-                OverlayTexture.NO_OVERLAY,
-                poseStack,
-                buffer,
-                slotContext.entity().level(),
-                slotContext.entity().getId());
-        poseStack.popPose();
+        GlassesModel.render(stack, slotContext.entity(), biped, poseStack, buffer, packedLight);
       }
     }
   }

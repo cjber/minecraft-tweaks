@@ -21,6 +21,8 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.village.WandererTradesEvent;
 import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.SlotContext;
+import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
 final class ForgeTestHooks implements TestHooks {
   @Override
@@ -47,17 +49,38 @@ final class ForgeTestHooks implements TestHooks {
   }
 
   @Override
+  public boolean equipGlasses(Player player, ItemStack stack) {
+    return CuriosApi.getCuriosInventory(player)
+        .resolve()
+        .filter(inventory ->
+            inventory.getStacksHandler("head").isPresent()
+                && CuriosApi.isStackValid(new SlotContext("head", player, 0, false, true), stack))
+        .map(inventory -> put(inventory, "head", stack))
+        .orElse(false);
+  }
+
+  @Override
+  public boolean wearInWrongSlot(Player player, ItemStack stack) {
+    // The necklace slot comes from the test datapack's curios/entities/test_slots.json.
+    return CuriosApi.getCuriosInventory(player)
+        .resolve()
+        .map(inventory -> put(inventory, "necklace", stack))
+        .orElse(false);
+  }
+
+  @Override
   public void clearGlasses(Player player) {
     CuriosApi.getCuriosInventory(player)
         .resolve()
-        .ifPresent(inventory ->
-            inventory
-                .findFirstCurio(stack -> stack.is(Glasses.TAG))
-                .ifPresent(found -> {
-                  var context = found.slotContext();
-                  inventory.setEquippedCurio(
-                      context.identifier(), context.index(), ItemStack.EMPTY);
-                }));
+        .ifPresent(inventory -> inventory.setEquippedCurio("head", 0, ItemStack.EMPTY));
+  }
+
+  private static boolean put(ICuriosItemHandler inventory, String slot, ItemStack stack) {
+    inventory.setEquippedCurio(slot, 0, stack.copy());
+    return inventory
+        .findCurio(slot, 0)
+        .filter(found -> found.stack().is(stack.getItem()))
+        .isPresent();
   }
 
   @Override

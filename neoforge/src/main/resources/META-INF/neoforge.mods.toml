@@ -8,7 +8,7 @@ modId = "minecrafttweaks"
 version = "${version}"
 displayName = "Homestead Tweaks"
 authors = "Cillian Berragan"
-description = "A copper Sprinkler and a Scarecrow for your fields, plus switchable tweaks: a cave sky curtain, TNT blame in death messages, right-click harvest, farmland that survives jumps, double doors that open together and glasses for the Curios face slot."
+description = "A copper Sprinkler and a Scarecrow for your fields, plus switchable tweaks: a cave sky curtain, TNT blame in death messages, right-click harvest, farmland that survives jumps, double doors that open together and glasses for the Curios head slot."
 logoFile = "assets/minecrafttweaks/icon.png"
 
 [[mixins]]

@@ -17,7 +17,7 @@ Choose the jar for your Minecraft version and loader from [Releases](https://git
 
 On Fabric you need Fabric Loader 0.20.1 or later and [Fabric API](https://modrinth.com/mod/fabric-api); on Forge and NeoForge you need their loader. Every loader also needs [Architectury API](https://modrinth.com/mod/architectury-api). Put the jars in your `mods` folder.
 
-Install it on the server and on every client: the Sprinkler and Scarecrow are new blocks, so a vanilla client cannot join a server running it. [Trinkets](https://modrinth.com/mod/trinkets) on Fabric, or [Curios](https://www.curseforge.com/minecraft/mc-mods/curios) on Forge and NeoForge, is optional and only the glasses use it. Without it the glasses are absent and everything else works. With it, install both on the server and every client, since the glasses are new items.
+Install it on the server and on every client: the Sprinkler and Scarecrow are new blocks, so a vanilla client cannot join a server running it. An accessory mod is optional and only the glasses use it: [Trinkets](https://modrinth.com/mod/trinkets) on Fabric for 1.20.1 and 1.21.1, [Trinkets Updated](https://modrinth.com/mod/trinkets-updated) on Fabric for 1.21.11 and 26.4.1, or [Curios](https://modrinth.com/mod/curios) on Forge and NeoForge. Without it the glasses are absent and everything else works. With it, install it on the server and every client too, since the glasses are new items.
 
 Cave Curtain draws on the client, so each player who wants it installs the mod on their own client. It also works on servers without the mod.
 
@@ -156,12 +156,13 @@ Homestead Tweaks runs on Minecraft 1.20.1, 1.21.1, 1.21.11 and 26.4.1 on Fabric,
 | 26.4.1 | Fabric | Fabric Loader 0.20.1 or later and Fabric API | 25 |
 | 26.4.1 | NeoForge | NeoForge 26.4.1.1-beta or later | 25 |
 
-Every loader needs [Architectury API](https://modrinth.com/mod/architectury-api). Fabric versions also need Fabric API; Forge and NeoForge need only their loader and Architectury API. Glasses need Trinkets on Fabric or Curios on Forge and NeoForge; without it the glasses are absent and everything else works.
+Every loader needs [Architectury API](https://modrinth.com/mod/architectury-api), and Fabric also needs Fabric API. Glasses need Trinkets (Trinkets Updated on 1.21.11 and 26.4.1) on Fabric, or Curios on Forge and NeoForge; without it the glasses are absent and everything else works.
 
 - The Sprinkler and Scarecrow are new blocks, and glasses are new items. Install the mod on the server and on every client that joins.
 - Cave Curtain draws on the client, so each player who wants it runs the mod on their own client. It also works on servers without the mod.
 - If you use another harvest, door or trampling mod, switch off the matching section here so the two do not both act on one click.
 - Cave Curtain draws on the vanilla terrain renderer. Renderer replacements such as Sodium may show no curtain.
+- On 1.21.11 and 26.4.1, Cave Curtain does not hide clouds, so clouds can show through the curtain.
 - Replaces the stand-alone Cave Curtain, TNT Witness and Clearsight Glasses mods. Remove those jars when you install this one. Worlds from Clearsight Glasses keep their glasses, prescriptions and advancements. On first launch, settings from `config/cave-curtain.json` are copied into the `cave_curtain` section.
 
 ## Development

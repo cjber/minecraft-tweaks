@@ -91,24 +91,17 @@ sourceSets {
         runtimeClasspath += output + sourceSets.main.output + compileClasspath + configurations.runtimeClasspath
     }
 }
-if (mcVersion == '1.21.1') {
-    sourceSets.gametest.java.srcDir rootProject.file('neoforge/src/gametest-old/java')
-} else if (mcVersion == '1.21.11') {
-    sourceSets.gametest.java.srcDir rootProject.file('neoforge/src/gametest-12111/java')
-} else {
-    sourceSets.gametest.java.srcDir rootProject.file('neoforge/src/gametest-264/java')
-}
+// 1.21.1 registers game tests by annotation; 1.21.11 and later register them by event.
+sourceSets.gametest.java.srcDir rootProject.file(
+    mcVersion == '1.21.1' ? 'neoforge/src/gametest-old/java' : 'neoforge/src/gametest-new/java')
+// The empty test structure, saved at each version's data version. Test-only, so never in the jar.
+def structureDir = mcVersion == '1.21.1' ? '1211' : (mcVersion == '1.21.11' ? '12111' : '264')
+sourceSets.gametest.resources.srcDir rootProject.file("neoforge/structures/${structureDir}")
 tasks.named('compileGametestJava') {
     dependsOn("${commonProject.path}:stonecutterGenerateGametest")
 }
 tasks.named('processGametestResources') {
     dependsOn("${commonProject.path}:stonecutterGenerateGametest")
-}
-
-loom {
-    if (mcVersion != '26.4.1') {
-        accessWidenerPath = project(commonProject.path).loom.accessWidenerPath
-    }
 }
 
 
@@ -131,12 +124,6 @@ loom {
             property 'neoforge.enabledGameTestNamespaces', 'minecrafttweaks'
             property 'neoforge.enableGameTest', 'true'
             property 'neoforge.gameTestServer', 'true'
-            property 'forge.enabledGameTestNamespaces', 'minecrafttweaks'
-            property 'forge.enableGameTest', 'true'
-            property 'forge.gameTestServer', 'true'
-            property 'fabric-api.gametest', ''
-            property 'fabric-api.gametest.report-file',
-                layout.buildDirectory.file('reports/gametest.xml').get().asFile.absolutePath
         }
     }
 }
@@ -180,8 +167,6 @@ apply from: rootProject.file('gradle/resources.gradle')
 tasks.named('processResources') {
     dependsOn("${commonProject.path}:processResources")
     from(commonProject.layout.buildDirectory.dir('resources/main'))
-    def structureDir = mcVersion == '1.21.1' ? '1211' : (mcVersion == '1.21.11' ? '12111' : '264')
-    from(rootProject.file("neoforge/structures/${structureDir}"))
     from(rootProject.file('media/icon-400.png')) {
         into 'assets/minecrafttweaks'
         rename { 'icon.png' }
@@ -198,7 +183,6 @@ tasks.named('shadowJar') {
 
 if (tasks.names.contains('remapJar')) {
     tasks.named('remapJar') {
-        injectAccessWidener = true
         input = tasks.shadowJar.archiveFile
         archiveClassifier = null
         dependsOn(tasks.shadowJar)

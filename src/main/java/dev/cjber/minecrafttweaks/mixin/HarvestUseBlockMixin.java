@@ -13,7 +13,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Right-click harvest runs before vanilla block use, as Fabric's use-block event did. */
+/**
+ * Right-click harvest runs before vanilla block use. Each loader's use-block event has its own
+ * shape, so one hook at the start of the server's item use serves them all.
+ */
 @Mixin(ServerPlayerGameMode.class)
 abstract class HarvestUseBlockMixin {
   @Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true)

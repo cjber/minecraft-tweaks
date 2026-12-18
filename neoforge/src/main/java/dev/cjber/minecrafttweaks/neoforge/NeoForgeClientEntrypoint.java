@@ -4,18 +4,21 @@ import dev.cjber.minecrafttweaks.client.CaveCurtainClient;
 import dev.cjber.minecrafttweaks.client.GlassesEntrypoint;
 import dev.cjber.minecrafttweaks.platform.ClientPlatformHooks;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
-@EventBusSubscriber(modid = "minecrafttweaks", value = Dist.CLIENT)
+/**
+ * Client start-up at mod construction: RegisterKeyMappingsEvent fires before FMLClientSetupEvent,
+ * so the key listener must be on the mod bus by then.
+ */
+@Mod(value = "minecrafttweaks", dist = Dist.CLIENT)
 public final class NeoForgeClientEntrypoint {
-  private NeoForgeClientEntrypoint() {}
-
-  @SubscribeEvent
-  public static void onClientSetup(FMLClientSetupEvent event) {
-    ClientPlatformHooks.set(new NeoForgeClientPlatformHooks(NeoForgeEntrypoint.modBus));
+  public NeoForgeClientEntrypoint(IEventBus modBus, ModContainer container) {
+    ClientPlatformHooks.set(new NeoForgeClientPlatformHooks(modBus));
     CaveCurtainClient.init();
-    GlassesEntrypoint.initClient();
+    // The glasses renderer looks up registered items, which exist only once setup starts.
+    modBus.addListener(FMLClientSetupEvent.class, event -> GlassesEntrypoint.initClient());
   }
 }

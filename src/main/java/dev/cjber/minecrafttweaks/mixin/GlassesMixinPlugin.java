@@ -1,5 +1,6 @@
 package dev.cjber.minecrafttweaks.mixin;
 
+import dev.cjber.minecrafttweaks.platform.EarlyLoader;
 import java.util.List;
 import java.util.Set;
 import org.objectweb.asm.tree.ClassNode;
@@ -22,34 +23,8 @@ public final class GlassesMixinPlugin implements IMixinConfigPlugin {
 
   @Override
   public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-    // Mixin prepares configs before ModList exists, so ask the loading mod list for this loader.
-    ClassLoader loader = GlassesMixinPlugin.class.getClassLoader();
-    try {
-      Class<?> fabric = Class.forName("net.fabricmc.loader.api.FabricLoader", false, loader);
-      Object instance = fabric.getMethod("getInstance").invoke(null);
-      return (Boolean) fabric.getMethod("isModLoaded", String.class).invoke(instance, "trinkets");
-    } catch (ClassNotFoundException ignored) {
-      // Forge or NeoForge.
-    } catch (ReflectiveOperationException e) {
-      throw new IllegalStateException("Could not ask Fabric whether Trinkets is loaded", e);
-    }
-    try {
-      Class<?> loading;
-      try {
-        loading = Class.forName("net.minecraftforge.fml.loading.LoadingModList", false, loader);
-      } catch (ClassNotFoundException ignored) {
-        loading = Class.forName("net.neoforged.fml.loading.LoadingModList", false, loader);
-      }
-      Object list = loading.getMethod("get").invoke(null);
-      if (list == null) {
-        return false;
-      }
-      Object file =
-          list.getClass().getMethod("getModFileById", String.class).invoke(list, "curios");
-      return file != null;
-    } catch (ReflectiveOperationException e) {
-      throw new IllegalStateException("Could not ask the loader whether Curios is loaded", e);
-    }
+    EarlyLoader loader = EarlyLoader.current();
+    return loader.isModLoaded(loader == EarlyLoader.FABRIC ? "trinkets" : "curios");
   }
 
   @Override

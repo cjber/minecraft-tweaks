@@ -27,7 +27,10 @@ public interface ClientPlatformHooks {
 
   void onRenderAfterSetup(Consumer<CurtainRenderContext> callback);
 
+  //? if <1.21.11 {
+  /** Runs once the translucent terrain is drawn, before the clouds. */
   void onRenderAfterTranslucent(Runnable callback);
+  //?}
 
   void registerGlassesRenderer();
 }

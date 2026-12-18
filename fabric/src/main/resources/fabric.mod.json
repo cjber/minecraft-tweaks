@@ -14,7 +14,6 @@
   "license": "MIT",
   "icon": "assets/minecrafttweaks/icon.png",
   "environment": "*",
-  "accessWidener": "minecrafttweaks.accesswidener",
   "entrypoints": {
     "main": [
       "dev.cjber.minecrafttweaks.fabric.FabricEntrypoint"

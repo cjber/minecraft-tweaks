@@ -76,8 +76,8 @@ public final class CaveCurtainClient {
   //? if <1.21.11 {
   private static VertexBuffer curtain;
   private static Matrix4f view;
-  //?}
   private static boolean drawn;
+  //?}
   //? if >=1.21.11 {
   /*private static final KeyMapping.Category CATEGORY =
       KeyMapping.Category.register(
@@ -112,7 +112,9 @@ public final class CaveCurtainClient {
     *///?}
     hooks.registerKeyMapping(toggleKey);
     hooks.onRenderAfterSetup(CaveCurtainClient::render);
+    //? if <1.21.11 {
     hooks.onRenderAfterTranslucent(CaveCurtainClient::hideClouds);
+    //?}
     hooks.onEndClientTick(CaveCurtainClient::tick);
     ClientCommandRegistrationEvent.EVENT.register(
         (dispatcher, registryAccess) ->
@@ -330,7 +332,9 @@ public final class CaveCurtainClient {
   }
 
   private static void render(CurtainRenderContext context) {
+    //? if <1.21.11 {
     drawn = false;
+    //?}
     CurtainConfig config = ConfigFile.get().caveCurtain;
     if (!config.isEnabled()) return;
     ClientLevel world = context.world();
@@ -400,7 +404,6 @@ public final class CaveCurtainClient {
           color,
           (x, y, z, argb) -> consumer.addVertex(x, y, z).setColor(argb));
       source.endBatch(RenderTypes.debugQuads());
-      drawn = true;
       return;
     }
     //?}
@@ -416,7 +419,6 @@ public final class CaveCurtainClient {
                 distance,
                 color,
                 (x, y, z, argb) -> consumer.addVertex(pose, x, y, z).setColor(argb)));
-    drawn = true;
     *///?}
   }
 
@@ -445,11 +447,7 @@ public final class CaveCurtainClient {
         view, RenderSystem.getProjectionMatrix(), GameRenderer.getPositionColorShader());
     VertexBuffer.unbind();
   }
-  //?} else {
-  /*private static void hideClouds() {
-    if (!drawn) return;
-  }
-  *///?}
+  //?}
 
   private interface VertexSink {
     void vertex(float x, float y, float z, int argb);
@@ -477,14 +475,10 @@ public final class CaveCurtainClient {
           sink.vertex(rightX, high, farZ, color);
           sink.vertex(leftX, high, y1 == y2 ? farZ : nearZ, color);
         };
-    //? if <1.21 {
-    /*ObjectListIterator<?> mesh =
+    ObjectListIterator<?> mesh =
         ((dev.cjber.minecrafttweaks.mixin.LevelRendererAccess) renderer)
-            .minecrafttweaks$renderChunksInFrustum()
+            .minecrafttweaks$visibleSections()
             .iterator();
-    *///?} else {
-    ObjectListIterator<?> mesh = renderer.visibleSections.iterator();
-    //?}
     while (mesh.hasNext()) {
       Object raw = mesh.next();
       //? if <1.21 {

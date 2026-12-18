@@ -36,24 +36,51 @@ final class FabricTestHooks implements TestHooks {
   }
 
   @Override
-  public void clearGlasses(Player player) {
+  public boolean equipGlasses(Player player, ItemStack stack) {
     //? if <26.4 {
-    dev.emi.trinkets.api.TrinketsApi.getTrinketComponent(player)
-        .ifPresent(
-            component -> {
-              var face = component.getInventory().get("head").get("face");
-              face.setItem(0, ItemStack.EMPTY);
-            });
+    return dev.emi.trinkets.api.TrinketItem.equipItem(player, stack);
     //?} else {
-    /*var face = eu.pb4.trinkets.api.TrinketsApi.getAttachment(player).getInventory("head/face");
-    if (face != null) {
-      var access = face.getSlotAccess(0);
-      if (access != null) {
-        access.set(ItemStack.EMPTY);
-      }
-    }
+    /*var face = trinketSlot(player, "head", "face");
+    var access = face == null ? null : face.getSlotAccess(0);
+    return access != null
+        && eu.pb4.trinkets.api.TrinketSlotUtils.mayPlace(access, stack)
+        && access.set(stack);
     *///?}
   }
+
+  @Override
+  public boolean wearInWrongSlot(Player player, ItemStack stack) {
+    // chest/necklace comes from the test datapack's data/trinkets/entities/test_slots.json.
+    var necklace = trinketSlot(player, "chest", "necklace");
+    if (necklace == null) {
+      return false;
+    }
+    necklace.setItem(0, stack);
+    return necklace.getItem(0).is(stack.getItem());
+  }
+
+  @Override
+  public void clearGlasses(Player player) {
+    var face = trinketSlot(player, "head", "face");
+    if (face != null) {
+      face.setItem(0, ItemStack.EMPTY);
+    }
+  }
+
+  //? if <26.4 {
+  private static dev.emi.trinkets.api.TrinketInventory trinketSlot(
+      Player player, String group, String slot) {
+    return dev.emi.trinkets.api.TrinketsApi.getTrinketComponent(player)
+        .map(component -> component.getInventory().get(group))
+        .map(slots -> slots.get(slot))
+        .orElse(null);
+  }
+  //?} else {
+  /*private static eu.pb4.trinkets.api.TrinketInventory trinketSlot(
+      Player player, String group, String slot) {
+    return eu.pb4.trinkets.api.TrinketsApi.getAttachment(player).getInventory(group + "/" + slot);
+  }
+  *///?}
 
   @Override
   public boolean hasWanderingGlassesOffer(ServerLevel level) {

@@ -38,31 +38,13 @@ tasks.named('processResources') {
             out.toString()
         }
 
-        def description =
-            'A copper Sprinkler and a Scarecrow for your fields, plus switchable tweaks: a cave sky curtain, TNT blame in death messages, right-click harvest, farmland that survives jumps, double doors that open together and glasses for an accessory slot.'
-
         // Fabric metadata.
         def fabricMod = dest.resolve('fabric.mod.json').toFile()
         if (platform == 'fabric' && fabricMod.exists()) {
             def mod = readJson(fabricMod)
-            mod.description = description
             mod.depends.minecraft = mc
             mod.depends.java = mc == '1.20.1' ? '>=17' : (mc == '26.4.1' ? '>=25' : '>=21')
-            mod.depends.fabricloader =
-                mc == '1.20.1' ? '>=0.16.10' :
-                mc == '1.21.1' ? '>=0.15.11' :
-                mc == '1.21.11' ? '>=0.17.3' : '>=0.20.0'
-            if (mc == '26.4.1') {
-                mod.remove('accessWidener')
-                mod.suggests = [trinkets_updated: '*']
-            } else {
-                if (mc != '1.20.1') {
-                    mod.accessWidener = 'minecrafttweaks.accesswidener'
-                } else {
-                    mod.remove('accessWidener')
-                }
-                mod.suggests = [trinkets: '*']
-            }
+            mod.suggests = mc == '26.4.1' ? [trinkets_updated: '*'] : [trinkets: '*']
             writeJson(fabricMod, mod)
         }
 
@@ -70,9 +52,8 @@ tasks.named('processResources') {
         def toml = dest.resolve('META-INF/neoforge.mods.toml').toFile()
         if (toml.exists()) {
             def text = toml.getText('UTF-8')
-            text = text.replace('glasses for the Curios face slot', 'glasses for an accessory slot')
             text = replaceTomlRange(text, 'neoforge',
-                mc == '1.21.1' ? '[21.1,)' : (mc == '1.21.11' ? '[21.11,)' : '[26.4,)'))
+                mc == '1.21.1' ? '[21.1.217,)' : (mc == '1.21.11' ? '[21.11.48,)' : '[26.4.1.1-beta,)'))
             text = replaceTomlRange(text, 'minecraft',
                 mc == '1.21.1' ? '[1.21.1,1.21.2)' : (mc == '1.21.11' ? '[1.21.11,1.21.12)' : '[26.4,26.5)'))
             toml.setText(text, 'UTF-8')
@@ -80,8 +61,7 @@ tasks.named('processResources') {
         toml = dest.resolve('META-INF/mods.toml').toFile()
         if (toml.exists()) {
             def text = toml.getText('UTF-8')
-            text = text.replace('glasses for the Curios face slot', 'glasses for an accessory slot')
-            text = replaceTomlRange(text, 'forge', '[47,)')
+            text = replaceTomlRange(text, 'forge', '[47.4.29,)')
             text = replaceTomlRange(text, 'minecraft', '[1.20.1,1.20.2)')
             toml.setText(text, 'UTF-8')
         }
@@ -275,16 +255,21 @@ tasks.named('processResources') {
             }
         }
 
-        // Mixin compatibility levels for Java 17, and the Cave Curtain accessors only 1.20.1 has.
+        // Mixin compatibility levels for Java 17.
         if (mc == '1.20.1') {
             mapFiles('') { File file ->
                 if (file.name.endsWith('.mixins.json')) {
                     file.setText(file.getText('UTF-8').replace('"JAVA_21"', '"JAVA_17"'), 'UTF-8')
                 }
             }
-            def mixins = dest.resolve('minecrafttweaks.mixins.json').toFile()
+        }
+        // Cave Curtain's accessors exist only where LevelRenderer has no public getter.
+        def mixins = dest.resolve('minecrafttweaks.mixins.json').toFile()
+        if (mixins.exists() && (mc == '1.20.1' || mc == '1.21.1')) {
             def config = readJson(mixins)
-            config.client = ['LevelRendererAccess', 'RenderChunkInfoAccess']
+            config.client = mc == '1.20.1'
+                ? ['LevelRendererAccess', 'RenderChunkInfoAccess']
+                : ['LevelRendererAccess']
             writeJson(mixins, config)
         }
     }

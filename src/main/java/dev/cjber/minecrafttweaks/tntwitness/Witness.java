@@ -1,12 +1,12 @@
 package dev.cjber.minecrafttweaks.tntwitness;
 
+import com.mojang.authlib.GameProfile;
 import dev.cjber.minecrafttweaks.platform.PlatformHooks;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
-import com.mojang.authlib.GameProfile;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -20,9 +20,10 @@ public final class Witness {
 
   private static final ThreadLocal<Placement> CURRENT = new ThreadLocal<>();
   private static final ThreadLocal<Placement> EXPECTED = new ThreadLocal<>();
+  //? if <1.21 {
+  /*private static final ThreadLocal<Placement> REMOVED = new ThreadLocal<>();
+  *///?}
 
-  // The attachment ids keep the stand-alone TNT Witness names, so worlds that used it keep
-  // their recorded owners.
   private Witness() {}
 
   /** Loads the loader's persistent storage types. */
@@ -41,6 +42,12 @@ public final class Witness {
     }
   }
 
+  /** Runs the action as the placer of the block at this position, if it has one. */
+  public static <T> T asPlacer(Level world, BlockPos pos, Supplier<T> action) {
+    String owner = placer(world, pos);
+    return owner == null ? action.get() : duringPlacement(world, pos, owner, action);
+  }
+
   public static String currentPlacer(Level world, BlockPos pos) {
     Placement current = CURRENT.get();
     return current != null && current.world == world && current.pos.equals(pos)
@@ -48,9 +55,17 @@ public final class Witness {
         : null;
   }
 
-  /** Remembers the placer across deferred block placement hooks. */
+  /**
+   * Remembers the placer for a block whose onPlace runs after the item use returns, as Forge and
+   * NeoForge defer it until their place event passes.
+   */
   public static void expectPlacement(Level world, BlockPos pos, String name) {
     EXPECTED.set(new Placement(world, pos.immutable(), name));
+  }
+
+  /** Drops a placer that no onPlace consumed, such as when the place event was cancelled. */
+  public static void clearExpectedPlacement() {
+    EXPECTED.remove();
   }
 
   /** Consumes the deferred placer, if it belongs to this block. */
@@ -62,6 +77,22 @@ public final class Witness {
     }
     return null;
   }
+
+  // 1.20.1 calls wasExploded only after the exploded block is gone, so a removal clears the
+  // placer but keeps it here. Every removal overwrites it, so it always belongs to the last one.
+  //? if <1.21 {
+  /*public static void forget(Level world, BlockPos pos) {
+    REMOVED.set(new Placement(world, pos.immutable(), placer(world, pos)));
+    record(world, pos, null);
+  }
+
+  public static String removedPlacer(Level world, BlockPos pos) {
+    Placement removed = REMOVED.get();
+    return removed != null && removed.world == world && removed.pos.equals(pos)
+        ? removed.owner
+        : null;
+  }
+  *///?}
 
   public static String placer(Level world, BlockPos pos) {
     Map<String, String> placers = PlatformHooks.get().getChunkPlacers(world.getChunkAt(pos));

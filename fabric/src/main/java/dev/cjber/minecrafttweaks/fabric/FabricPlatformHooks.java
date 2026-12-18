@@ -2,13 +2,12 @@ package dev.cjber.minecrafttweaks.fabric;
 
 import com.mojang.serialization.Codec;
 import dev.architectury.platform.Platform;
-import dev.cjber.minecrafttweaks.fabric.FabricGlassesItem;
 import dev.cjber.minecrafttweaks.platform.PlatformHooks;
-import dev.cjber.minecrafttweaks.glasses.Glasses;
 import java.util.Map;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 //? if <26.4 {
+import dev.cjber.minecrafttweaks.glasses.Glasses;
 import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 //?}
 //? if <1.21.11 {
@@ -19,18 +18,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
-//? if <26.4 {
-import dev.emi.trinkets.api.TrinketInventory;
-import dev.emi.trinkets.api.TrinketItem;
-import dev.emi.trinkets.api.TrinketsApi;
-//?} else {
-/*import eu.pb4.trinkets.api.TrinketInventory;
-import eu.pb4.trinkets.api.TrinketSlotAccess;
-import eu.pb4.trinkets.api.TrinketsApi;
-*///?}
 
 public final class FabricPlatformHooks implements PlatformHooks {
   private static final AttachmentType<String> OWNER =
@@ -68,30 +57,7 @@ public final class FabricPlatformHooks implements PlatformHooks {
 
   @Override
   public boolean isWearingGlasses(Player player) {
-    //? if <26.4 {
-    return TrinketsApi.getTrinketComponent(player)
-        .map(component -> (Map<String, Map<String, TrinketInventory>>) component.getInventory())
-        .map(inventory -> inventory.get("head"))
-        .map(head -> head.get("face"))
-        .map(face -> face.hasAnyMatching(stack -> stack.is(Glasses.TAG)))
-        .orElse(false);
-    //?} else {
-    /*return TrinketsApi.getAttachment(player).isEquipped(stack -> stack.is(Glasses.TAG));
-    *///?}
-  }
-
-  @Override
-  public boolean equipGlasses(Player player, ItemStack stack) {
-    //? if <26.4 {
-    return TrinketItem.equipItem(player, stack);
-    //?} else {
-    /*TrinketInventory face = TrinketsApi.getAttachment(player).getInventory("head/face");
-    if (face == null) {
-      return false;
-    }
-    TrinketSlotAccess access = face.getSlotAccess(0);
-    return access != null && access.set(stack);
-    *///?}
+    return TrinketsSlot.isWearingGlasses(player);
   }
 
   @Override
@@ -124,6 +90,7 @@ public final class FabricPlatformHooks implements PlatformHooks {
     chunk.setAttached(PLACERS, placers);
   }
 
+  //? if <26.4 {
   @Override
   public void registerWanderingTrade() {
     //? if <1.21.11 {
@@ -133,8 +100,9 @@ public final class FabricPlatformHooks implements PlatformHooks {
     /*TradeOfferHelper.registerWanderingTraderOffers(
         builder ->
             builder.addOffersToPool(
-                TradeOfferHelper.WanderingTraderOffersBuilder.SELL_SPECIAL_ITEMS_POOL,
+                TradeOfferHelper.WanderingTraderOffersBuilder.SELL_COMMON_ITEMS_POOL,
                 (level, entity, random) -> Glasses.wanderingOffer()));
     *///?}
   }
+  //?}
 }

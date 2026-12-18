@@ -7,8 +7,6 @@ import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import dev.cjber.minecrafttweaks.config.ConfigFile;
 import dev.cjber.minecrafttweaks.platform.PlatformHooks;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -18,25 +16,29 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 //? if <26.4 {
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 //?} else {
-/*import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
+/*import net.minecraft.core.Holder;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 *///?}
 //? if <1.21 {
-/*import net.minecraft.advancements.CriterionTrigger;
+/*import net.minecraft.advancements.CriteriaTriggers;
 *///?} elif <26.4 {
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.world.item.trading.ItemCost;
 //?} else {
 /*import net.minecraft.advancements.triggers.CriterionTrigger;
-import net.minecraft.world.item.trading.ItemCost;
+*///?}
+//? if >=1.21.11 {
+/*import net.minecraft.resources.ResourceKey;
 *///?}
 
 /**
@@ -81,8 +83,7 @@ public final class Glasses {
   private static Item.Properties settings(String path) {
     Item.Properties properties = new Item.Properties().stacksTo(1).fireResistant();
     //? if >=1.21.11 {
-    /*properties.setId(
-        net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, Ids.of(path)));
+    /*properties.setId(ResourceKey.create(Registries.ITEM, Ids.of(path)));
     *///?}
     return properties;
   }
@@ -127,30 +128,32 @@ public final class Glasses {
     //? if >=1.21 {
     CRITERIA.register();
     //?} else {
-    /*net.minecraft.advancements.CriteriaTriggers.register(CURED_BLINDNESS);
+    /*CriteriaTriggers.register(CURED_BLINDNESS);
     *///?}
     UnaidedSight.register();
-    CreativeTabRegistry.append(
-        CreativeModeTabs.TOOLS_AND_UTILITIES,
-        ROUND,
-        SQUARE,
-        HALF_MOON);
+    CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, ROUND, SQUARE, HALF_MOON);
     // A prescription follows the player through death.
     PlayerEvent.PLAYER_CLONE.register(
         (oldPlayer, newPlayer, alive) -> UnaidedSight.copySight(oldPlayer, newPlayer));
+    // From 26.4 the trade is data: the wandering_trader/common villager trade tag.
+    //? if <26.4 {
     PlatformHooks.get().registerWanderingTrade();
+    //?}
     registerLoot();
   }
 
-  public static net.minecraft.world.item.trading.MerchantOffer wanderingOffer() {
+  //? if <26.4 {
+  /** Round glasses for five emeralds, offered among the wandering trader's common trades. */
+  public static MerchantOffer wanderingOffer() {
     //? if <1.21 {
-    /*return new net.minecraft.world.item.trading.MerchantOffer(
+    /*return new MerchantOffer(
         new ItemStack(Items.EMERALD, 5), new ItemStack(ROUND.get()), 2, 1, 0.05F);
     *///?} else {
-    return new net.minecraft.world.item.trading.MerchantOffer(
+    return new MerchantOffer(
         new ItemCost(Items.EMERALD, 5), new ItemStack(ROUND.get()), 2, 1, 0.05F);
     //?}
   }
+  //?}
 
   /** Keeps the unaided effect and Blindness in step with what the player has in the face slot. */
   public static void updateSight(Player player) {
@@ -162,8 +165,7 @@ public final class Glasses {
       return;
     }
     if (PlatformHooks.get().isWearingGlasses(player)) {
-      if (ConfigFile.get().glassesCureBlindness
-          && player.hasEffect(MobEffects.BLINDNESS)) {
+      if (ConfigFile.get().glassesCureBlindness && player.hasEffect(MobEffects.BLINDNESS)) {
         player.removeEffect(MobEffects.BLINDNESS);
         if (player instanceof ServerPlayer serverPlayer) {
           CURED_BLINDNESS.trigger(serverPlayer);

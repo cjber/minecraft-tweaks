@@ -11,7 +11,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraftforge.common.MinecraftForge;
@@ -69,18 +68,8 @@ public final class ForgePlatformHooks implements PlatformHooks {
   public boolean isWearingGlasses(Player player) {
     return CuriosApi.getCuriosInventory(player)
         .resolve()
-        .map(inventory -> inventory.findFirstCurio(stack -> stack.is(Glasses.TAG)).isPresent())
-        .orElse(false);
-  }
-
-  @Override
-  public boolean equipGlasses(Player player, ItemStack stack) {
-    return CuriosApi.getCuriosInventory(player)
-        .resolve()
-        .map(inventory -> {
-          inventory.setEquippedCurio("head", 0, stack);
-          return true;
-        })
+        .map(inventory ->
+            inventory.findCurios("head").stream().anyMatch(found -> found.stack().is(Glasses.TAG)))
         .orElse(false);
   }
 

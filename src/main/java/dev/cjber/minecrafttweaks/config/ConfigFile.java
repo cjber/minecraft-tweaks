@@ -27,6 +27,7 @@ public final class ConfigFile {
     return config;
   }
 
+  /** Reads the file, keeps defaults for anything missing, and writes back the complete file. */
   public static synchronized void load() {
     TweaksConfig loaded = new TweaksConfig();
     if (Files.exists(PATH)) {

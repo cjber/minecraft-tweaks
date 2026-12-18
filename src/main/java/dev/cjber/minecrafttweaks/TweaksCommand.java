@@ -5,81 +5,86 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import dev.cjber.minecrafttweaks.config.ConfigFile;
 import dev.cjber.minecrafttweaks.config.TweaksConfig;
+import dev.cjber.minecrafttweaks.config.TweaksConfig.Feature;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+//? if >=1.21.11 {
+/*import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
+*///?}
 
+/**
+ * /tweaks for operators: list the server features, switch one on or off, or reload the file.
+ * Replies are plain text so players without the mod read them too.
+ */
 final class TweaksCommand {
-   private TweaksCommand() {
-   }
+  private TweaksCommand() {}
 
-   static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-      LiteralArgumentBuilder<CommandSourceStack> root = (LiteralArgumentBuilder<CommandSourceStack>)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(
-                     "tweaks"
-                  )
-                  //? if <1.21.11 {
-                  .requires(TweaksCommand::canUse)
-                  //?} else {
-                  /*.requires(
-                     Commands.hasPermission(
-                        new net.minecraft.server.permissions.PermissionCheck.Require(
-                           net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))
-                  *///?}
-                  )
-               .executes(TweaksCommand::status))
-            .then(Commands.literal("status").executes(TweaksCommand::status)))
-         .then(Commands.literal("reload").executes(context -> {
-            ConfigFile.load();
-            ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal("Reloaded config/minecraft-tweaks.json"), true);
-            return status(context);
-         }));
+  static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    LiteralArgumentBuilder<CommandSourceStack> root =
+        Commands.literal("tweaks")
+            //? if <1.21.11 {
+            .requires(source -> source.hasPermission(2))
+            //?} else {
+            /*.requires(
+                Commands.hasPermission(
+                    new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
+            *///?}
+            .executes(TweaksCommand::status)
+            .then(Commands.literal("status").executes(TweaksCommand::status))
+            .then(
+                Commands.literal("reload")
+                    .executes(
+                        context -> {
+                          ConfigFile.load();
+                          context
+                              .getSource()
+                              .sendSuccess(
+                                  () -> Component.literal("Reloaded config/minecraft-tweaks.json"),
+                                  true);
+                          return status(context);
+                        }));
+    for (Feature feature : Feature.values()) {
+      root.then(
+          Commands.literal(feature.key)
+              .then(Commands.literal("on").executes(context -> set(context, feature, true)))
+              .then(Commands.literal("off").executes(context -> set(context, feature, false))));
+    }
+    dispatcher.register(root);
+  }
 
-      for (TweaksConfig.Feature feature : TweaksConfig.Feature.values()) {
-         root.then(
-            ((LiteralArgumentBuilder)Commands.literal(feature.key).then(Commands.literal("on").executes(context -> set(context, feature, true))))
-               .then(Commands.literal("off").executes(context -> set(context, feature, false)))
-         );
-      }
+  private static int set(
+      CommandContext<CommandSourceStack> context, Feature feature, boolean enabled) {
+    ConfigFile.get().setEnabled(feature, enabled);
+    ConfigFile.save();
+    context
+        .getSource()
+        .sendSuccess(() -> Component.literal(label(feature) + (enabled ? " on" : " off")), true);
+    return 1;
+  }
 
-      dispatcher.register(root);
-   }
+  private static int status(CommandContext<CommandSourceStack> context) {
+    TweaksConfig config = ConfigFile.get();
+    StringBuilder line = new StringBuilder("Homestead Tweaks:");
+    for (Feature feature : Feature.values()) {
+      line.append(feature == Feature.TNT_WITNESS ? " " : ", ")
+          .append(label(feature))
+          .append(config.isEnabled(feature) ? " on" : " off");
+    }
+    context.getSource().sendSuccess(() -> Component.literal(line.toString()), false);
+    return 1;
+  }
 
-   private static int set(CommandContext<CommandSourceStack> context, TweaksConfig.Feature feature, boolean enabled) {
-      ConfigFile.get().setEnabled(feature, enabled);
-      ConfigFile.save();
-      ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal(label(feature) + (enabled ? " on" : " off")), true);
-      return 1;
-   }
-
-   private static boolean canUse(CommandSourceStack source) {
-      //? if <1.21.11 {
-      return source.hasPermission(2);
-      //?} else {
-      /*return source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER);
-      *///?}
-   }
-
-   private static int status(CommandContext<CommandSourceStack> context) {
-      TweaksConfig config = ConfigFile.get();
-      StringBuilder line = new StringBuilder("Homestead Tweaks:");
-
-      for (TweaksConfig.Feature feature : TweaksConfig.Feature.values()) {
-         line.append(feature == TweaksConfig.Feature.TNT_WITNESS ? " " : ", ").append(label(feature)).append(config.isEnabled(feature) ? " on" : " off");
-      }
-
-      ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal(line.toString()), false);
-      return 1;
-   }
-
-   static String label(TweaksConfig.Feature feature) {
-      return switch (feature) {
-         case TNT_WITNESS -> "TNT Witness";
-         case RIGHT_CLICK_HARVEST -> "right-click harvest";
-         case FARMLAND -> "farmland protection";
-         case DOUBLE_DOORS -> "double doors";
-         case GLASSES -> "glasses";
-         case SPRINKLER -> "sprinkler";
-         case SCARECROW -> "scarecrow";
-      };
-   }
+  static String label(Feature feature) {
+    return switch (feature) {
+      case TNT_WITNESS -> "TNT Witness";
+      case RIGHT_CLICK_HARVEST -> "right-click harvest";
+      case FARMLAND -> "farmland protection";
+      case DOUBLE_DOORS -> "double doors";
+      case GLASSES -> "glasses";
+      case SPRINKLER -> "sprinkler";
+      case SCARECROW -> "scarecrow";
+    };
+  }
 }

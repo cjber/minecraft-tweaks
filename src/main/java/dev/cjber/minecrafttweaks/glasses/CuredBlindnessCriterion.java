@@ -35,54 +35,66 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 *///?}
 import net.minecraft.server.level.ServerPlayer;
 
+/** Fires when worn glasses clear Blindness; the Second Sight advancement listens for it. */
 //? if <1.21 {
-/*public final class CuredBlindnessCriterion extends SimpleCriterionTrigger<CuredBlindnessCriterion.Conditions> {
-   public static final ResourceLocation ID = Ids.of("cured_blindness");
+/*public final class CuredBlindnessCriterion
+    extends SimpleCriterionTrigger<CuredBlindnessCriterion.Conditions> {
+  public static final ResourceLocation ID = Ids.of("cured_blindness");
 
-   public void trigger(ServerPlayer player) {
-      this.trigger(player, conditions -> true);
-   }
+  public void trigger(ServerPlayer player) {
+    trigger(player, conditions -> true);
+  }
 
-   public ResourceLocation getId() {
-      return ID;
-   }
+  @Override
+  public ResourceLocation getId() {
+    return ID;
+  }
 
-   protected Conditions createInstance(JsonObject json, ContextAwarePredicate player, DeserializationContext context) {
-      return new Conditions(player);
-   }
+  @Override
+  protected Conditions createInstance(
+      JsonObject json, ContextAwarePredicate player, DeserializationContext context) {
+    return new Conditions(player);
+  }
 
-   public static final class Conditions extends AbstractCriterionTriggerInstance {
-      Conditions(ContextAwarePredicate player) {
-         super(CuredBlindnessCriterion.ID, player);
-      }
-   }
+  public static final class Conditions extends AbstractCriterionTriggerInstance {
+    Conditions(ContextAwarePredicate player) {
+      super(ID, player);
+    }
+  }
 }
 *///?} else {
-public final class CuredBlindnessCriterion extends SimpleCriterionTrigger<CuredBlindnessCriterion.Conditions> {
-   public Codec<CuredBlindnessCriterion.Conditions> codec() {
-      return CuredBlindnessCriterion.Conditions.CODEC;
-   }
+public final class CuredBlindnessCriterion
+    extends SimpleCriterionTrigger<CuredBlindnessCriterion.Conditions> {
+  @Override
+  public Codec<Conditions> codec() {
+    return Conditions.CODEC;
+  }
 
-   public void trigger(ServerPlayer player) {
-      this.trigger(player, conditions -> true);
-   }
+  public void trigger(ServerPlayer player) {
+    trigger(player, conditions -> true);
+  }
 
-   public record Conditions(
-      //? if <26.4 {
-      Optional<ContextAwarePredicate> player
-      //?} else {
-      /*Optional<Holder<LootItemCondition>> player
-      *///?}
-   ) implements SimpleInstance {
-      static final Codec<CuredBlindnessCriterion.Conditions> CODEC = RecordCodecBuilder.create(
-         instance -> instance.group(
-            //? if <26.4 {
-            EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(CuredBlindnessCriterion.Conditions::player)
-            //?} else {
-            /*LootItemCondition.CODEC.optionalFieldOf("player").forGetter(CuredBlindnessCriterion.Conditions::player)
-            *///?}
-         ).apply(instance, CuredBlindnessCriterion.Conditions::new)
-      );
-   }
+  //? if <26.4 {
+  public record Conditions(Optional<ContextAwarePredicate> player) implements SimpleInstance {
+    static final Codec<Conditions> CODEC =
+        RecordCodecBuilder.create(
+            instance ->
+                instance
+                    .group(
+                        EntityPredicate.ADVANCEMENT_CODEC
+                            .optionalFieldOf("player")
+                            .forGetter(Conditions::player))
+                    .apply(instance, Conditions::new));
+  }
+  //?} else {
+  /*public record Conditions(Optional<Holder<LootItemCondition>> player) implements SimpleInstance {
+    static final Codec<Conditions> CODEC =
+        RecordCodecBuilder.create(
+            instance ->
+                instance
+                    .group(LootItemCondition.CODEC.optionalFieldOf("player").forGetter(Conditions::player))
+                    .apply(instance, Conditions::new));
+  }
+  *///?}
 }
 //?}

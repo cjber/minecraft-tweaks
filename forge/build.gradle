@@ -99,15 +99,9 @@ loom {
             name 'Homestead Tweaks Game Test Server'
             source sourceSets.gametest
             runDir layout.buildDirectory.dir('run/gametest').get().asFile.absolutePath
-            property 'neoforge.enabledGameTestNamespaces', 'minecrafttweaks'
-            property 'neoforge.enableGameTest', 'true'
-            property 'neoforge.gameTestServer', 'true'
             property 'forge.enabledGameTestNamespaces', 'minecrafttweaks'
             property 'forge.enableGameTest', 'true'
             property 'forge.gameTestServer', 'true'
-            property 'fabric-api.gametest', ''
-            property 'fabric-api.gametest.report-file',
-                layout.buildDirectory.file('reports/gametest.xml').get().asFile.absolutePath
         }
     }
 }
@@ -166,7 +160,6 @@ tasks.named('shadowJar') {
 }
 
 tasks.named('remapJar') {
-    injectAccessWidener = true
     input = tasks.shadowJar.archiveFile
     archiveClassifier = null
     dependsOn(tasks.shadowJar)

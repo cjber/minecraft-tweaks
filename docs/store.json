@@ -11,8 +11,8 @@
   "additional_categories": [
     "food"
   ],
-  "client_side": "optional",
-  "server_side": "optional",
+  "client_side": "required",
+  "server_side": "required",
   "loaders": [
     "fabric",
     "forge",
@@ -23,6 +23,54 @@
     "1.21.1",
     "1.21.11",
     "26.4.1"
+  ],
+  "dependencies": [
+    {
+      "project": "architectury-api",
+      "type": "required",
+      "loaders": [
+        "fabric",
+        "forge",
+        "neoforge"
+      ]
+    },
+    {
+      "project": "fabric-api",
+      "type": "required",
+      "loaders": [
+        "fabric"
+      ]
+    },
+    {
+      "project": "trinkets",
+      "type": "optional",
+      "loaders": [
+        "fabric"
+      ],
+      "game_versions": [
+        "1.20.1",
+        "1.21.1"
+      ]
+    },
+    {
+      "project": "trinkets-updated",
+      "type": "optional",
+      "loaders": [
+        "fabric"
+      ],
+      "game_versions": [
+        "1.21.11",
+        "26.4.1"
+      ]
+    },
+    {
+      "project": "curios",
+      "type": "optional",
+      "loaders": [
+        "forge",
+        "neoforge"
+      ]
+    }
   ],
   "license": {
     "id": "MIT",

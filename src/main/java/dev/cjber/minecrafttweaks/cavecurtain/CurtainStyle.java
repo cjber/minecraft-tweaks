@@ -1,5 +1,6 @@
 package dev.cjber.minecrafttweaks.cavecurtain;
 
+/** Colour and alpha maths for the curtain mesh, free of game types. */
 public final class CurtainStyle {
   private CurtainStyle() {}
 
@@ -10,6 +11,6 @@ public final class CurtainStyle {
   }
 
   public static int argb(int rgb, int opacity, float fadeFactor) {
-    return alpha(opacity, fadeFactor) << 24 | rgb & 16777215;
+    return (alpha(opacity, fadeFactor) << 24) | (rgb & 0xFFFFFF);
   }
 }

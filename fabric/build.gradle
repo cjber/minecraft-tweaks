@@ -128,12 +128,6 @@ if (commonProject != rootProject) {
     }
 }
 
-loom {
-    if (mcVersion != '26.4.1' && mcVersion != '1.20.1') {
-        accessWidenerPath = project(commonProject.path).loom.accessWidenerPath
-    }
-}
-
 // The gallery is captured on Fabric 1.21.1 only: scripts/capture.sh runs this client.
 if (mcVersion == '1.21.1') {
     sourceSets {
@@ -194,7 +188,6 @@ tasks.named('shadowJar') {
 
 if (tasks.names.contains('remapJar')) {
     tasks.named('remapJar') {
-        injectAccessWidener = true
         input = tasks.shadowJar.archiveFile
         archiveClassifier = null
         dependsOn(tasks.shadowJar)

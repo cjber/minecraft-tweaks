@@ -18,19 +18,27 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+/**
+ * Names the player behind a TNT death. No loader has a hook for the death message text, and
+ * vanilla's own "blown up by" key keeps the message translated on every client.
+ */
 @Mixin(DamageSource.class)
 abstract class DamageSourceMixin {
-   @Inject(method = "getLocalizedDeathMessage", at = @At("HEAD"), cancellable = true)
-   private void nameResponsiblePlayer(LivingEntity victim, CallbackInfoReturnable<Component> result) {
-      if (ConfigFile.get().tntWitness) {
-         DamageSource damage = (DamageSource)(Object)this;
-         Entity entity = damage.getDirectEntity();
-         if ((entity instanceof PrimedTnt || entity instanceof MinecartTNT) && damage.is(DamageTypeTags.IS_EXPLOSION)) {
-            String owner = Witness.owner(entity);
-            if (owner != null) {
-               result.setReturnValue(Component.translatable("death.attack.explosion.player", new Object[]{victim.getDisplayName(), Component.literal(owner)}));
-            }
-         }
-      }
-   }
+  @Inject(method = "getLocalizedDeathMessage", at = @At("HEAD"), cancellable = true)
+  private void nameResponsiblePlayer(
+      LivingEntity victim, CallbackInfoReturnable<Component> result) {
+    if (!ConfigFile.get().tntWitness) return;
+    DamageSource damage = (DamageSource) (Object) this;
+    Entity entity = damage.getDirectEntity();
+    if (!(entity instanceof PrimedTnt || entity instanceof MinecartTNT)
+        || !damage.is(DamageTypeTags.IS_EXPLOSION)) {
+      return;
+    }
+    String owner = Witness.owner(entity);
+    if (owner != null) {
+      result.setReturnValue(
+          Component.translatable(
+              "death.attack.explosion.player", victim.getDisplayName(), Component.literal(owner)));
+    }
+  }
 }

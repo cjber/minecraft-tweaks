@@ -9,6 +9,8 @@ import net.minecraft.world.level.block.piston.PistonMovingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 
+// Carries a pushed TNT block's placer to where it lands. No loader has an event for a piston
+// setting its moved block down, so the moving block entity's tick is wrapped.
 @Mixin(PistonMovingBlockEntity.class)
 abstract class PistonBlockEntityMixin {
   @WrapMethod(method = "tick")
@@ -20,10 +22,9 @@ abstract class PistonBlockEntityMixin {
       Operation<Void> tick) {
     String owner = Witness.blockOwner(piston);
     if (owner == null) {
-      tick.call(new Object[] {world, pos, state, piston});
+      tick.call(world, pos, state, piston);
     } else {
-      Witness.duringPlacement(
-          world, pos, owner, () -> (Void) tick.call(new Object[] {world, pos, state, piston}));
+      Witness.duringPlacement(world, pos, owner, () -> tick.call(world, pos, state, piston));
     }
   }
 
@@ -32,10 +33,9 @@ abstract class PistonBlockEntityMixin {
     PistonMovingBlockEntity piston = (PistonMovingBlockEntity) (Object) this;
     String owner = Witness.blockOwner(piston);
     if (owner == null) {
-      finish.call(new Object[0]);
+      finish.call();
     } else {
-      Witness.duringPlacement(
-          piston.getLevel(), piston.getBlockPos(), owner, () -> (Void) finish.call(new Object[0]));
+      Witness.duringPlacement(piston.getLevel(), piston.getBlockPos(), owner, () -> finish.call());
     }
   }
 }

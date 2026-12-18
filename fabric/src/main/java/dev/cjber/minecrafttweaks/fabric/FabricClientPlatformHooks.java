@@ -82,11 +82,7 @@ public final class FabricClientPlatformHooks implements ClientPlatformHooks {
                 new CurtainRenderContext(
                     minecraft.level,
                     context.levelRenderer(),
-                    //? if <26.4 {
-                    minecraft.gameRenderer.getMainCamera(),
-                    //?} else {
                     minecraft.gameRenderer.mainCamera(),
-                    //?}
                     new Matrix4f(),
                     context.poseStack(),
                     context.submitNodeCollector()));
@@ -95,16 +91,12 @@ public final class FabricClientPlatformHooks implements ClientPlatformHooks {
     *///?}
   }
 
+  //? if <1.21.11 {
   @Override
   public void onRenderAfterTranslucent(Runnable callback) {
-    //? if <1.21.11 {
     WorldRenderEvents.AFTER_TRANSLUCENT.register((WorldRenderContext context) -> callback.run());
-    //?} elif <26.4 {
-    /*WorldRenderEvents.END_MAIN.register(context -> callback.run());
-    *///?} else {
-    /*LevelRenderEvents.AFTER_TRANSLUCENT_TERRAIN.register(context -> callback.run());
-    *///?}
   }
+  //?}
 
   @Override
   public void registerGlassesRenderer() {

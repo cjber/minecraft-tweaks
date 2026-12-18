@@ -23,6 +23,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.SlotContext;
+import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 //? if <1.21.11 {
 import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.npc.WanderingTrader;
@@ -75,18 +77,33 @@ final class NeoForgeTestHooks implements TestHooks {
   }
 
   @Override
+  public boolean equipGlasses(Player player, ItemStack stack) {
+    return CuriosApi.getCuriosInventory(player)
+        .filter(
+            inventory ->
+                inventory.getStacksHandler("head").isPresent()
+                    && CuriosApi.isStackValid(new SlotContext("head", player, 0, false, true), stack))
+        .map(inventory -> put(inventory, "head", stack))
+        .orElse(false);
+  }
+
+  @Override
+  public boolean wearInWrongSlot(Player player, ItemStack stack) {
+    // The necklace slot comes from the test datapack's curios/entities/test_slots.json.
+    return CuriosApi.getCuriosInventory(player)
+        .map(inventory -> put(inventory, "necklace", stack))
+        .orElse(false);
+  }
+
+  @Override
   public void clearGlasses(Player player) {
     CuriosApi.getCuriosInventory(player)
-        .ifPresent(
-            inventory ->
-                inventory
-                    .findFirstCurio(stack -> stack.is(Glasses.TAG))
-                    .ifPresent(
-                        found -> {
-                          var context = found.slotContext();
-                          inventory.setEquippedCurio(
-                              context.identifier(), context.index(), ItemStack.EMPTY);
-                        }));
+        .ifPresent(inventory -> inventory.setEquippedCurio("head", 0, ItemStack.EMPTY));
+  }
+
+  private static boolean put(ICuriosItemHandler inventory, String slot, ItemStack stack) {
+    inventory.setEquippedCurio(slot, 0, stack.copy());
+    return inventory.findCurio(slot, 0).filter(found -> found.stack().is(stack.getItem())).isPresent();
   }
 
   @Override

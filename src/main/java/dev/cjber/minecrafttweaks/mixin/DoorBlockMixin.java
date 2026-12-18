@@ -16,21 +16,32 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /*import net.minecraft.world.InteractionHand;
 *///?}
 
+// Loader use-block events run before the door toggles and would have to reimplement the toggle;
+// following vanilla's own result keeps door sounds, game events and redstone rules intact.
 @Mixin(DoorBlock.class)
 abstract class DoorBlockMixin {
-   //? if <1.21 {
-   /*@Inject(method = "use", at = @At("RETURN"))
-   private void openPartner(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> result) {
-      if (result.getReturnValue().consumesAction()) {
-         DoubleDoors.afterUse(player, world, pos);
-      }
-   }
-   *///?} else {
-   @Inject(method = "useWithoutItem", at = @At("RETURN"))
-   private void openPartner(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> result) {
-      if (result.getReturnValue().consumesAction()) {
-         DoubleDoors.afterUse(player, world, pos);
-      }
-   }
-   //?}
+  //? if <1.21 {
+  /*@Inject(method = "use", at = @At("RETURN"))
+  private void openPartner(
+      BlockState state,
+      Level world,
+      BlockPos pos,
+      Player player,
+      InteractionHand hand,
+      BlockHitResult hit,
+      CallbackInfoReturnable<InteractionResult> result) {
+    if (result.getReturnValue().consumesAction()) DoubleDoors.afterUse(player, world, pos);
+  }
+  *///?} else {
+  @Inject(method = "useWithoutItem", at = @At("RETURN"))
+  private void openPartner(
+      BlockState state,
+      Level world,
+      BlockPos pos,
+      Player player,
+      BlockHitResult hit,
+      CallbackInfoReturnable<InteractionResult> result) {
+    if (result.getReturnValue().consumesAction()) DoubleDoors.afterUse(player, world, pos);
+  }
+  //?}
 }

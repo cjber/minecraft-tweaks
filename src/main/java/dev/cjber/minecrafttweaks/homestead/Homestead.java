@@ -18,6 +18,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.resources.ResourceLocation;
 //?} else {
 /*import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 *///?}
 //? if <26.4 {
 import net.minecraft.world.level.block.SoundType;
@@ -49,8 +50,7 @@ public final class Homestead {
                       *///?}
                       .requiresCorrectToolForDrops()
                       //? if >=1.21.11 {
-                      /*.setId(
-                          net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id("sprinkler")))
+                      /*.setId(ResourceKey.create(Registries.BLOCK, id("sprinkler")))
                       *///?}
                       .noOcclusion()));
   public static final RegistrySupplier<Block> SCARECROW =
@@ -72,8 +72,7 @@ public final class Homestead {
                       /*.pushReaction(PushReaction.POPPED)
                       *///?}
                       //? if >=1.21.11 {
-                      /*.setId(
-                          net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id("scarecrow")))
+                      /*.setId(ResourceKey.create(Registries.BLOCK, id("scarecrow")))
                       *///?}
                       .noOcclusion()));
   public static final RegistrySupplier<Item> SPRINKLER_ITEM =
@@ -85,8 +84,7 @@ public final class Homestead {
   private static Item.Properties itemProperties(String path) {
     Item.Properties properties = new Item.Properties();
     //? if >=1.21.11 {
-    /*properties.setId(
-        net.minecraft.resources.ResourceKey.create(Registries.ITEM, id(path)));
+    /*properties.setId(ResourceKey.create(Registries.ITEM, id(path)));
     *///?}
     return properties;
   }
@@ -110,17 +108,17 @@ public final class Homestead {
   public static void register() {
     BLOCKS.register();
     ITEMS.register();
-    CreativeTabRegistry.append(
-        CreativeModeTabs.FUNCTIONAL_BLOCKS,
-        SPRINKLER_ITEM,
-        SCARECROW_ITEM);
+    CreativeTabRegistry.append(CreativeModeTabs.FUNCTIONAL_BLOCKS, SPRINKLER_ITEM, SCARECROW_ITEM);
   }
 
   /** True when a switched-on sprinkler stands within reach of this farmland. */
   public static boolean waters(LevelReader world, BlockPos farmland) {
-    if (!ConfigFile.get().sprinkler) return false;
+    if (!ConfigFile.get().sprinkler) {
+      return false;
+    }
     int r = Reach.SPRINKLER_RADIUS;
-    for (BlockPos pos : BlockPos.betweenClosed(farmland.offset(-r, 0, -r), farmland.offset(r, 2, r))) {
+    for (BlockPos pos :
+        BlockPos.betweenClosed(farmland.offset(-r, 0, -r), farmland.offset(r, 2, r))) {
       if (world.getBlockState(pos).is(SPRINKLER.get())
           && Reach.sprinklerWaters(
               pos.getX() - farmland.getX(),

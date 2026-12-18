@@ -9,15 +9,14 @@ import java.util.Map;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 //? if <26.4 {
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.village.WandererTradesEvent;
 //?}
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -119,70 +118,68 @@ public final class NeoForgePlatformHooks implements PlatformHooks {
   @Override
   public boolean isWearingGlasses(Player player) {
     return CuriosApi.getCuriosInventory(player)
-        .map(inventory -> inventory.findFirstCurio(stack -> stack.is(Glasses.TAG)).isPresent())
+        .map(inventory -> inventory.findCurios("head").stream()
+            .anyMatch(found -> found.stack().is(Glasses.TAG)))
         .orElse(false);
   }
 
-  @Override
-  public boolean equipGlasses(Player player, ItemStack stack) {
-    return CuriosApi.getCuriosInventory(player)
-        .map(
-            inventory -> {
-              inventory.setEquippedCurio("head", 0, stack);
-              return true;
-            })
-        .orElse(false);
-  }
-
+  // Reads use getExistingData: getData would attach and save an empty default on every read.
   @Override
   public String getEntityOwner(Entity entity) {
-    String owner = entity.getData(OWNER.get());
-    return owner == null || owner.isEmpty() ? null : owner;
+    return entity.getExistingData(OWNER).filter(owner -> !owner.isEmpty()).orElse(null);
   }
 
   @Override
   public void setEntityOwner(Entity entity, String owner) {
-    entity.setData(OWNER.get(), owner == null ? "" : owner);
+    if (owner == null || owner.isEmpty()) {
+      entity.removeData(OWNER);
+    } else {
+      entity.setData(OWNER, owner);
+    }
   }
 
   @Override
   public String getBlockEntityOwner(BlockEntity blockEntity) {
-    String owner = blockEntity.getData(OWNER.get());
-    return owner == null || owner.isEmpty() ? null : owner;
+    return blockEntity.getExistingData(OWNER).filter(owner -> !owner.isEmpty()).orElse(null);
   }
 
   @Override
   public void setBlockEntityOwner(BlockEntity blockEntity, String owner) {
-    blockEntity.setData(OWNER.get(), owner == null ? "" : owner);
+    if (owner == null || owner.isEmpty()) {
+      blockEntity.removeData(OWNER);
+    } else {
+      blockEntity.setData(OWNER, owner);
+    }
   }
 
   @Override
   public Map<String, String> getChunkPlacers(LevelChunk chunk) {
-    Map<String, String> placers = chunk.getData(PLACERS.get());
-    return placers == null || placers.isEmpty() ? null : placers;
+    return chunk.getExistingData(PLACERS).filter(placers -> !placers.isEmpty()).orElse(null);
   }
 
+  // Chunk setData and removeData mark the chunk unsaved themselves.
   @Override
   public void setChunkPlacers(LevelChunk chunk, Map<String, String> placers) {
-    chunk.setData(PLACERS.get(), placers == null ? Map.of() : placers);
+    if (placers == null || placers.isEmpty()) {
+      chunk.removeData(PLACERS);
+    } else {
+      chunk.setData(PLACERS, placers);
+    }
   }
 
+  //? if <26.4 {
   @Override
   public void registerWanderingTrade() {
-    //? if <1.21.11 {
     NeoForge.EVENT_BUS.addListener(
         WandererTradesEvent.class,
         event ->
             event
                 .getGenericTrades()
+                //? if <1.21.11 {
                 .add((trader, random) -> Glasses.wanderingOffer()));
-    //?} elif <26.4 {
-    /*NeoForge.EVENT_BUS.addListener(
-        WandererTradesEvent.class,
-        event ->
-            event
-                .getGenericTrades()
-                .add((level, trader, random) -> Glasses.wanderingOffer()));
-    *///?}
+                //?} else {
+                /*.add((level, trader, random) -> Glasses.wanderingOffer()));
+                *///?}
   }
+  //?}
 }

@@ -30,12 +30,6 @@ architectury {
     common(platforms)
 }
 
-loom {
-    if (mcVersion != '26.4.1' && mcVersion != '1.20.1') {
-        accessWidenerPath = rootProject.file('src/main/resources/minecrafttweaks.accesswidener')
-    }
-}
-
 repositories {
     maven { url = 'https://maven.architectury.dev/' }
     maven {
@@ -83,7 +77,7 @@ tasks.named('processResources') {
 }
 
 tasks.named('jar') {
-    exclude 'assets/**', 'data/**', '*.accesswidener', '*.mixins.json'
+    exclude 'assets/**', 'data/**', '*.mixins.json'
 }
 
 if (stonecutter.current.version == '26.4.1') {
