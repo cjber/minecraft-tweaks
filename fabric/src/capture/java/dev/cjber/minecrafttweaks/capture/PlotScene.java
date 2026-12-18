@@ -3,14 +3,14 @@ package dev.cjber.minecrafttweaks.capture;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.Perspective;
-import net.minecraft.server.integrated.IntegratedServer;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The Sprinkler and Scarecrow shots. Each is a plot built beside the lead farm. Nothing is faked:
@@ -19,33 +19,35 @@ import net.minecraft.util.math.Vec3d;
  */
 final class PlotScene {
   /** The middle of the sprinkler plot, on the farmland level. */
-  static final BlockPos SPRINKLER_SITE = FarmScene.SITE.add(-12, 0, 40);
+  static final BlockPos SPRINKLER_SITE = FarmScene.SITE.offset(-12, 0, 40);
 
   /** The middle of the scarecrow plot. */
-  static final BlockPos SCARECROW_SITE = FarmScene.SITE.add(-12, 0, 72);
+  static final BlockPos SCARECROW_SITE = FarmScene.SITE.offset(-12, 0, 72);
 
   private PlotScene() {}
 
   static FreeCamera.View sprinklerView() {
     return FreeCamera.View.looking(
-        Vec3d.of(SPRINKLER_SITE).add(-3.2, 2.7, 5.2), Vec3d.of(SPRINKLER_SITE).add(1.5, 0.9, 0.4));
+        Vec3.atLowerCornerOf(SPRINKLER_SITE).add(-3.2, 2.7, 5.2),
+        Vec3.atLowerCornerOf(SPRINKLER_SITE).add(1.5, 0.9, 0.4));
   }
 
   static FreeCamera.View scarecrowView() {
     return FreeCamera.View.looking(
-        Vec3d.of(SCARECROW_SITE).add(5.4, 2.8, 4.6), Vec3d.of(SCARECROW_SITE).add(0.5, 1.1, 0.0));
+        Vec3.atLowerCornerOf(SCARECROW_SITE).add(5.4, 2.8, 4.6),
+        Vec3.atLowerCornerOf(SCARECROW_SITE).add(0.5, 1.1, 0.0));
   }
 
-  static void frame(MinecraftClient client, FreeCamera.View view, BlockPos site, int fov) {
+  static void frame(Minecraft client, FreeCamera.View view, BlockPos site, int fov) {
     FreeCamera.view = view;
-    client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
-    client.options.getFov().setValue(fov);
+    client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+    client.options.fov().set(fov);
     CaptureClient.server(client, site, "time set 23400");
   }
 
-  static void leave(MinecraftClient client) {
+  static void leave(Minecraft client) {
     FreeCamera.view = null;
-    client.options.setPerspective(Perspective.FIRST_PERSON);
+    client.options.setCameraType(CameraType.FIRST_PERSON);
     CaptureClient.server(client, FarmScene.SITE, "time set noon");
   }
 
@@ -66,7 +68,7 @@ final class PlotScene {
   }
 
   /** A fenced field of carrots on dry farmland with one sprinkler in the middle. */
-  static void buildSprinkler(MinecraftClient client) {
+  static void buildSprinkler(Minecraft client) {
     List<String> c = new ArrayList<>();
     ground(c, 5);
     c.add("fill ~-9 ~ ~-8 ~9 ~ ~8 farmland[moisture=0]");
@@ -83,31 +85,34 @@ final class PlotScene {
   }
 
   /** Runs the game's random tick on every farmland block, once, as a random tick would. */
-  static void water(MinecraftClient client) {
-    IntegratedServer server = client.getServer();
-    server.executeSync(() -> {
-      ServerWorld world = server.getOverworld();
+  static void water(Minecraft client) {
+    IntegratedServer server = client.getSingleplayerServer();
+    server.executeIfPossible(() -> {
+      ServerLevel world = server.overworld();
       for (BlockPos pos :
-          BlockPos.iterate(SPRINKLER_SITE.add(-9, 0, -8), SPRINKLER_SITE.add(9, 0, 8))) {
+          BlockPos.betweenClosed(
+              SPRINKLER_SITE.offset(-9, 0, -8), SPRINKLER_SITE.offset(9, 0, 8))) {
         BlockState state = world.getBlockState(pos);
-        if (state.isOf(Blocks.FARMLAND)) state.randomTick(world, pos.toImmutable(), world.random);
+        if (state.is(Blocks.FARMLAND)) state.randomTick(world, pos.immutable(), world.random);
       }
     });
   }
 
   /** True once the middle of the plot is wet and the corner is dry, as the caption says. */
-  static boolean watered(MinecraftClient client) {
-    return moisture(client, SPRINKLER_SITE.add(1, 0, 3)) == 7
-        && moisture(client, SPRINKLER_SITE.add(-9, 0, 8)) == 0;
+  static boolean watered(Minecraft client) {
+    return moisture(client, SPRINKLER_SITE.offset(1, 0, 3)) == 7
+        && moisture(client, SPRINKLER_SITE.offset(-9, 0, 8)) == 0;
   }
 
-  private static int moisture(MinecraftClient client, BlockPos pos) {
-    BlockState state = client.world.getBlockState(pos);
-    return state.isOf(Blocks.FARMLAND) ? state.get(net.minecraft.block.FarmlandBlock.MOISTURE) : -1;
+  private static int moisture(Minecraft client, BlockPos pos) {
+    BlockState state = client.level.getBlockState(pos);
+    return state.is(Blocks.FARMLAND)
+        ? state.getValue(net.minecraft.world.level.block.FarmBlock.MOISTURE)
+        : -1;
   }
 
   /** A field of wheat shoots with a scarecrow in it. */
-  static void buildScarecrow(MinecraftClient client) {
+  static void buildScarecrow(Minecraft client) {
     List<String> c = new ArrayList<>();
     ground(c, 9);
     c.add("fill ~-12 ~ ~-9 ~12 ~ ~9 farmland[moisture=7]");
@@ -124,25 +129,27 @@ final class PlotScene {
   }
 
   /** Runs the scarecrow's own scheduled tick, 350 times as it would run over 7000 game ticks. */
-  static void grow(MinecraftClient client) {
-    IntegratedServer server = client.getServer();
-    server.executeSync(() -> {
-      ServerWorld world = server.getOverworld();
-      BlockPos pos = SCARECROW_SITE.up();
+  static void grow(Minecraft client) {
+    IntegratedServer server = client.getSingleplayerServer();
+    server.executeIfPossible(() -> {
+      ServerLevel world = server.overworld();
+      BlockPos pos = SCARECROW_SITE.above();
       for (int i = 0; i < 350; i++) {
-        world.getBlockState(pos).scheduledTick(world, pos, world.random);
+        world.getBlockState(pos).tick(world, pos, world.random);
       }
     });
   }
 
   /** True once the wheat beside the scarecrow has grown and the far corner has not. */
-  static boolean grown(MinecraftClient client) {
-    return age(client, SCARECROW_SITE.add(2, 1, 2)) > 0
-        && age(client, SCARECROW_SITE.add(-12, 1, 9)) == 0;
+  static boolean grown(Minecraft client) {
+    return age(client, SCARECROW_SITE.offset(2, 1, 2)) > 0
+        && age(client, SCARECROW_SITE.offset(-12, 1, 9)) == 0;
   }
 
-  private static int age(MinecraftClient client, BlockPos pos) {
-    BlockState state = client.world.getBlockState(pos);
-    return state.isOf(Blocks.WHEAT) ? state.get(net.minecraft.block.CropBlock.AGE) : -1;
+  private static int age(Minecraft client, BlockPos pos) {
+    BlockState state = client.level.getBlockState(pos);
+    return state.is(Blocks.WHEAT)
+        ? state.getValue(net.minecraft.world.level.block.CropBlock.AGE)
+        : -1;
   }
 }

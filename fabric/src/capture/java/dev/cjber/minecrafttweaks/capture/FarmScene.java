@@ -3,22 +3,22 @@ package dev.cjber.minecrafttweaks.capture;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.CropBlock;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.Perspective;
-import net.minecraft.entity.ItemEntity;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.gen.feature.TreeConfiguredFeatures;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.features.TreeFeatures;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The lead image: a farm at sunset, where the player has harvested a strip three plants wide from
@@ -33,27 +33,27 @@ public final class FarmScene {
 
   /** Above the near end of the strip, looking along it to the house and the setting sun. */
   private static final FreeCamera.View VIEW =
-      new FreeCamera.View(Vec3d.of(SITE).add(3, 4.5, 4), 112, 11);
+      new FreeCamera.View(Vec3.atLowerCornerOf(SITE).add(3, 4.5, 4), 112, 11);
 
   private FarmScene() {}
 
   /** The red light just before the sun goes down. */
-  static void frame(MinecraftClient client) {
+  static void frame(Minecraft client) {
     FreeCamera.view = VIEW;
-    client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
-    client.options.getFov().setValue(62);
+    client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+    client.options.fov().set(62);
     CaptureClient.server(client, SITE, "time set 12800");
   }
 
   /** Back to the player's own eyes at noon, with nothing in their pockets. */
-  static void leave(MinecraftClient client) {
+  static void leave(Minecraft client) {
     FreeCamera.view = null;
-    client.options.setPerspective(Perspective.FIRST_PERSON);
-    client.player.getInventory().selectedSlot = 0;
+    client.options.setCameraType(CameraType.FIRST_PERSON);
+    client.player.getInventory().selected = 0;
     CaptureClient.server(client, SITE, "clear @a", "time set noon", "gamemode spectator @a");
   }
 
-  static void build(MinecraftClient client) {
+  static void build(Minecraft client) {
     List<String> c = new ArrayList<>();
     // Removes every entity but players within 60 blocks, wild animals included, so nothing
     // wanders into the strip and pushes the player off their row.
@@ -67,9 +67,12 @@ public final class FarmScene {
     yard(home);
     house(home);
     wing(home);
-    BlockPos yard = SITE.add(4, 0, -3);
+    BlockPos yard = SITE.offset(4, 0, -3);
     CaptureClient.server(client, yard, home.toArray(String[]::new));
-    if (!client.getServer().submit(() -> trees(client.getServer().getOverworld(), yard)).join()) {
+    if (!client
+        .getSingleplayerServer()
+        .submit(() -> trees(client.getSingleplayerServer().overworld(), yard))
+        .join()) {
       CaptureClient.fail(client, "a tree in the farmyard did not grow");
     }
   }
@@ -86,15 +89,15 @@ public final class FarmScene {
   }
 
   /** Wheat pops off in the dark, so sowing waits until daylight has reached the levelled field. */
-  static boolean lit(MinecraftClient client) {
-    for (BlockPos pos : BlockPos.iterate(SITE.add(-16, 1, -8), SITE.add(0, 1, 8))) {
-      if (client.world.getBaseLightLevel(pos, 0) < 15) return false;
+  static boolean lit(Minecraft client) {
+    for (BlockPos pos : BlockPos.betweenClosed(SITE.offset(-16, 1, -8), SITE.offset(0, 1, 8))) {
+      if (client.level.getRawBrightness(pos, 0) < 15) return false;
     }
     return true;
   }
 
   /** Fills the field with ripe wheat. */
-  static void sow(MinecraftClient client) {
+  static void sow(Minecraft client) {
     List<String> c = new ArrayList<>();
     c.add("kill @e[type=item]");
     c.add("fill ~-16 ~1 ~-8 ~0 ~1 ~-5 wheat[age=7]");
@@ -220,18 +223,18 @@ public final class FarmScene {
   }
 
   /** Grows the farmyard trees, and says whether every one of them grew. */
-  private static boolean trees(ServerWorld world, BlockPos site) {
+  private static boolean trees(ServerLevel world, BlockPos site) {
     var feature =
         world
-            .getRegistryManager()
-            .get(RegistryKeys.CONFIGURED_FEATURE)
-            .getOrThrow(TreeConfiguredFeatures.FANCY_OAK);
+            .registryAccess()
+            .registryOrThrow(Registries.CONFIGURED_FEATURE)
+            .getOrThrow(TreeFeatures.FANCY_OAK);
     int[][] spots = {{-31, 13}, {-38, -13}, {-36, -19}, {-26, -19}};
     for (int[] spot : spots) {
-      var random = net.minecraft.util.math.random.Random.create(31L * spot[0] + spot[1]);
-      BlockPos pos = site.add(spot[0], 1, spot[1]);
-      world.setBlockState(pos, Blocks.AIR.getDefaultState());
-      if (!feature.generate(world, world.getChunkManager().getChunkGenerator(), random, pos)) {
+      var random = net.minecraft.util.RandomSource.create(31L * spot[0] + spot[1]);
+      BlockPos pos = site.offset(spot[0], 1, spot[1]);
+      world.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+      if (!feature.place(world, world.getChunkSource().getGenerator(), random, pos)) {
         return false;
       }
     }
@@ -239,39 +242,39 @@ public final class FarmScene {
   }
 
   /** Moves the player to a row of the strip, as if walking down it. */
-  static void walk(MinecraftClient client, int row, float yaw) {
+  static void walk(Minecraft client, int row, float yaw) {
     CaptureClient.server(client, SITE, "tp @a ~%.1f ~1 ~0.5 %.0f 30".formatted(row + 0.5, yaw));
   }
 
   /** True once the client has arrived at the row: the server drops clicks sent before that. */
-  static boolean at(MinecraftClient client, int row) {
+  static boolean at(Minecraft client, int row) {
     return Math.abs(client.player.getX() - SITE.getX() - row - 0.5) < 0.1;
   }
 
   /** Right-clicks one plant of the strip through the client, as a player would. */
-  static void click(MinecraftClient client, int row, int side) {
-    client.player.setBodyYaw(client.player.getYaw());
-    BlockPos pos = SITE.add(row, 1, side);
-    BlockHitResult hit = new BlockHitResult(Vec3d.ofCenter(pos), Direction.UP, pos, false);
-    ActionResult result =
-        client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, hit);
-    if (result.shouldSwingHand()) client.player.swingHand(Hand.MAIN_HAND);
+  static void click(Minecraft client, int row, int side) {
+    client.player.setYBodyRot(client.player.getYRot());
+    BlockPos pos = SITE.offset(row, 1, side);
+    BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+    InteractionResult result =
+        client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
+    if (result.shouldSwing()) client.player.swing(InteractionHand.MAIN_HAND);
   }
 
   /** True while the harvest from the plant has just popped out of it, mid-swing. */
-  static boolean popping(MinecraftClient client, int row, int side) {
-    Box plant = new Box(SITE.add(row, 1, side)).expand(0.5, 1, 0.5);
+  static boolean popping(Minecraft client, int row, int side) {
+    AABB plant = new AABB(SITE.offset(row, 1, side)).inflate(0.5, 1, 0.5);
     return !client
-        .world
-        .getEntitiesByClass(ItemEntity.class, plant, item -> item.getItemAge() <= 3)
+        .level
+        .getEntitiesOfClass(ItemEntity.class, plant, item -> item.getAge() <= 3)
         .isEmpty();
   }
 
   /** The caption says the strip was replanted, so the capture waits here until each plant is. */
-  static boolean replanted(MinecraftClient client, int row) {
+  static boolean replanted(Minecraft client, int row) {
     for (int side = -1; side <= 1; side++) {
-      BlockState state = client.world.getBlockState(SITE.add(row, 1, side));
-      if (!state.isOf(Blocks.WHEAT) || state.get(CropBlock.AGE) != 0) return false;
+      BlockState state = client.level.getBlockState(SITE.offset(row, 1, side));
+      if (!state.is(Blocks.WHEAT) || state.getValue(CropBlock.AGE) != 0) return false;
     }
     return true;
   }

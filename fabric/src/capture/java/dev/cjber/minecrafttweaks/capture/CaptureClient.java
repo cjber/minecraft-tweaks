@@ -1,6 +1,7 @@
 package dev.cjber.minecrafttweaks.capture;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.platform.NativeImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,29 +13,28 @@ import java.util.function.Predicate;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.entity.FakePlayer;
-import net.minecraft.block.Blocks;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.DeathScreen;
-import net.minecraft.client.option.Perspective;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.tutorial.TutorialStep;
-import net.minecraft.client.util.ScreenshotRecorder;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemUsageContext;
-import net.minecraft.item.Items;
-import net.minecraft.resource.DataConfiguration;
-import net.minecraft.server.integrated.IntegratedServer;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.client.tutorial.TutorialSteps;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
-import net.minecraft.world.gen.GeneratorOptions;
-import net.minecraft.world.gen.WorldPresets;
-import net.minecraft.world.level.LevelInfo;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -56,17 +56,17 @@ public final class CaptureClient implements ClientModInitializer {
    * has one.
    */
   private record Step(
-      Predicate<MinecraftClient> ready,
-      Consumer<MinecraftClient> action,
+      Predicate<Minecraft> ready,
+      Consumer<Minecraft> action,
       int delay,
       boolean settle,
       String shot) {}
 
-  private static final Predicate<MinecraftClient> IN_WORLD =
+  private static final Predicate<Minecraft> IN_WORLD =
       client ->
-          client.getServer() != null
+          client.getSingleplayerServer() != null
               && client.player != null
-              && client.world != null
+              && client.level != null
               && client.player.isAlive();
 
   /** Spots picked for this seed, around a plains village on a hillside. */
@@ -95,7 +95,7 @@ public final class CaptureClient implements ClientModInitializer {
     return out;
   }
 
-  private static Step act(Consumer<MinecraftClient> action, int delay) {
+  private static Step act(Consumer<Minecraft> action, int delay) {
     return new Step(IN_WORLD, action, delay, false, null);
   }
 
@@ -104,7 +104,7 @@ public final class CaptureClient implements ClientModInitializer {
     return new Step(
         IN_WORLD,
         client -> {
-          client.options.getFov().setValue(fov);
+          client.options.fov().set(fov);
           server(client, site, commands);
         },
         40,
@@ -183,8 +183,8 @@ public final class CaptureClient implements ClientModInitializer {
         new Step(
             IN_WORLD,
             client -> {
-              client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
-              client.options.getFov().setValue(fov);
+              client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+              client.options.fov().set(fov);
               FreeCamera.view = view;
             },
             20,
@@ -194,9 +194,10 @@ public final class CaptureClient implements ClientModInitializer {
 
   /** Double doors at the cottage: the player clicks the right-hand door and both swing open. */
   private static void doorScene(List<Step> steps) {
-    Vec3d stand = Vec3d.of(HOUSE).add(2.6, 1, 2.8);
+    Vec3 stand = Vec3.atLowerCornerOf(HOUSE).add(2.6, 1, 2.8);
     FreeCamera.View eyes =
-        FreeCamera.View.looking(stand.add(0, 1.62, 0), Vec3d.of(HOUSE).add(1.5, 1.6, 1.5));
+        FreeCamera.View.looking(
+            stand.add(0, 1.62, 0), Vec3.atLowerCornerOf(HOUSE).add(1.5, 1.6, 1.5));
     steps.add(
         act(
             client ->
@@ -212,7 +213,7 @@ public final class CaptureClient implements ClientModInitializer {
             60));
     steps.add(
         new Step(
-            client -> IN_WORLD.test(client) && client.player.squaredDistanceTo(stand) < 0.01,
+            client -> IN_WORLD.test(client) && client.player.distanceToSqr(stand) < 0.01,
             CaptureClient::openDoor,
             5,
             false,
@@ -222,7 +223,8 @@ public final class CaptureClient implements ClientModInitializer {
         "double-doors.png",
         55,
         FreeCamera.View.looking(
-            Vec3d.of(HOUSE).add(-2.8, 2.6, 7.5), Vec3d.of(HOUSE).add(1, 2.2, 1.5)));
+            Vec3.atLowerCornerOf(HOUSE).add(-2.8, 2.6, 7.5),
+            Vec3.atLowerCornerOf(HOUSE).add(1, 2.2, 1.5)));
   }
 
   /**
@@ -245,7 +247,8 @@ public final class CaptureClient implements ClientModInitializer {
         null,
         70,
         FreeCamera.View.looking(
-            Vec3d.of(FARM).add(10.5, 3.5, 11.5), Vec3d.of(FARM).add(10.5, 0, 0.5)));
+            Vec3.atLowerCornerOf(FARM).add(10.5, 3.5, 11.5),
+            Vec3.atLowerCornerOf(FARM).add(10.5, 0, 0.5)));
     int[] start = {15, 5};
     steps.add(
         act(
@@ -256,11 +259,11 @@ public final class CaptureClient implements ClientModInitializer {
     steps.add(
         new Step(
             client -> IN_WORLD.test(client) && landed(client, start),
-            client -> client.options.forwardKey.setPressed(true),
+            client -> client.options.keyUp.setDown(true),
             6,
             false,
             "farmland.png"));
-    steps.add(act(client -> client.options.forwardKey.setPressed(false), 5));
+    steps.add(act(client -> client.options.keyUp.setDown(false), 5));
   }
 
   /** Drops the player onto one spot of a bed from five blocks up. */
@@ -275,8 +278,8 @@ public final class CaptureClient implements ClientModInitializer {
             client -> IN_WORLD.test(client) && landed(client, spot), client -> {}, 8, false, null));
   }
 
-  private static boolean landed(MinecraftClient client, int[] spot) {
-    return client.player.isOnGround()
+  private static boolean landed(Minecraft client, int[] spot) {
+    return client.player.onGround()
         && Math.abs(client.player.getX() - FARM.getX() - spot[0] - 0.5) < 0.1
         && Math.abs(client.player.getZ() - FARM.getZ() - spot[1] - 0.5) < 0.1
         && client.player.getY() < FARM.getY() + 1.5;
@@ -288,8 +291,8 @@ public final class CaptureClient implements ClientModInitializer {
         act(
             client -> {
               FreeCamera.view = null;
-              client.options.setPerspective(Perspective.FIRST_PERSON);
-              client.options.getFov().setValue(70);
+              client.options.setCameraType(CameraType.FIRST_PERSON);
+              client.options.fov().set(70);
               server(client, BLAST, "time set 12600", "tp @a ~0.5 ~1 ~3.8 180 6");
             },
             100));
@@ -297,19 +300,18 @@ public final class CaptureClient implements ClientModInitializer {
     // The dead player gives off a puff of smoke 20 ticks after dying; wait for it, then clear it
     // and the blast's smoke so neither drifts across the death screen.
     steps.add(
-        new Step(
-            client -> client.currentScreen instanceof DeathScreen, client -> {}, 40, false, null));
+        new Step(client -> client.screen instanceof DeathScreen, client -> {}, 40, false, null));
     steps.add(
         new Step(
-            client -> client.currentScreen instanceof DeathScreen,
+            client -> client.screen instanceof DeathScreen,
             // Setting the same world again clears every particle.
-            client -> client.particleManager.setWorld(client.world),
+            client -> client.particleEngine.setLevel(client.level),
             2,
             false,
             "tnt-witness.png"));
     steps.add(
         new Step(
-            client -> client.currentScreen instanceof DeathScreen,
+            client -> client.screen instanceof DeathScreen,
             CaptureClient::respawn,
             40,
             false,
@@ -322,8 +324,8 @@ public final class CaptureClient implements ClientModInitializer {
         act(
             client -> {
               FreeCamera.view = null;
-              client.options.setPerspective(Perspective.FIRST_PERSON);
-              client.player.networkHandler.sendChatCommand("cavecurtain off");
+              client.options.setCameraType(CameraType.FIRST_PERSON);
+              client.player.connection.sendCommand("cavecurtain off");
             },
             0));
     steps.add(
@@ -340,7 +342,7 @@ public final class CaptureClient implements ClientModInitializer {
     steps.add(
         new Step(
             IN_WORLD,
-            client -> client.player.networkHandler.sendChatCommand("cavecurtain on"),
+            client -> client.player.connection.sendCommand("cavecurtain on"),
             20,
             false,
             "cave-curtain.png"));
@@ -442,7 +444,7 @@ public final class CaptureClient implements ClientModInitializer {
     if (enabled) ClientTickEvents.END_CLIENT_TICK.register(CaptureClient::tick);
   }
 
-  private static void tick(MinecraftClient client) {
+  private static void tick(Minecraft client) {
     if (!enabled || done) return;
     ticks++;
     if (++totalTicks > TOTAL_TIMEOUT) {
@@ -456,7 +458,7 @@ public final class CaptureClient implements ClientModInitializer {
     if (step >= STEPS.size()) {
       LOGGER.info("Homestead Tweaks screenshots captured");
       done = true;
-      client.scheduleStop();
+      client.stop();
       return;
     }
     Step current = STEPS.get(step);
@@ -471,7 +473,7 @@ public final class CaptureClient implements ClientModInitializer {
         ticks = 0;
       }
     } else if (ticks >= current.delay()
-        && (!current.settle() || client.worldRenderer.isTerrainRenderComplete())) {
+        && (!current.settle() || client.levelRenderer.hasRenderedAllSections())) {
       if (current.shot() != null) save(client, current.shot());
       next();
     }
@@ -483,36 +485,36 @@ public final class CaptureClient implements ClientModInitializer {
     ticks = 0;
   }
 
-  private static void tickCreateWorld(MinecraftClient client) {
+  private static void tickCreateWorld(Minecraft client) {
     if (ticks == 25) {
-      client.getWindow().setWindowedSize(1600, 900);
-      client.options.hudHidden = true;
+      client.getWindow().setWindowed(1600, 900);
+      client.options.hideGui = true;
       client.options.pauseOnLostFocus = false;
-      client.options.getViewDistance().setValue(12);
-      client.options.getGamma().setValue(1.0);
+      client.options.renderDistance().set(12);
+      client.options.gamma().set(1.0);
       quiet(client);
     }
     if (!worldStarted
         && ticks > 60
-        && client.currentScreen != null
+        && client.screen != null
         && client.getOverlay() == null
-        && client.world == null) {
+        && client.level == null) {
       worldStarted = true;
       try {
         client
-            .createIntegratedServerLoader()
-            .createAndStart(
+            .createWorldOpenFlows()
+            .createFreshLevel(
                 WORLD_NAME,
-                new LevelInfo(
+                new LevelSettings(
                     "Homestead Tweaks Capture",
-                    GameMode.SURVIVAL,
+                    GameType.SURVIVAL,
                     false,
                     Difficulty.NORMAL,
                     true,
                     new GameRules(),
-                    DataConfiguration.SAFE_MODE),
-                new GeneratorOptions(SEED, true, false),
-                WorldPresets::createDemoOptions,
+                    WorldDataConfiguration.DEFAULT),
+                new WorldOptions(SEED, true, false),
+                WorldPresets::createNormalWorldDimensions,
                 null);
       } catch (RuntimeException exception) {
         fail(client, "Could not create the capture world: " + exception);
@@ -522,12 +524,12 @@ public final class CaptureClient implements ClientModInitializer {
     }
   }
 
-  private static void prepare(MinecraftClient client) {
+  private static void prepare(Minecraft client) {
     client.setScreen(null);
     quiet(client);
     server(
         client,
-        BlockPos.ORIGIN,
+        BlockPos.ZERO,
         "gamerule doDaylightCycle false",
         "gamerule doWeatherCycle false",
         "gamerule doMobSpawning false",
@@ -541,7 +543,7 @@ public final class CaptureClient implements ClientModInitializer {
   }
 
   /** Two matching carrot beds beside a path. The site is the ground under the left bed's corner. */
-  private static void buildFarm(MinecraftClient client) {
+  private static void buildFarm(Minecraft client) {
     server(
         client,
         FARM,
@@ -580,7 +582,7 @@ public final class CaptureClient implements ClientModInitializer {
   /**
    * A timber cottage. The site is the ground under the doorway's left side; the front faces south.
    */
-  private static void buildHouse(MinecraftClient client) {
+  private static void buildHouse(Minecraft client) {
     server(
         client,
         HOUSE,
@@ -650,29 +652,29 @@ public final class CaptureClient implements ClientModInitializer {
         "setblock ~-2 ~1 ~2 oxeye_daisy");
   }
 
-  private static void openDoor(MinecraftClient client) {
-    BlockPos pos = HOUSE.add(1, 1, 1);
+  private static void openDoor(Minecraft client) {
+    BlockPos pos = HOUSE.offset(1, 1, 1);
     BlockHitResult hit =
-        new BlockHitResult(Vec3d.ofCenter(pos).add(0, 0, -0.3), Direction.SOUTH, pos, false);
-    client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, hit);
+        new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0, -0.3), Direction.SOUTH, pos, false);
+    client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
   }
 
   /**
    * The caption compares the beds, so the capture fails unless every switched-off landing trampled
    * its block and the right bed is whole.
    */
-  private static void checkFarmland(MinecraftClient client) {
+  private static void checkFarmland(Minecraft client) {
     for (int[] spot : OFF_LANDINGS) {
-      BlockPos pos = FARM.add(spot[0], 0, spot[1]);
-      if (!client.world.getBlockState(pos).isOf(Blocks.DIRT)) {
+      BlockPos pos = FARM.offset(spot[0], 0, spot[1]);
+      if (!client.level.getBlockState(pos).is(Blocks.DIRT)) {
         fail(client, "the landing at " + pos + " with protection off did not trample it");
         return;
       }
     }
-    for (BlockPos pos : BlockPos.iterate(FARM.add(13, 0, 0), FARM.add(17, 0, 6))) {
+    for (BlockPos pos : BlockPos.betweenClosed(FARM.offset(13, 0, 0), FARM.offset(17, 0, 6))) {
       if (pos.getZ() == FARM.getZ() + 3) continue;
-      if (!client.world.getBlockState(pos).isOf(Blocks.FARMLAND)
-          || !client.world.getBlockState(pos.up()).isOf(Blocks.CARROTS)) {
+      if (!client.level.getBlockState(pos).is(Blocks.FARMLAND)
+          || !client.level.getBlockState(pos.above()).is(Blocks.CARROTS)) {
         fail(client, "the landing with protection on changed the bed at " + pos);
         return;
       }
@@ -683,67 +685,74 @@ public final class CaptureClient implements ClientModInitializer {
    * Another player places TNT beside a redstone block, which primes it at once. Ember stands close
    * with half a heart, so the blast leaves the death screen naming the builder.
    */
-  private static void placeTnt(MinecraftClient client) {
-    IntegratedServer server = client.getServer();
-    server.executeSync(() -> {
+  private static void placeTnt(Minecraft client) {
+    IntegratedServer server = client.getSingleplayerServer();
+    server.executeIfPossible(() -> {
       run(server, BLAST, "setblock ~-1 ~1 ~ redstone_block", "setblock ~ ~1 ~ air");
-      server.getPlayerManager().getPlayerList().get(0).setHealth(1.0F);
+      server.getPlayerList().getPlayers().get(0).setHealth(1.0F);
       FakePlayer builder =
-          FakePlayer.get(server.getOverworld(), new GameProfile(UUID.randomUUID(), "Builder"));
-      builder.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.TNT));
+          FakePlayer.get(server.overworld(), new GameProfile(UUID.randomUUID(), "Builder"));
+      builder.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TNT));
       BlockHitResult hit =
-          new BlockHitResult(Vec3d.ofCenter(BLAST, 1.0), Direction.UP, BLAST, false);
+          new BlockHitResult(Vec3.upFromBottomCenterOf(BLAST, 1.0), Direction.UP, BLAST, false);
       var used =
-          builder.getMainHandStack().useOnBlock(new ItemUsageContext(builder, Hand.MAIN_HAND, hit));
-      if (!used.isAccepted()) {
+          builder
+              .getMainHandItem()
+              .useOn(new UseOnContext(builder, InteractionHand.MAIN_HAND, hit));
+      if (!used.consumesAction()) {
         LOGGER.error(
             "Capture failed: TNT was not placed, {} on {}",
             used,
-            server.getOverworld().getBlockState(BLAST));
+            server.overworld().getBlockState(BLAST));
       }
     });
   }
 
-  private static void respawn(MinecraftClient client) {
-    client.player.requestRespawn();
+  private static void respawn(Minecraft client) {
+    client.player.respawn();
     client.setScreen(null);
   }
 
-  private static void quiet(MinecraftClient client) {
-    client.options.tutorialStep = TutorialStep.NONE;
-    client.getTutorialManager().setStep(TutorialStep.NONE);
-    client.getToastManager().clear();
-    if (client.inGameHud != null) client.inGameHud.getChatHud().clear(true);
+  private static void quiet(Minecraft client) {
+    client.options.tutorialStep = TutorialSteps.NONE;
+    client.getTutorial().setStep(TutorialSteps.NONE);
+    client.getToasts().clear();
+    if (client.gui != null) client.gui.getChat().clearMessages(true);
   }
 
-  static void server(MinecraftClient client, BlockPos site, String... commands) {
-    IntegratedServer server = client.getServer();
-    server.executeSync(() -> run(server, site, commands));
+  static void server(Minecraft client, BlockPos site, String... commands) {
+    IntegratedServer server = client.getSingleplayerServer();
+    server.executeIfPossible(() -> run(server, site, commands));
   }
 
   /** Runs each command as an operator standing on the site, so "~" coordinates count from it. */
   private static void run(IntegratedServer server, BlockPos site, String... commands) {
-    var source = server.getCommandSource().withLevel(4).withSilent().withPosition(Vec3d.of(site));
+    var source =
+        server
+            .createCommandSourceStack()
+            .withPermission(4)
+            .withSuppressedOutput()
+            .withPosition(Vec3.atLowerCornerOf(site));
     for (String command : commands) {
-      var parsed = server.getCommandManager().getDispatcher().parse(command, source);
+      var parsed = server.getCommands().getDispatcher().parse(command, source);
       if (!parsed.getExceptions().isEmpty() || parsed.getReader().canRead()) {
         LOGGER.error("Capture failed: could not parse command {}", command);
         continue;
       }
-      server.getCommandManager().execute(parsed, command);
+      server.getCommands().performCommand(parsed, command);
     }
   }
 
   /** Saves the frame, and fails the capture if it is too small, nearly black or one flat colour. */
-  private static void save(MinecraftClient client, String filename) {
-    Path path = client.runDirectory.toPath().resolve("screenshots").resolve(filename);
-    try (NativeImage image = ScreenshotRecorder.takeScreenshot(client.getFramebuffer())) {
+  private static void save(Minecraft client, String filename) {
+    Path path = client.gameDirectory.toPath().resolve("screenshots").resolve(filename);
+    try (NativeImage image = Screenshot.takeScreenshot(client.getMainRenderTarget())) {
       double sum = 0;
       double squares = 0;
       int count = 0;
       for (int y = 0; y < image.getHeight(); y += 4) {
         for (int x = 0; x < image.getWidth(); x += 4) {
-          int color = image.getColor(x, y);
+          int color = image.getPixelRGBA(x, y);
           double light = ((color & 255) + (color >> 8 & 255) + (color >> 16 & 255)) / 3.0;
           sum += light;
           squares += light * light;
@@ -762,16 +771,16 @@ public final class CaptureClient implements ClientModInitializer {
             spread);
       }
       Files.createDirectories(path.getParent());
-      image.writeTo(path);
+      image.writeToFile(path);
       LOGGER.info("Captured {}", filename);
     } catch (IOException exception) {
       LOGGER.error("Capture failed: could not write {}", path, exception);
     }
   }
 
-  static void fail(MinecraftClient client, String message) {
+  static void fail(Minecraft client, String message) {
     LOGGER.error("Capture failed: {}", message);
     done = true;
-    client.scheduleStop();
+    client.stop();
   }
 }

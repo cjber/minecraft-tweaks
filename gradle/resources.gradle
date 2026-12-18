@@ -275,13 +275,17 @@ tasks.named('processResources') {
             }
         }
 
-        // Mixin compatibility levels for Java 17.
+        // Mixin compatibility levels for Java 17, and the Cave Curtain accessors only 1.20.1 has.
         if (mc == '1.20.1') {
             mapFiles('') { File file ->
                 if (file.name.endsWith('.mixins.json')) {
                     file.setText(file.getText('UTF-8').replace('"JAVA_21"', '"JAVA_17"'), 'UTF-8')
                 }
             }
+            def mixins = dest.resolve('minecrafttweaks.mixins.json').toFile()
+            def config = readJson(mixins)
+            config.client = ['LevelRendererAccess', 'RenderChunkInfoAccess']
+            writeJson(mixins, config)
         }
     }
 }

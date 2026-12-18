@@ -127,7 +127,7 @@ public final class Glasses {
     //? if >=1.21 {
     CRITERIA.register();
     //?} else {
-    /*registerCriterion();
+    /*net.minecraft.advancements.CriteriaTriggers.register(CURED_BLINDNESS);
     *///?}
     UnaidedSight.register();
     CreativeTabRegistry.append(
@@ -141,20 +141,6 @@ public final class Glasses {
     PlatformHooks.get().registerWanderingTrade();
     registerLoot();
   }
-
-  //? if <1.21 {
-  /*private static void registerCriterion() {
-    try {
-      java.lang.reflect.Method register =
-          net.minecraft.advancements.CriteriaTriggers.class.getDeclaredMethod(
-              "register", CriterionTrigger.class);
-      register.setAccessible(true);
-      register.invoke(null, CURED_BLINDNESS);
-    } catch (ReflectiveOperationException e) {
-      throw new IllegalStateException("Could not register cured_blindness", e);
-    }
-  }
-  *///?}
 
   public static net.minecraft.world.item.trading.MerchantOffer wanderingOffer() {
     //? if <1.21 {

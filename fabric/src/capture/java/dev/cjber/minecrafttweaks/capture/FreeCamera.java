@@ -1,14 +1,14 @@
 package dev.cjber.minecrafttweaks.capture;
 
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.Vec3;
 
 /** A camera placed by a scene, so a shot can show the client's own player from outside. */
 public final class FreeCamera {
   /** Where the camera stands and the way it looks. */
-  public record View(Vec3d pos, float yaw, float pitch) {
+  public record View(Vec3 pos, float yaw, float pitch) {
     /** The view from {@code from} towards {@code at}. */
-    static View looking(Vec3d from, Vec3d at) {
-      Vec3d to = at.subtract(from);
+    static View looking(Vec3 from, Vec3 at) {
+      Vec3 to = at.subtract(from);
       return new View(
           from,
           (float) Math.toDegrees(Math.atan2(-to.x, to.z)),

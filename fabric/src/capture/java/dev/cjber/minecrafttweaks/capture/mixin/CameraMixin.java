@@ -1,10 +1,10 @@
 package dev.cjber.minecrafttweaks.capture.mixin;
 
 import dev.cjber.minecrafttweaks.capture.FreeCamera;
-import net.minecraft.client.render.Camera;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.BlockView;
+import net.minecraft.client.Camera;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,14 +19,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Camera.class)
 abstract class CameraMixin {
   @Shadow
-  protected abstract void setPos(Vec3d pos);
+  protected abstract void setPos(Vec3 pos);
 
   @Shadow
   protected abstract void setRotation(float yaw, float pitch);
 
   @Inject(method = "update", at = @At("TAIL"))
   private void minecrafttweaks$frameScene(
-      BlockView area,
+      BlockGetter area,
       Entity focusedEntity,
       boolean thirdPerson,
       boolean inverseView,

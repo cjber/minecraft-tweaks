@@ -71,11 +71,6 @@ import org.joml.Matrix4f;
 public final class CaveCurtainClient {
   private static final Direction[] SIDES = Direction.values();
   private static final CurtainFade FADE = new CurtainFade();
-  //? if <1.21 {
-  /*private static final java.lang.reflect.Field LEGACY_SECTIONS = legacyField(LevelRenderer.class, "renderChunksInFrustum");
-  private static final java.lang.reflect.Field LEGACY_CHUNK =
-      legacyField(legacyClass("net.minecraft.client.renderer.LevelRenderer$RenderChunkInfo"), "chunk");
-  *///?}
 
   private static KeyMapping toggleKey;
   //? if <1.21.11 {
@@ -483,24 +478,17 @@ public final class CaveCurtainClient {
           sink.vertex(leftX, high, y1 == y2 ? farZ : nearZ, color);
         };
     //? if <1.21 {
-    /*ObjectListIterator<?> mesh;
-    try {
-      mesh = ((it.unimi.dsi.fastutil.objects.ObjectArrayList<?>) LEGACY_SECTIONS.get(renderer)).iterator();
-    } catch (IllegalAccessException e) {
-      throw new IllegalStateException(e);
-    }
+    /*ObjectListIterator<?> mesh =
+        ((dev.cjber.minecrafttweaks.mixin.LevelRendererAccess) renderer)
+            .minecrafttweaks$renderChunksInFrustum()
+            .iterator();
     *///?} else {
     ObjectListIterator<?> mesh = renderer.visibleSections.iterator();
     //?}
     while (mesh.hasNext()) {
       Object raw = mesh.next();
       //? if <1.21 {
-      /*Object section;
-      try {
-        section = LEGACY_CHUNK.get(raw);
-      } catch (IllegalAccessException e) {
-        throw new IllegalStateException(e);
-      }
+      /*Object section = ((dev.cjber.minecrafttweaks.mixin.RenderChunkInfoAccess) raw).minecrafttweaks$chunk();
       *///?} else {
       Object section = raw;
       //?}
@@ -620,24 +608,4 @@ public final class CaveCurtainClient {
     return ChunkTrackingView.isInViewDistance(eyeX, eyeZ, distance, x, z);
     //?}
   }
-
-  //? if <1.21 {
-  /*private static Class<?> legacyClass(String name) {
-    try {
-      return Class.forName(name);
-    } catch (ClassNotFoundException e) {
-      throw new ExceptionInInitializerError(e);
-    }
-  }
-
-  private static java.lang.reflect.Field legacyField(Class<?> owner, String name) {
-    try {
-      java.lang.reflect.Field field = owner.getDeclaredField(name);
-      field.setAccessible(true);
-      return field;
-    } catch (ReflectiveOperationException e) {
-      throw new ExceptionInInitializerError(e);
-    }
-  }
-  *///?}
 }
