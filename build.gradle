@@ -1,6 +1,28 @@
 plugins {
-    id 'fabric-loom' version "${loom_version}"
-    id 'com.diffplug.spotless' version '8.12.0'
+    id 'dev.architectury.loom'
+    id 'architectury-plugin'
+}
+
+def mcVersion = stonecutter.current.version
+if (mcVersion == '26.4.1') {
+    project.extensions.extraProperties.set('fabric.loom.disableObfuscation', 'true')
+}
+def modVersion = rootProject.property('mod_version')
+def javaVersion = Integer.parseInt(property('java_version').toString())
+def platforms = mcVersion == '1.20.1' ? ['fabric', 'forge'] : ['fabric', 'neoforge']
+
+version = "${modVersion}+${mcVersion}"
+group = rootProject.property('group') + '.common'
+base { archivesName = 'minecraft-tweaks-common' }
+
+architectury {
+    common(platforms)
+}
+
+loom {
+    if (mcVersion != '26.4.1') {
+        accessWidenerPath = rootProject.file('src/main/resources/minecrafttweaks.accesswidener')
+    }
 }
 
 repositories {
@@ -10,92 +32,41 @@ repositories {
     }
     maven {
         url = 'https://maven.ladysnake.org/releases'
-        content { includeGroup 'org.ladysnake.cardinal-components-api' }
-    }
-}
-
-version = project.mod_version
-base { archivesName = 'minecraft-tweaks' }
-
-loom {
-    splitEnvironmentSourceSets()
-    accessWidenerPath = file("src/main/resources/minecrafttweaks.accesswidener")
-    mods {
-        minecrafttweaks {
-            sourceSet sourceSets.main
-            sourceSet sourceSets.client
+        content {
+            includeGroup 'org.ladysnake.cardinal-components-api'
+            includeGroup 'dev.onyxstudios.cardinal-components-api'
         }
-    }
-}
-
-// Test-only client mod that builds the screenshot scenes. It is never packed into the release jar.
-sourceSets {
-    capture {
-        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
-        compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
-        runtimeClasspath += output + compileClasspath + sourceSets.main.runtimeClasspath
-        runtimeClasspath += sourceSets.client.runtimeClasspath
-    }
-}
-
-loom {
-    mods {
-        minecrafttweaks_capture {
-            sourceSet sourceSets.capture
-        }
-    }
-    runs {
-        captureClient {
-            client()
-            name 'Homestead Tweaks Capture Client'
-            source sourceSets.capture
-            runDir 'run'
-            programArgs '--username', 'Ember'
-        }
-    }
-}
-
-fabricApi {
-    configureTests {
-        createSourceSet = true
-        modId = 'minecrafttweaks-test'
-        enableGameTests = true
-        enableClientGameTests = false
-        eula = true
     }
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings "net.fabricmc:yarn:${yarn_mappings}:v2"
-    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
-    // Glasses need Trinkets for the face slot; every other tweak runs without it.
-    modImplementation "dev.emi:trinkets:${trinkets_version}"
+    minecraft "com.mojang:minecraft:${mcVersion}"
+    if (property('yarn_build')) {
+        mappings "net.fabricmc:yarn:${mcVersion}+build.${property('yarn_build')}:v2"
+    }
+    if (mcVersion == '26.4.1') {
+        implementation "net.fabricmc:fabric-loader:${property('fabric_loader')}"
+        compileOnly "net.fabricmc.fabric-api:fabric-api:${property('fabric_api')}"
+    } else {
+        modImplementation "net.fabricmc:fabric-loader:${property('fabric_loader')}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${property('fabric_api')}"
+        if (property('trinkets')) {
+            modImplementation "dev.emi:trinkets:${property('trinkets')}"
+        }
+    }
     testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
 }
 
-processResources {
-    from("media/icon-400.png") { into "assets/minecrafttweaks"; rename { "icon.png" } }
-    inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') { expand version: project.version }
-}
-
 tasks.withType(JavaCompile).configureEach {
-    options.release = 21
+    options.release = javaVersion
     options.compilerArgs += ['-Xlint:all,-classfile,-processing', '-Werror']
 }
 
-test {
+tasks.named('test') {
     useJUnitPlatform()
 }
 
-jar { from('LICENSE') { rename { 'LICENSE_minecraft-tweaks' } } }
-
-spotless {
-    java {
-        target 'src/*/java/**/*.java'
-        googleJavaFormat('2.0.0')
-    }
+tasks.named('processResources') {
+    filesMatching('fabric.mod.json') { expand version: project.version }
 }

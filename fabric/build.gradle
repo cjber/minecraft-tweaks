@@ -1,0 +1,119 @@
+plugins {
+    id 'dev.architectury.loom'
+    id 'architectury-plugin'
+    id 'com.gradleup.shadow' version '9.3.0'
+}
+
+def commonNode = stonecutter.node.sibling('')
+def commonProject = commonNode.project
+println "FABRIC ${project.path} commonNode=${commonNode} commonProject=${commonProject.path} props=${commonProject.findProperty('yarn_build')}"
+def versionProp = { String key -> commonProject.findProperty(key) ?: findProperty(key) }
+def mcVersion = stonecutter.current.version
+if (mcVersion == '26.4.1') {
+    project.extensions.extraProperties.set('fabric.loom.disableObfuscation', 'true')
+}
+def modVersion = rootProject.property('mod_version')
+def javaVersion = Integer.parseInt(versionProp('java_version').toString())
+def loader = property('loom.platform').toString()
+
+version = "${modVersion}+${mcVersion}"
+group = rootProject.property('group') + '.fabric'
+base { archivesName = "minecraft-tweaks-${loader}" }
+
+architectury {
+    platformSetupLoomIde()
+    fabric()
+}
+
+configurations {
+    commonBundle {
+        canBeConsumed = false
+        canBeResolved = true
+    }
+    shadowBundle {
+        canBeConsumed = false
+        canBeResolved = true
+    }
+    compileClasspath.extendsFrom commonBundle
+    runtimeClasspath.extendsFrom commonBundle
+    developmentFabric.extendsFrom commonBundle
+}
+
+repositories {
+    maven {
+        url = 'https://maven.terraformersmc.com/'
+        content { includeGroup 'dev.emi' }
+    }
+    maven {
+        url = 'https://maven.ladysnake.org/releases'
+        content {
+            includeGroup 'org.ladysnake.cardinal-components-api'
+            includeGroup 'dev.onyxstudios.cardinal-components-api'
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mcVersion}"
+    if (versionProp('yarn_build')) {
+        mappings "net.fabricmc:yarn:${mcVersion}+build.${versionProp('yarn_build')}:v2"
+    }
+    if (mcVersion == '26.4.1') {
+        implementation "net.fabricmc:fabric-loader:${versionProp('fabric_loader')}"
+        implementation "net.fabricmc.fabric-api:fabric-api:${versionProp('fabric_api')}"
+    } else {
+        modImplementation "net.fabricmc:fabric-loader:${versionProp('fabric_loader')}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${versionProp('fabric_api')}"
+        if (versionProp('trinkets')) {
+            modImplementation "dev.emi:trinkets:${versionProp('trinkets')}"
+        }
+    }
+
+    commonBundle project(path: commonProject.path, configuration: 'namedElements')
+    shadowBundle project(path: commonProject.path, configuration: 'transformProductionFabric')
+}
+
+loom {
+    if (mcVersion != '26.4.1') {
+        accessWidenerPath = project(commonProject.path).loom.accessWidenerPath
+    }
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.toVersion(javaVersion)
+    targetCompatibility = JavaVersion.toVersion(javaVersion)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = javaVersion
+    options.compilerArgs += ['-Xlint:all,-classfile,-processing', '-Werror']
+}
+
+tasks.named('processResources') {
+    from(rootProject.file('media/icon-400.png')) {
+        into 'assets/minecrafttweaks'
+        rename { 'icon.png' }
+    }
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+}
+
+tasks.named('shadowJar') {
+    configurations = [project.configurations.shadowBundle]
+    archiveClassifier = 'dev-shadow'
+    exclude 'architectury.common.json'
+}
+
+if (tasks.names.contains('remapJar')) {
+    tasks.named('remapJar') {
+        injectAccessWidener = true
+        input = tasks.shadowJar.archiveFile
+        archiveClassifier = null
+        dependsOn(tasks.shadowJar)
+    }
+}
+
+tasks.named('jar') {
+    archiveClassifier = 'dev'
+}
