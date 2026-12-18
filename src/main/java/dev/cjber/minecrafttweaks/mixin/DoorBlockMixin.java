@@ -12,13 +12,25 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+//? if <1.21 {
+/*import net.minecraft.world.InteractionHand;
+*///?}
 
 @Mixin(DoorBlock.class)
 abstract class DoorBlockMixin {
-   @Inject(method = "useWithoutItem", at = @At("RETURN"))
-   private void openPartner(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> result) {
-      if (((InteractionResult)result.getReturnValue()).consumesAction()) {
+   //? if <1.21 {
+   /*@Inject(method = "use", at = @At("RETURN"))
+   private void openPartner(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> result) {
+      if (result.getReturnValue().consumesAction()) {
          DoubleDoors.afterUse(player, world, pos);
       }
    }
+   *///?} else {
+   @Inject(method = "useWithoutItem", at = @At("RETURN"))
+   private void openPartner(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> result) {
+      if (result.getReturnValue().consumesAction()) {
+         DoubleDoors.afterUse(player, world, pos);
+      }
+   }
+   //?}
 }

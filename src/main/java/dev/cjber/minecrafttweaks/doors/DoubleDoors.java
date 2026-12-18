@@ -20,7 +20,7 @@ public final class DoubleDoors {
    }
 
    public static void afterUse(Player player, Level world, BlockPos pos) {
-      if (!world.isClientSide && !player.isShiftKeyDown() && ConfigFile.get().doubleDoors) {
+      if (!world.isClientSide() && !player.isShiftKeyDown() && ConfigFile.get().doubleDoors) {
          BlockState door = world.getBlockState(pos);
          if (door.getBlock() instanceof DoorBlock) {
             BlockPos otherPos = partner(pos, door);

@@ -26,7 +26,13 @@ public final class CaveBoundary {
 
       for (int y = eye.getY() + 1; y <= top; y++) {
          block.setY(y);
-         if (chunk.getBlockState(block).isSolidRender(world, block)) {
+         if (
+            //? if <1.21.11 {
+            chunk.getBlockState(block).isSolidRender(world, block)
+            //?} else {
+            /*chunk.getBlockState(block).isSolidRender()
+            *///?}
+         ) {
             return true;
          }
       }
@@ -42,7 +48,7 @@ public final class CaveBoundary {
          case SOUTH -> CurtainGeometry.Side.SOUTH;
          case WEST -> CurtainGeometry.Side.WEST;
          case EAST -> CurtainGeometry.Side.EAST;
-         default -> throw new MatchException(null, null);
+         default -> throw new IllegalArgumentException("Unknown side " + side);
       };
    }
 

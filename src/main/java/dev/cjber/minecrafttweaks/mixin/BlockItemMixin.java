@@ -13,11 +13,11 @@ import org.spongepowered.asm.mixin.Mixin;
 abstract class BlockItemMixin {
    @WrapMethod(method = "placeBlock(Lnet/minecraft/world/item/context/BlockPlaceContext;Lnet/minecraft/world/level/block/state/BlockState;)Z")
    private boolean withPlacer(BlockPlaceContext context, BlockState state, Operation<Boolean> place) {
-      return state.is(Blocks.TNT) && !context.getLevel().isClientSide && context.getPlayer() != null
+      return state.is(Blocks.TNT) && !context.getLevel().isClientSide() && context.getPlayer() != null
          ? Witness.duringPlacement(
             context.getLevel(),
             context.getClickedPos(),
-            context.getPlayer().getGameProfile().getName(),
+            Witness.playerName(context.getPlayer()),
             () -> (Boolean)place.call(new Object[]{context, state})
          )
          : (Boolean)place.call(new Object[]{context, state});

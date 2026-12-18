@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class PlayerSightMixin {
    @Inject(method = "createAttributes", at = @At("RETURN"))
    private static void addSight(CallbackInfoReturnable<Builder> result) {
-      ((Builder)result.getReturnValue()).add(UnaidedSight.ATTRIBUTE);
+      result.setReturnValue(UnaidedSight.addAttribute((Builder)result.getReturnValue()));
    }
 
    @Inject(method = "tick", at = @At("TAIL"))

@@ -3,7 +3,11 @@ package dev.cjber.minecrafttweaks.mixin;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.cjber.minecrafttweaks.tntwitness.Witness;
 import net.minecraft.world.entity.Entity;
+//? if <1.21.11 {
 import net.minecraft.world.entity.vehicle.MinecartTNT;
+//?} else {
+/*import net.minecraft.world.entity.vehicle.minecart.MinecartTNT;
+*///?}
 import net.minecraft.world.item.MinecartItem;
 import net.minecraft.world.item.context.UseOnContext;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,7 +22,7 @@ abstract class MinecartItemMixin {
    )
    private Entity rememberPlacer(Entity entity, @Local(argsOnly = true) UseOnContext context) {
       if (entity instanceof MinecartTNT && context.getPlayer() != null) {
-         Witness.setOwner(entity, context.getPlayer().getGameProfile().getName());
+         Witness.setOwner(entity, Witness.playerName(context.getPlayer()));
       }
 
       return entity;

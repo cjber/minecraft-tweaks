@@ -17,7 +17,7 @@ final class TweaksCommand {
       LiteralArgumentBuilder<CommandSourceStack> root = (LiteralArgumentBuilder<CommandSourceStack>)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(
                      "tweaks"
                   )
-                  .requires(source -> source.hasPermission(2)))
+                  .requires(TweaksCommand::canUse))
                .executes(TweaksCommand::status))
             .then(Commands.literal("status").executes(TweaksCommand::status)))
          .then(Commands.literal("reload").executes(context -> {
@@ -41,6 +41,14 @@ final class TweaksCommand {
       ConfigFile.save();
       ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal(label(feature) + (enabled ? " on" : " off")), true);
       return 1;
+   }
+
+   private static boolean canUse(CommandSourceStack source) {
+      //? if <1.21.11 {
+      return source.hasPermission(2);
+      //?} else {
+      /*return source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER);
+      *///?}
    }
 
    private static int status(CommandContext<CommandSourceStack> context) {

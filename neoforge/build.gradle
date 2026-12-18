@@ -65,8 +65,13 @@ dependencies {
         }
     }
 
-    commonBundle project(path: commonProject.path, configuration: 'namedElements')
-    shadowBundle project(path: commonProject.path, configuration: 'transformProductionNeoForge')
+    if (mcVersion == '26.4.1') {
+        commonBundle project(path: commonProject.path)
+        shadowBundle project(path: commonProject.path)
+    } else {
+        commonBundle project(path: commonProject.path, configuration: 'namedElements')
+        shadowBundle project(path: commonProject.path, configuration: 'transformProductionNeoForge')
+    }
 }
 
 loom {

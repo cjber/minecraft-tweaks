@@ -6,7 +6,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import com.mojang.authlib.GameProfile;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -76,5 +78,17 @@ public final class Witness {
 
   public static void setBlockOwner(BlockEntity blockEntity, String owner) {
     PlatformHooks.get().setBlockEntityOwner(blockEntity, owner);
+  }
+
+  public static String playerName(Player player) {
+    return profileName(player.getGameProfile());
+  }
+
+  public static String profileName(GameProfile profile) {
+    //? if <1.21.11 {
+    return profile.getName();
+    //?} else {
+    /*return profile.name();
+    *///?}
   }
 }

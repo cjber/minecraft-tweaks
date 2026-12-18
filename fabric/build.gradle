@@ -41,6 +41,10 @@ configurations {
 repositories {
     maven { url = 'https://maven.architectury.dev/' }
     maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    maven {
         url = 'https://maven.terraformersmc.com/'
         content { includeGroup 'dev.emi' }
     }
@@ -62,17 +66,31 @@ dependencies {
         implementation "net.fabricmc:fabric-loader:${versionProp('fabric_loader')}"
         implementation "net.fabricmc.fabric-api:fabric-api:${versionProp('fabric_api')}"
         implementation "dev.architectury:architectury-fabric:${versionProp('architectury_version')}"
+        if (versionProp('trinkets')) {
+            implementation "maven.modrinth:trinkets-updated:${versionProp('trinkets')}"
+        }
     } else {
         modImplementation "net.fabricmc:fabric-loader:${versionProp('fabric_loader')}"
         modImplementation "net.fabricmc.fabric-api:fabric-api:${versionProp('fabric_api')}"
         modApi "dev.architectury:architectury-fabric:${versionProp('architectury_version')}"
         if (versionProp('trinkets')) {
-            modImplementation "dev.emi:trinkets:${versionProp('trinkets')}"
+            if (mcVersion == '1.21.11') {
+                modImplementation "maven.modrinth:trinkets-updated:${versionProp('trinkets')}"
+                modImplementation "org.ladysnake.cardinal-components-api:cardinal-components-base:7.3.0"
+                modImplementation "org.ladysnake.cardinal-components-api:cardinal-components-entity:7.3.0"
+            } else {
+                modImplementation "dev.emi:trinkets:${versionProp('trinkets')}"
+            }
         }
     }
 
-    commonBundle project(path: commonProject.path, configuration: 'namedElements')
-    shadowBundle project(path: commonProject.path, configuration: 'transformProductionFabric')
+    if (mcVersion == '26.4.1') {
+        commonBundle project(path: commonProject.path)
+        shadowBundle project(path: commonProject.path)
+    } else {
+        commonBundle project(path: commonProject.path, configuration: 'namedElements')
+        shadowBundle project(path: commonProject.path, configuration: 'transformProductionFabric')
+    }
 }
 
 loom {

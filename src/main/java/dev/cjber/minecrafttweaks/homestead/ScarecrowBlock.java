@@ -1,6 +1,8 @@
 package dev.cjber.minecrafttweaks.homestead;
 
+//? if >=1.21 && <26.4 {
 import com.mojang.serialization.MapCodec;
+//?}
 import dev.cjber.minecrafttweaks.config.ConfigFile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,8 +22,11 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+@SuppressWarnings("deprecation")
 public final class ScarecrowBlock extends HorizontalDirectionalBlock {
+   //? if >=1.21 && <26.4 {
    public static final MapCodec<ScarecrowBlock> CODEC = simpleCodec(ScarecrowBlock::new);
+   //?}
    static final int PERIOD = 20;
    static final int ODDS = 10;
    private static final VoxelShape SHAPE = Shapes.or(
@@ -33,11 +38,13 @@ public final class ScarecrowBlock extends HorizontalDirectionalBlock {
       this.registerDefaultState((BlockState)((BlockState)this.getStateDefinition().any()).setValue(FACING, Direction.NORTH));
    }
 
+   //? if >=1.21 && <26.4 {
    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
       return CODEC;
    }
+   //?}
 
-   protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
+   public void createBlockStateDefinition(Builder<Block, BlockState> builder) {
       builder.add(new Property[]{FACING});
    }
 
@@ -45,17 +52,17 @@ public final class ScarecrowBlock extends HorizontalDirectionalBlock {
       return (BlockState)this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
    }
 
-   protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+   public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
       return SHAPE;
    }
 
-   protected void onPlace(BlockState state, Level world, BlockPos pos, BlockState oldState, boolean notify) {
+   public void onPlace(BlockState state, Level world, BlockPos pos, BlockState oldState, boolean notify) {
       if (!oldState.is(this)) {
          world.scheduleTick(pos, this, 20);
       }
    }
 
-   protected void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+   public void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
       world.scheduleTick(pos, this, 20);
       if (ConfigFile.get().scarecrow) {
          for (BlockPos crop : BlockPos.betweenClosed(pos.offset(-6, -2, -6), pos.offset(6, 3, 6))) {

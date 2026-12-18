@@ -22,7 +22,7 @@ abstract class PistonBlockMixin {
       )
    )
    private BlockEntity rememberMovingBlock(BlockEntity entity, @Local(argsOnly = true) Level world) {
-      if (!world.isClientSide && entity instanceof PistonMovingBlockEntity piston && piston.getMovedState().is(Blocks.TNT)) {
+      if (!world.isClientSide() && entity instanceof PistonMovingBlockEntity piston && piston.getMovedState().is(Blocks.TNT)) {
          Direction from = piston.getMovementDirection().getOpposite();
          String owner = Witness.placer(world, piston.getBlockPos().relative(from));
          if (owner != null) {

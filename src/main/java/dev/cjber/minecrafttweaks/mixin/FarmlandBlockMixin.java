@@ -13,31 +13,49 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+//? if <26.4 {
 import net.minecraft.world.level.block.FarmBlock;
+//?} else {
+/*import net.minecraft.world.level.block.FarmlandBlock;
+*///?}
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+//? if <26.4 {
 @Mixin(FarmBlock.class)
+//?} else {
+/*@Mixin(FarmlandBlock.class)
+*///?}
 abstract class FarmlandBlockMixin {
    @WrapOperation(
       method = "fallOn",
       at = @At(
          value = "INVOKE",
+         //? if <26.4 {
          target = "Lnet/minecraft/world/level/block/FarmBlock;turnToDirt(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V"
+         //?} else {
+         /*target = "Lnet/minecraft/world/level/block/FarmlandBlock;turnToBaseBlock(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V"
+         *///?}
       )
    )
    private void keepFarmland(Entity entity, BlockState state, Level world, BlockPos pos, Operation<Void> setToDirt) {
       TweaksConfig config = ConfigFile.get();
-      boolean featherFalling = entity instanceof LivingEntity living
-         && world.registryAccess()
-            .registryOrThrow(Registries.ENCHANTMENT)
-            .getHolder(Enchantments.FEATHER_FALLING)
-            .map(entry -> EnchantmentHelper.getEnchantmentLevel(entry, living) > 0)
-            .orElse(false);
-      if (!FarmlandRule.protects(config.farmland, config.farmlandProtectsFromMobs, config.farmlandFeatherFallingOnly, entity instanceof Player, featherFalling)
-         )
-       {
+      boolean featherFalling = false;
+      if (entity instanceof LivingEntity living) {
+         //? if <1.21 {
+         /*featherFalling = EnchantmentHelper.getEnchantmentLevel(Enchantments.FALL_PROTECTION, living) > 0;
+         *///?} elif <1.21.11 {
+         featherFalling = EnchantmentHelper.getEnchantmentLevel(
+            world.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.FEATHER_FALLING),
+            living) > 0;
+         //?} else {
+         /*featherFalling = EnchantmentHelper.getEnchantmentLevel(
+            world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FEATHER_FALLING),
+            living) > 0;
+         *///?}
+      }
+      if (!FarmlandRule.protects(config.farmland, config.farmlandProtectsFromMobs, config.farmlandFeatherFallingOnly, entity instanceof Player, featherFalling)) {
          setToDirt.call(new Object[]{entity, state, world, pos});
       }
    }

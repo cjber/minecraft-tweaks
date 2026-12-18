@@ -12,6 +12,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+@SuppressWarnings("deprecation")
 public final class SprinklerBlock extends Block {
    private static final VoxelShape SHAPE = Shapes.or(
       Block.box(4.0, 0.0, 4.0, 12.0, 3.0, 12.0), new VoxelShape[]{Block.box(7.0, 3.0, 7.0, 9.0, 10.0, 9.0), Block.box(5.0, 10.0, 5.0, 11.0, 13.0, 11.0)}
@@ -21,7 +22,7 @@ public final class SprinklerBlock extends Block {
       super(settings);
    }
 
-   protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+   public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
       return SHAPE;
    }
 

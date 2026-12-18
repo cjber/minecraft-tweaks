@@ -1,14 +1,28 @@
 package dev.cjber.minecrafttweaks.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+//? if <1.21.11 {
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+//? if <1.21 {
+/*import com.mojang.blaze3d.vertex.Tesselator;
+*///?} else {
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
+//?}
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexBuffer.Usage;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+//?} else {
+/*import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+//? if <26.4 {
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.MultiBufferSource;
+//?}
+*///?}
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -23,16 +37,29 @@ import dev.cjber.minecrafttweaks.config.ConfigFile;
 import dev.cjber.minecrafttweaks.platform.ClientPlatformHooks;
 import dev.cjber.minecrafttweaks.platform.CurtainRenderContext;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
+import net.minecraft.client.Camera;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+//? if <1.21.11 {
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection;
+//? if <1.21 {
+/*import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
+*///?} else {
+import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
+//?}
+//?} else {
+/*import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
+*///?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+//? if <1.21 {
+//?} else {
 import net.minecraft.server.level.ChunkTrackingView;
+//?}
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
@@ -44,22 +71,50 @@ import org.joml.Matrix4f;
 public final class CaveCurtainClient {
   private static final Direction[] SIDES = Direction.values();
   private static final CurtainFade FADE = new CurtainFade();
+  //? if <1.21 {
+  /*private static final java.lang.reflect.Field LEGACY_SECTIONS = legacyField(LevelRenderer.class, "renderChunksInFrustum");
+  private static final java.lang.reflect.Field LEGACY_CHUNK =
+      legacyField(legacyClass("net.minecraft.client.renderer.LevelRenderer$RenderChunkInfo"), "chunk");
+  *///?}
 
   private static KeyMapping toggleKey;
+  //? if <1.21.11 {
   private static VertexBuffer curtain;
   private static Matrix4f view;
+  //?}
   private static boolean drawn;
+  //? if >=1.21.11 {
+  /*private static final KeyMapping.Category CATEGORY =
+      KeyMapping.Category.register(
+          net.minecraft.resources.Identifier.fromNamespaceAndPath("minecrafttweaks", "controls"));
+  *///?}
 
   private CaveCurtainClient() {}
 
   public static void init() {
     ClientPlatformHooks hooks = ClientPlatformHooks.get();
+    //? if <1.21.11 {
     toggleKey =
         new KeyMapping(
             "key.minecrafttweaks.cave_curtain",
             InputConstants.Type.KEYSYM,
             75,
             "key.categories.minecrafttweaks");
+    //?} elif <26.4 {
+    /*toggleKey =
+        new KeyMapping(
+            "key.minecrafttweaks.cave_curtain",
+            InputConstants.Type.KEYSYM,
+            75,
+            CATEGORY);
+    *///?} else {
+    /*toggleKey =
+        new KeyMapping(
+            "key.minecrafttweaks.cave_curtain",
+            InputConstants.Type.KEYBOARD,
+            75,
+            CATEGORY);
+    *///?}
     hooks.registerKeyMapping(toggleKey);
     hooks.onRenderAfterSetup(CaveCurtainClient::render);
     hooks.onRenderAfterTranslucent(CaveCurtainClient::hideClouds);
@@ -232,12 +287,16 @@ public final class CaveCurtainClient {
       boolean enabled = config.toggle();
       ConfigFile.save();
       if (client.player != null) {
-        client.player.displayClientMessage(
+        Component message =
             Component.translatable(
                 enabled
                     ? "message.minecrafttweaks.cave_curtain.on"
-                    : "message.minecrafttweaks.cave_curtain.off"),
-            true);
+                    : "message.minecrafttweaks.cave_curtain.off");
+        //? if <26.4 {
+        client.player.displayClientMessage(message, true);
+        //?} else {
+        /*client.player.sendOverlayMessage(message);
+        *///?}
       }
     }
 
@@ -251,78 +310,71 @@ public final class CaveCurtainClient {
     FADE.update(active, config.getFadeTicks());
   }
 
+  private static BlockPos cameraBlock(Camera camera) {
+    //? if <1.21.11 {
+    return camera.getBlockPosition();
+    //?} else {
+    /*return camera.blockPosition();
+    *///?}
+  }
+
+  private static Vec3 cameraPosition(Camera camera) {
+    //? if <1.21.11 {
+    return camera.getPosition();
+    //?} else {
+    /*return camera.position();
+    *///?}
+  }
+
+  private static int viewDistance(CurtainRenderContext context) {
+    //? if <26.4 {
+    return (int) context.renderer().getLastViewDistance();
+    //?} else {
+    /*return Minecraft.getInstance().options.getEffectiveRenderDistance();
+    *///?}
+  }
+
   private static void render(CurtainRenderContext context) {
     drawn = false;
     CurtainConfig config = ConfigFile.get().caveCurtain;
     if (!config.isEnabled()) return;
     ClientLevel world = context.world();
-    BlockPos eye = context.camera().getBlockPosition();
+    BlockPos eye = cameraBlock(context.camera());
     if (!CaveBoundary.underground(world, eye)) return;
     float factor = FADE.factor(config.getFadeTicks());
     if (factor <= 0.0F) return;
     int color = CurtainStyle.argb(config.getColor(), config.getOpacity(), factor);
-
-    LevelRenderer renderer = context.renderer();
-    int distance = (int) renderer.getLastViewDistance();
-    Vec3 camera = context.camera().getPosition();
+    int distance = viewDistance(context);
+    Vec3 camera = cameraPosition(context.camera());
+    //? if <1.21.11 {
+    //? if <1.21 {
+    /*BufferBuilder vertices = Tesselator.getInstance().getBuilder();
+    vertices.begin(Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+    *///?} else {
     BufferBuilder vertices =
         Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-    CaveBoundary.Face face =
-        (x1, y1, z1, x2, y2, z2, side) -> {
-          float leftX = (float) (x1 - camera.x);
-          float nearZ = (float) (z1 - camera.z);
-          float rightX = (float) (x2 - camera.x);
-          float farZ = (float) (z2 - camera.z);
-          float low = (float) (y1 - camera.y);
-          float high = (float) (y2 - camera.y);
-          vertices
-              .addVertex(context.positionMatrix(), leftX, low, nearZ)
-              .setColor(color);
-          vertices
-              .addVertex(context.positionMatrix(), rightX, low, y1 == y2 ? nearZ : farZ)
-              .setColor(color);
-          vertices
-              .addVertex(context.positionMatrix(), rightX, high, farZ)
-              .setColor(color);
-          vertices
-              .addVertex(context.positionMatrix(), leftX, high, y1 == y2 ? farZ : nearZ)
-              .setColor(color);
-        };
-
-    ObjectListIterator<?> mesh = renderer.visibleSections.iterator();
-    while (mesh.hasNext()) {
-      RenderSection section = (RenderSection) mesh.next();
-      BlockPos origin = section.getOrigin();
-      int chunkX = origin.getX() >> 4;
-      int chunkZ = origin.getZ() >> 4;
-      LevelChunk chunk = world.getChunkSource().getChunk(chunkX, chunkZ, false);
-      if (chunk == null) continue;
-      for (Direction side : SIDES) {
-        BlockPos neighbor = section.getRelativeOrigin(side);
-        if (world.isOutsideBuildHeight(neighbor)) continue;
-        int x = neighbor.getX() >> 4;
-        int z = neighbor.getZ() >> 4;
-        boolean withinDistance =
-            ChunkTrackingView.isInViewDistance(
-                eye.getX() >> 4, eye.getZ() >> 4, distance, x, z);
-        boolean withinHeight = Math.abs((eye.getY() & -16) - neighbor.getY()) <= 16 * distance;
-        boolean loaded = world.getChunkSource().hasChunk(x, z);
-        boolean ready = loaded && renderer.isSectionCompiled(neighbor);
-        if (!CurtainGeometry.needsCurtain(withinDistance, withinHeight, loaded, ready)) continue;
-        if (side.getAxis().isVertical()) {
-          CaveBoundary.cap(
-              chunk, side == Direction.UP ? origin.getY() + 16 : origin.getY(), side, face);
-        } else {
-          CaveBoundary.edge(chunk, origin.getY(), side, face);
-        }
-      }
-    }
-
+    //?}
+    Matrix4f matrix = context.positionMatrix();
+    VertexSink sink =
+        //? if <1.21 {
+        /*(x, y, z, argb) -> vertices.vertex(matrix, x, y, z).color(argb).endVertex();
+        *///?} else {
+        (x, y, z, argb) -> vertices.addVertex(matrix, x, y, z).setColor(argb);
+        //?}
+    emitQuads(world, context.renderer(), eye, camera, distance, color, sink);
+    //? if <1.21 {
+    /*BufferBuilder.RenderedBuffer built = vertices.endOrDiscardIfEmpty();
+    if (built == null) return;
+    if (curtain == null) curtain = new VertexBuffer(Usage.DYNAMIC);
+    curtain.bind();
+    curtain.upload(built);
+    *///?} else {
     MeshData built = vertices.build();
     if (built == null) return;
     if (curtain == null) curtain = new VertexBuffer(Usage.DYNAMIC);
     curtain.bind();
     curtain.upload(built);
+    //?}
     view = new Matrix4f(RenderSystem.getModelViewMatrix());
     drawn = true;
     // The sky is already drawn. Leave depth untouched so every later terrain pixel wins,
@@ -338,8 +390,42 @@ public final class CaveCurtainClient {
       RenderSystem.disableBlend();
       RenderSystem.depthMask(true);
     }
+    //?} else {
+    /*SubmitNodeCollector collector = context.collector();
+    //? if <26.4 {
+    if (collector == null) {
+      MultiBufferSource.BufferSource source = Minecraft.getInstance().renderBuffers().bufferSource();
+      VertexConsumer consumer = source.getBuffer(RenderTypes.debugQuads());
+      emitQuads(
+          world,
+          context.renderer(),
+          eye,
+          camera,
+          distance,
+          color,
+          (x, y, z, argb) -> consumer.addVertex(x, y, z).setColor(argb));
+      source.endBatch(RenderTypes.debugQuads());
+      drawn = true;
+      return;
+    }
+    //?}
+    collector.submitCustomGeometry(
+        new PoseStack(),
+        RenderTypes.debugQuads(),
+        (pose, consumer) ->
+            emitQuads(
+                world,
+                context.renderer(),
+                eye,
+                camera,
+                distance,
+                color,
+                (x, y, z, argb) -> consumer.addVertex(pose, x, y, z).setColor(argb)));
+    drawn = true;
+    *///?}
   }
 
+  //? if <1.21.11 {
   /**
    * Clouds are drawn after the terrain, so they would show on top of the curtain. Once the terrain
    * is finished, the curtain goes into the depth buffer alone and the clouds behind it are skipped.
@@ -364,4 +450,194 @@ public final class CaveCurtainClient {
         view, RenderSystem.getProjectionMatrix(), GameRenderer.getPositionColorShader());
     VertexBuffer.unbind();
   }
+  //?} else {
+  /*private static void hideClouds() {
+    if (!drawn) return;
+  }
+  *///?}
+
+  private interface VertexSink {
+    void vertex(float x, float y, float z, int argb);
+  }
+
+  private static void emitQuads(
+      ClientLevel world,
+      LevelRenderer renderer,
+      BlockPos eye,
+      Vec3 camera,
+      int distance,
+      int color,
+      VertexSink sink) {
+    //? if <1.21.11 {
+    CaveBoundary.Face face =
+        (x1, y1, z1, x2, y2, z2, side) -> {
+          float leftX = (float) (x1 - camera.x);
+          float nearZ = (float) (z1 - camera.z);
+          float rightX = (float) (x2 - camera.x);
+          float farZ = (float) (z2 - camera.z);
+          float low = (float) (y1 - camera.y);
+          float high = (float) (y2 - camera.y);
+          sink.vertex(leftX, low, nearZ, color);
+          sink.vertex(rightX, low, y1 == y2 ? nearZ : farZ, color);
+          sink.vertex(rightX, high, farZ, color);
+          sink.vertex(leftX, high, y1 == y2 ? farZ : nearZ, color);
+        };
+    //? if <1.21 {
+    /*ObjectListIterator<?> mesh;
+    try {
+      mesh = ((it.unimi.dsi.fastutil.objects.ObjectArrayList<?>) LEGACY_SECTIONS.get(renderer)).iterator();
+    } catch (IllegalAccessException e) {
+      throw new IllegalStateException(e);
+    }
+    *///?} else {
+    ObjectListIterator<?> mesh = renderer.visibleSections.iterator();
+    //?}
+    while (mesh.hasNext()) {
+      Object raw = mesh.next();
+      //? if <1.21 {
+      /*Object section;
+      try {
+        section = LEGACY_CHUNK.get(raw);
+      } catch (IllegalAccessException e) {
+        throw new IllegalStateException(e);
+      }
+      *///?} else {
+      Object section = raw;
+      //?}
+      BlockPos origin = sectionOrigin(section);
+      int chunkX = origin.getX() >> 4;
+      int chunkZ = origin.getZ() >> 4;
+      LevelChunk chunk = world.getChunkSource().getChunk(chunkX, chunkZ, false);
+      if (chunk == null) continue;
+      for (Direction side : SIDES) {
+        BlockPos neighbor =
+            origin.offset(side.getStepX() * 16, side.getStepY() * 16, side.getStepZ() * 16);
+        if (world.isOutsideBuildHeight(neighbor)) continue;
+        int x = neighbor.getX() >> 4;
+        int z = neighbor.getZ() >> 4;
+        boolean withinDistance = inViewDistance(eye.getX() >> 4, eye.getZ() >> 4, distance, x, z);
+        boolean withinHeight = Math.abs((eye.getY() & -16) - neighbor.getY()) <= 16 * distance;
+        boolean loaded = world.getChunkSource().hasChunk(x, z);
+        boolean ready = loaded && sectionReady(renderer, neighbor);
+        if (!CurtainGeometry.needsCurtain(withinDistance, withinHeight, loaded, ready)) continue;
+        if (side.getAxis().isVertical()) {
+          CaveBoundary.cap(
+              chunk, side == Direction.UP ? origin.getY() + 16 : origin.getY(), side, face);
+        } else {
+          CaveBoundary.edge(chunk, origin.getY(), side, face);
+        }
+      }
+    }
+    //?} else {
+    /*CaveBoundary.Face face =
+        (x1, y1, z1, x2, y2, z2, side) -> {
+          float leftX = (float) (x1 - camera.x);
+          float nearZ = (float) (z1 - camera.z);
+          float rightX = (float) (x2 - camera.x);
+          float farZ = (float) (z2 - camera.z);
+          float low = (float) (y1 - camera.y);
+          float high = (float) (y2 - camera.y);
+          sink.vertex(leftX, low, nearZ, color);
+          sink.vertex(rightX, low, y1 == y2 ? nearZ : farZ, color);
+          sink.vertex(rightX, high, farZ, color);
+          sink.vertex(leftX, high, y1 == y2 ? farZ : nearZ, color);
+        };
+    for (Object raw : visibleSections(renderer)) {
+      Object section = unwrapSection(raw);
+      BlockPos origin = sectionOrigin(section);
+      int chunkX = origin.getX() >> 4;
+      int chunkZ = origin.getZ() >> 4;
+      LevelChunk chunk = world.getChunkSource().getChunk(chunkX, chunkZ, false);
+      if (chunk == null) continue;
+      for (Direction side : SIDES) {
+        BlockPos neighbor =
+            origin.offset(side.getStepX() * 16, side.getStepY() * 16, side.getStepZ() * 16);
+        if (world.isOutsideBuildHeight(neighbor)) continue;
+        int x = neighbor.getX() >> 4;
+        int z = neighbor.getZ() >> 4;
+        boolean withinDistance = inViewDistance(eye.getX() >> 4, eye.getZ() >> 4, distance, x, z);
+        boolean withinHeight = Math.abs((eye.getY() & -16) - neighbor.getY()) <= 16 * distance;
+        boolean loaded = world.getChunkSource().hasChunk(x, z);
+        boolean ready = loaded && sectionReady(renderer, neighbor);
+        if (!CurtainGeometry.needsCurtain(withinDistance, withinHeight, loaded, ready)) continue;
+        if (side.getAxis().isVertical()) {
+          CaveBoundary.cap(
+              chunk, side == Direction.UP ? origin.getY() + 16 : origin.getY(), side, face);
+        } else {
+          CaveBoundary.edge(chunk, origin.getY(), side, face);
+        }
+      }
+    }
+    *///?}
+  }
+
+  //? if <1.21.11 {
+  private static BlockPos sectionOrigin(Object section) {
+    //? if <1.21 {
+    /*return ((ChunkRenderDispatcher.RenderChunk) section).getOrigin();
+    *///?} else {
+    return ((SectionRenderDispatcher.RenderSection) section).getOrigin();
+    //?}
+  }
+
+  private static boolean sectionReady(LevelRenderer renderer, BlockPos pos) {
+    //? if <1.21 {
+    /*return renderer.isChunkCompiled(pos);
+    *///?} else {
+    return renderer.isSectionCompiled(pos);
+    //?}
+  }
+  //?} else {
+  /*private static Iterable<?> visibleSections(LevelRenderer renderer) {
+    //? if <26.4 {
+    return renderer.getVisibleSections();
+    //?} else {
+    /^return renderer.visibleSections();
+    ^///?}
+  }
+
+  private static Object unwrapSection(Object section) {
+    return section;
+  }
+
+  private static BlockPos sectionOrigin(Object section) {
+    return ((SectionRenderDispatcher.RenderSection) section).getRenderOrigin();
+  }
+
+  private static boolean sectionReady(LevelRenderer renderer, BlockPos pos) {
+    //? if <26.4 {
+    return renderer.isSectionCompiledAndVisible(pos);
+    //?} else {
+    /^return renderer.isSectionCompiledAndVisible(pos, 0L);
+    ^///?}
+  }
+  *///?}
+
+  private static boolean inViewDistance(int eyeX, int eyeZ, int distance, int x, int z) {
+    //? if <1.21 {
+    /*return Math.abs(x - eyeX) <= distance && Math.abs(z - eyeZ) <= distance;
+    *///?} else {
+    return ChunkTrackingView.isInViewDistance(eyeX, eyeZ, distance, x, z);
+    //?}
+  }
+
+  //? if <1.21 {
+  /*private static Class<?> legacyClass(String name) {
+    try {
+      return Class.forName(name);
+    } catch (ClassNotFoundException e) {
+      throw new ExceptionInInitializerError(e);
+    }
+  }
+
+  private static java.lang.reflect.Field legacyField(Class<?> owner, String name) {
+    try {
+      java.lang.reflect.Field field = owner.getDeclaredField(name);
+      field.setAccessible(true);
+      return field;
+    } catch (ReflectiveOperationException e) {
+      throw new ExceptionInInitializerError(e);
+    }
+  }
+  *///?}
 }

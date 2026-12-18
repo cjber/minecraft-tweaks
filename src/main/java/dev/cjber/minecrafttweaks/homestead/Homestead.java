@@ -4,18 +4,25 @@ import dev.architectury.registry.CreativeTabRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.cjber.minecrafttweaks.config.ConfigFile;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+//? if <1.21.11 {
+import net.minecraft.resources.ResourceLocation;
+//?} else {
+/*import net.minecraft.resources.Identifier;
+*///?}
+//? if <26.4 {
+import net.minecraft.world.level.block.SoundType;
+//?} else {
+/*import net.minecraft.world.level.block.sounds.BlockSoundSets;
+*///?}
 
 /** The Sprinkler and Scarecrow blocks: content for the farm that the switchable tweaks lack. */
 public final class Homestead {
@@ -31,7 +38,11 @@ public final class Homestead {
           Properties.of()
               .mapColor(MapColor.COLOR_ORANGE)
               .strength(1.5F, 3.0F)
+              //? if <26.4 {
               .sound(SoundType.COPPER)
+              //?} else {
+              /*.sound(BlockSoundSets.COPPER)
+              *///?}
               .requiresCorrectToolForDrops()
               .noOcclusion());
   public static final Block SCARECROW =
@@ -39,9 +50,17 @@ public final class Homestead {
           Properties.of()
               .mapColor(MapColor.COLOR_YELLOW)
               .strength(0.8F)
+              //? if <26.4 {
               .sound(SoundType.GRASS)
+              //?} else {
+              /*.sound(BlockSoundSets.GRASS)
+              *///?}
               .noOcclusion()
+              //? if <26.4 {
               .pushReaction(PushReaction.DESTROY));
+              //?} else {
+              /*.pushReaction(PushReaction.POPPED));
+              *///?}
   public static final Item SPRINKLER_ITEM = new BlockItem(SPRINKLER, new Item.Properties());
   public static final Item SCARECROW_ITEM = new BlockItem(SCARECROW, new Item.Properties());
 
@@ -54,16 +73,25 @@ public final class Homestead {
 
   private Homestead() {}
 
+  //? if <1.21 {
+  /*public static ResourceLocation id(String path) {
+    return new ResourceLocation(NAMESPACE, path);
+  }
+  *///?} elif <1.21.11 {
   public static ResourceLocation id(String path) {
     return ResourceLocation.fromNamespaceAndPath(NAMESPACE, path);
   }
+  //?} else {
+  /*public static Identifier id(String path) {
+    return Identifier.fromNamespaceAndPath(NAMESPACE, path);
+  }
+  *///?}
 
   public static void register() {
     BLOCKS.register();
     ITEMS.register();
-    CreativeTabRegistry.appendBuiltin(
-        BuiltInRegistries.CREATIVE_MODE_TAB.getOrThrow(
-            CreativeModeTabs.FUNCTIONAL_BLOCKS),
+    CreativeTabRegistry.append(
+        CreativeModeTabs.FUNCTIONAL_BLOCKS,
         SPRINKLER_ITEM,
         SCARECROW_ITEM);
   }

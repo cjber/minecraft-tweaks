@@ -4,6 +4,8 @@ import dev.cjber.minecrafttweaks.config.ConfigFile;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -64,7 +66,11 @@ public final class Harvest {
    private static void harvest(ServerLevel world, BlockPos pos, BlockState state, BlockState replanted, Player player) {
       ItemStack tool = player.getMainHandItem();
       List<ItemStack> drops = Block.getDrops(state, world, pos, null, player, tool);
+      //? if <1.21.11 {
       Item seed = state.getBlock().getCloneItemStack(world, pos, state).getItem();
+      //?} else {
+      /*Item seed = state.getCloneItemStack(world, pos, false).getItem();
+      *///?}
 
       for (ItemStack stack : drops) {
          if (stack.is(seed)) {
@@ -75,7 +81,13 @@ public final class Harvest {
 
       world.setBlock(pos, replanted, 3);
       world.gameEvent(GameEvent.BLOCK_CHANGE, pos, Context.of(player, replanted));
-      world.playSound(null, pos, state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.0F, 0.8F + world.random.nextFloat() * 0.4F);
+      SoundEvent breakSound;
+      //? if <26.4 {
+      breakSound = state.getSoundType().getBreakSound();
+      //?} else {
+      /*breakSound = state.getSounds(world).breakSound().map(net.minecraft.core.Holder::value).orElseThrow();
+      *///?}
+      world.playSound(null, pos, breakSound, SoundSource.BLOCKS, 1.0F, 0.8F + world.getRandom().nextFloat() * 0.4F);
 
       for (ItemStack stack : drops) {
          if (!stack.isEmpty()) {

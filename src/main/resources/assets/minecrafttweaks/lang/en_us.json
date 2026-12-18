@@ -22,5 +22,6 @@
   "advancements.clearsight.second_sight.title": "Second Sight",
   "advancements.clearsight.second_sight.description": "Clear Blindness by wearing glasses",
   "block.minecrafttweaks.sprinkler": "Sprinkler",
-  "block.minecrafttweaks.scarecrow": "Scarecrow"
+  "block.minecrafttweaks.scarecrow": "Scarecrow",
+  "key.category.minecrafttweaks.controls": "Homestead Tweaks"
 }
