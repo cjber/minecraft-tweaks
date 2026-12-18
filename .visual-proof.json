@@ -1,26 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "11e694e79704cd33706bab94d777984c86ea13513d6b6a89efe869adea45964a",
-  "source_commit": "2145a23545a6db3e48b25084cf50c1fa7ff1686f",
+  "input_digest": "63884f13cf85bac799573457733ac09e18e74978f9fbb37e19f5ee1b2587b067",
+  "digest_scheme": 3,
+  "source_commit": "0244fb5d773453dbf442bba37994f55541915a4e",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/50291438889",
-    "finished_at": "2026-12-18T12:08:38Z"
+    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/50411370669",
+    "finished_at": "2026-12-18T23:44:14Z"
   },
   "review": {
-    "reviewer": "model:claude-sonnet-5-5",
-    "reviewed_at": "2026-12-18T12:13:35Z",
+    "reviewer": "model:claude-opus-5-5",
+    "reviewed_at": "2026-12-18T23:46:18Z",
     "coverage": {
       "verdict": "pass",
-      "note": "All ten gallery shots and the icon from capture run 50291438889 at 2145a23 viewed at full size. Every feature has a shot, including the Sprinkler and Scarecrow."
+      "note": "All ten gallery shots and the icon from capture run 50411370669 at 0244fb5 viewed at full size, on the Fabric 1.21.1 build of the multiloader tree. Every README feature has a shot, matching the scenes approved on main; the glasses render on the player through the shared GlassesModel."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/cave-curtain-off.png",
       "kind": "capture",
-      "sha256": "ad693740eba7104e265df843898ebd4bc725f411514eee35bc57bc1e29ee21fa",
+      "sha256": "ca437fc7312309e7149350f1d8f7299aacf8de25ef77fc45af952783debb488d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -36,7 +37,7 @@
     {
       "path": "docs/screenshots/cave-curtain.png",
       "kind": "capture",
-      "sha256": "9a10516f47fdcd79d031ef822449151215eb004914501c7b97701b594fe878c4",
+      "sha256": "26ed9725d8a5be1a2909dbf2c0baa89d2a8e8ff379cfa017dbacafe79822c2ca",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -52,7 +53,7 @@
     {
       "path": "docs/screenshots/double-doors.png",
       "kind": "capture",
-      "sha256": "a2b95c98e0adc25f1faf5b5f40d3820d6f1ea5d8774ce88c8fd7a29fdb03244d",
+      "sha256": "2fd395c22cf13e480da9fc361da8115d6382266684ca7ada051a3e376771f55e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -68,7 +69,7 @@
     {
       "path": "docs/screenshots/farmland.png",
       "kind": "capture",
-      "sha256": "924490a8d0a632e6cd7a9bbc8d63ad753804656931c81b68a681e5239f9e5d77",
+      "sha256": "a1fc82ba4b33acc7bfb6500e11d51dbab56d854bd12e531a6e432fcc662fe407",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -84,7 +85,7 @@
     {
       "path": "docs/screenshots/glasses-off.png",
       "kind": "capture",
-      "sha256": "df6492adaee65b26e2842c0bb36449c390a135ec86ce8ce725a4151c7dc69075",
+      "sha256": "1158c8784de68aef172db293e69029afa8c2e79adc560ec3ddd34e29f870e2e4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -95,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Same spot without glasses, fog closing in."
+      "note": "Same spot and pose without the glasses."
     },
     {
       "path": "docs/screenshots/glasses.png",
       "kind": "capture",
-      "sha256": "f8b693809db99b547d5ffb8a4c1de0b43df46b66ee22acf8fe638da29e7c0fd2",
+      "sha256": "20a1df0670ebe80a2c9857722fed4143005cf38dc3a47f73997a8adfe3933ada",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -111,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Player wearing the glasses looking over a village."
+      "note": "Player wearing the round glasses in the head slot, looking over a village."
     },
     {
       "path": "docs/screenshots/harvest.png",
       "kind": "capture",
-      "sha256": "81f8575c6783e2d06a40cd138d6e4e50bee2342c076cf91380190968144751fe",
+      "sha256": "370a55d9cda7e4bc1b0a086181c30e6efde7b253832eec52c47c4e1f233a3dff",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -132,7 +133,7 @@
     {
       "path": "docs/screenshots/scarecrow.png",
       "kind": "capture",
-      "sha256": "56279d3ffae926f33c297779d7c6d211d9a1584cee95bf515c533f6e0c4bfe8f",
+      "sha256": "25cf6d45895d96cfb45241832212fc5a01e6b7adb3018b50d4a66950e43f8762",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -143,12 +144,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Scarecrow with pumpkin head amid ripe wheat at dusk; partly hidden by crops but readable."
+      "note": "Scarecrow with pumpkin head and straw body on its post amid ripe wheat at dusk, clearly readable."
     },
     {
       "path": "docs/screenshots/sprinkler.png",
       "kind": "capture",
-      "sha256": "b91d0b031154cf0a8da47337f6283903964be0e448ef4bb5fce95e7385a0984d",
+      "sha256": "f3602f53976c40e4b49393ea4a664ef97903d751dbf2b8c1e48dac21a36ed47c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -164,7 +165,7 @@
     {
       "path": "docs/screenshots/tnt-witness.png",
       "kind": "capture",
-      "sha256": "67c5830b5b680b0f6b04f18c42a63d6bebbe529bf7d40a74f7ee087566e2d2d3",
+      "sha256": "d40eb49babc5821287bc8fb208fbfa66806a9e8beeec0b88d8326a01afadf9d6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -184,7 +185,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Icon redrawn from the scarecrow sprite, 400 px, legible small."
+      "note": "Unchanged scarecrow icon, 400 px, legible small."
     }
   ]
 }
