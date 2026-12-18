@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "fd55ce2315647eb6ce9d4aa9c471c0ac280b46b3a5612d8594c82a401f2dc426",
-  "source_commit": "d2ad87cb6457318f63ecc37e1a1f5e7520b73bdc",
+  "input_digest": "54dce75411cac87db82a43792d479f6561507fdd7ba3de1c4fd47301c55b03f1",
+  "source_commit": "b8394dde13cac7eff6336a46c4cd89438e8f88bd",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/50174863889",
-    "finished_at": "2026-12-17T22:41:30Z"
+    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/50190504095",
+    "finished_at": "2026-12-18T00:17:45Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-17T22:42:53Z",
+    "reviewed_at": "2026-12-18T00:19:22Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Full gallery from capture run 50174863889; every image viewed at full size and 300 px; the lead matches the approved framing."
+      "note": "All eight gallery shots and the icon from capture run 50190504095 at b8394dd, each viewed at full size and at 300 px. Every shown feature has a shot: harvest, double doors, farmland protection, TNT witness, cave curtain and glasses."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/cave-curtain-off.png",
       "kind": "capture",
-      "sha256": "d34fc523a1ed643735339963d406698a6b4b87bae367189b87f1ad66e4033eb8",
+      "sha256": "dd7659983b4134a96b2a0eaed609455e512b6c3fcc96448add45708fd8aabd2c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -31,12 +31,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Cave mouth with the sky showing through, the mod off; baseline for the pair."
+      "note": "Tunnel with minecart chest, bright sky showing through unloaded terrain at the far end, setting off."
     },
     {
       "path": "docs/screenshots/cave-curtain.png",
       "kind": "capture",
-      "sha256": "df4d40226b95f1e1d3efafcc65b1298e6326539c1ce1b4301d89ca15d84710db",
+      "sha256": "862cd9336daba07f48b3d1284e8af8676b4463616d3fa52e47c7d2f48621672b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -47,12 +47,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Same cave mouth with the mod on; the sky through the opening is dark, torches unchanged."
+      "note": "Same tunnel and camera with the curtain on: the unloaded gap is dark instead of bright sky."
     },
     {
       "path": "docs/screenshots/double-doors.png",
       "kind": "capture",
-      "sha256": "98b19f1a10e1068eb9b6c437072427c2881bde2de39e0d07fb67bfdf20aa4bf7",
+      "sha256": "2d4ae7d2d6d240fa793fe5a4b9ec53808458640a6f8fea44514b3781e2a28c5f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,12 +63,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Both halves of a double door open together beside a house front; no cursor on the doors."
+      "note": "Cottage with both front doors open and the player beside them, village behind. Caption says the player clicked one door and the cottage was built for the shot."
     },
     {
       "path": "docs/screenshots/farmland.png",
       "kind": "capture",
-      "sha256": "7912e4c04244380ba90ca08fc333a3a95ee7eeed83a6130ea36761b544e9a960",
+      "sha256": "30af2a1515db7fb74987c5b0c763acc8683f428dcfcd55b0bd1a6011348b2c33",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,12 +79,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Player with a sheep and a cow standing in young crops; trampling protection shown with crops intact under the animals."
+      "note": "Two staged beds after identical landings: left bed (protection off) trampled to dirt, right bed (protection on) intact with the player standing in it."
     },
     {
       "path": "docs/screenshots/glasses-off.png",
       "kind": "capture",
-      "sha256": "09cd4f02ccb050b2780b60a40098bcc6441a72f7755450615d06b95a14642746",
+      "sha256": "7b917e145ca7d1222487bcad3c7c3205cafd65666c043060d4c44aba3341a514",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -95,12 +95,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Player walking the farm path in thick fog without glasses; baseline."
+      "note": "Player on a hilltop in survival with sight set to 24 blocks: fog hides the village below. No mobs in the foreground."
     },
     {
       "path": "docs/screenshots/glasses.png",
       "kind": "capture",
-      "sha256": "ceacd2d2506db786fbc4a987556e0fb8affdb0a5f34f5c4262b1197742f17f57",
+      "sha256": "25233422e63ce10a076cbd96f4157d3d7a2b9c8d9f6c39bfd48e2491165a7ef0",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -111,12 +111,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Same path with glasses worn; fog cleared, glasses visible on the face."
+      "note": "Same view with the player wearing round glasses: the village below is in clear view, glasses visible on the model."
     },
     {
       "path": "docs/screenshots/harvest.png",
       "kind": "capture",
-      "sha256": "04818a002e4b91f300e83ffac6aa446690c4f051dfd27fd22abe7bc35ee58396",
+      "sha256": "831357bbfa970f41033ea2982faecde18281cd95891ea44169bd2e3cbb6c1b96",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -127,12 +127,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Sunset farm on natural terrain; player with an iron hoe mid-swing over a ripe wheat strip, item popping, fresh shoots replanted behind. Matches the caption; staging named in it."
+      "note": "Hoe harvest at sunset: the player has cleared ripe wheat in a strip, replanted seedlings behind, cottage and farm on natural terrain. No HUD, no cursor."
     },
     {
       "path": "docs/screenshots/tnt-witness.png",
       "kind": "capture",
-      "sha256": "0449b04a464122bc9ac13c51ee617b7235ca5fb6270bbe20ae30547fca7bd8df",
+      "sha256": "83fe9141e04290c6387640b179be5a367e9812c3f991d4802e1a772c0954039e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -143,7 +143,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Death screen naming the player who lit the TNT; real vanilla death screen with the mod message."
+      "note": "Death screen after a TNT blast naming the player who lit it, crater and cottage behind. The death text is the subject."
     },
     {
       "path": "media/icon-400.png",
@@ -152,7 +152,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "400 px wheat sheaf icon, crisp pixel art, readable at small size."
+      "note": "Icon unchanged from main, 400 px, legible at small size."
     }
   ]
 }
