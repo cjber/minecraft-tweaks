@@ -28,8 +28,10 @@ pluginManagement {
             name = 'Ladysnake'
             url = 'https://maven.ladysnake.org/releases'
         }
-        mavenCentral()
+        // The portal first: plugin dependencies such as gradle-idea-ext exist only there, and a rate-limited
+        // Maven Central answers 429 instead of 404, which fails the build rather than falling through.
         gradlePluginPortal()
+        mavenCentral()
     }
 }
 
