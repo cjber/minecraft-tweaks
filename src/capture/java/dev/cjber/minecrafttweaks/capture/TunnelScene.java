@@ -2,6 +2,7 @@ package dev.cjber.minecrafttweaks.capture;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.chunk.ChunkBuilder;
 import net.minecraft.util.math.BlockPos;
@@ -43,6 +44,14 @@ final class TunnelScene {
     c.add("setblock ~-22 ~4 ~1 cobweb");
     c.add("summon chest_minecart ~-19.5 ~1.1 ~0.5 {Rotation:[90f,0f]}");
     CaptureClient.server(client, END, c.toArray(String[]::new));
+  }
+
+  /** Fails the capture if the tunnel's rail is missing, as when a build command did not apply. */
+  static void check(MinecraftClient client) {
+    BlockPos rail = END.add(-8, 1, 0);
+    if (!client.world.getBlockState(rail).isOf(Blocks.RAIL)) {
+      CaptureClient.fail(client, "the tunnel was not built: no rail at " + rail);
+    }
   }
 
   /** Drops the chunk west of the camera on the client, as if it had not arrived yet. */

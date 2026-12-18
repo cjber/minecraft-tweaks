@@ -146,7 +146,7 @@ public final class CaptureClient implements ClientModInitializer {
             shot));
   }
 
-  /** Double doors at golden hour: the player clicks the right-hand door and both swing open. */
+  /** Double doors at the cottage: the player clicks the right-hand door and both swing open. */
   private static void doorScene(List<Step> steps) {
     Vec3d stand = Vec3d.of(HOUSE).add(2.6, 1, 2.8);
     FreeCamera.View eyes =
@@ -198,7 +198,7 @@ public final class CaptureClient implements ClientModInitializer {
         70,
         FreeCamera.View.looking(
             Vec3d.of(FARM).add(10.5, 3.5, 11.5), Vec3d.of(FARM).add(10.5, 0, 0.5)));
-    int[] start = {17, 5};
+    int[] start = {15, 5};
     steps.add(
         act(
             client ->
@@ -236,6 +236,7 @@ public final class CaptureClient implements ClientModInitializer {
 
   /** TNT Witness at dusk on the hill above the village: the death screen names the builder. */
   private static void tntScene(List<Step> steps) {
+    ParticlesMode[] before = new ParticlesMode[1];
     steps.add(
         act(
             client -> {
@@ -243,6 +244,7 @@ public final class CaptureClient implements ClientModInitializer {
               client.options.setPerspective(Perspective.FIRST_PERSON);
               client.options.getFov().setValue(70);
               // The blast's smoke would drift across the death screen.
+              before[0] = client.options.getParticles().getValue();
               client.options.getParticles().setValue(ParticlesMode.MINIMAL);
               server(client, BLAST, "time set 12600", "tp @a ~0.5 ~1 ~3.8 180 6");
             },
@@ -258,7 +260,10 @@ public final class CaptureClient implements ClientModInitializer {
     steps.add(
         new Step(
             client -> client.currentScreen instanceof DeathScreen,
-            CaptureClient::respawn,
+            client -> {
+              respawn(client);
+              client.options.getParticles().setValue(before[0]);
+            },
             40,
             false,
             null));
@@ -283,6 +288,7 @@ public final class CaptureClient implements ClientModInitializer {
             "attribute @p clearsight:unaided_sight base set 0",
             "time set 6000",
             "tp @a ~-16.5 ~1 ~0.5 90 2"));
+    steps.add(act(TunnelScene::check, 0));
     steps.add(new Step(IN_WORLD, TunnelScene::unloadAhead, 20, false, "cave-curtain-off.png"));
     steps.add(
         new Step(

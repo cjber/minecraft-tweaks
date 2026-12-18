@@ -33,7 +33,7 @@ Double doors: the player clicked one door and both opened. The cottage was built
 
 ![Two carrot beds beside a path: a bare dirt lane is trampled through the left bed, while the right bed is whole with a player walking across it](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/farmland.png)
 
-Farmland protection: the player landed on the same spots in both beds, with the tweak off for the left bed and on for the right. Only the left bed was trampled.
+Farmland protection: the player landed on matching spots in both beds, mirrored across the path, with the tweak off for the left bed and on for the right. Only the left bed was trampled. The beds were built for the shot.
 
 ![The death screen reading Ember was blown up by Builder](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/tnt-witness.png)
 
@@ -41,7 +41,7 @@ TNT Witness: the death message names the player who placed the TNT.
 
 ![A mine tunnel with rails and a chest minecart, with bright sky showing at the far end where the terrain has not loaded](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/cave-curtain-off.png)
 
-Cave Curtain off: sky shows where the terrain past the tunnel has not loaded. The terrain was unloaded for the shot.
+Cave Curtain off: the next stretch of the tunnel has not loaded, so sky shows through. The tunnel was built and that stretch unloaded for the shot.
 
 ![The same tunnel with the far end dark](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/cave-curtain.png)
 

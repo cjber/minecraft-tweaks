@@ -49,7 +49,7 @@
     },
     {
       "file": "docs/screenshots/farmland.png",
-      "title": "Farmland protection: the same landings trample the bed with it off and leave the bed whole with it on"
+      "title": "Farmland protection: matching landings trample the bed with it off and leave the bed whole with it on"
     },
     {
       "file": "docs/screenshots/tnt-witness.png",
@@ -57,7 +57,7 @@
     },
     {
       "file": "docs/screenshots/cave-curtain-off.png",
-      "title": "Cave Curtain off: sky shows where the terrain past the tunnel has not loaded"
+      "title": "Cave Curtain off: sky shows where the next stretch of the tunnel has not loaded"
     },
     {
       "file": "docs/screenshots/cave-curtain.png",
