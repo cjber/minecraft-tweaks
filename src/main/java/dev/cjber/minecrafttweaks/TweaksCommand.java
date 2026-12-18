@@ -72,6 +72,8 @@ final class TweaksCommand {
       case FARMLAND -> "farmland protection";
       case DOUBLE_DOORS -> "double doors";
       case GLASSES -> "glasses";
+      case SPRINKLER -> "sprinkler";
+      case SCARECROW -> "scarecrow";
     };
   }
 }

@@ -100,12 +100,8 @@ public final class FarmScene {
     c.add("fill ~-16 ~1 ~-8 ~0 ~1 ~-5 wheat[age=7]");
     c.add("fill ~-16 ~1 ~-3 ~0 ~1 ~3 wheat[age=7]");
     c.add("fill ~-16 ~1 ~5 ~0 ~1 ~8 wheat[age=7]");
-    // A scarecrow near the house.
-    c.add("setblock ~-15 ~1 ~7 oak_fence");
-    c.add("setblock ~-15 ~2 ~7 hay_block");
-    c.add("setblock ~-15 ~2 ~6 oak_fence[south=true]");
-    c.add("setblock ~-15 ~2 ~8 oak_fence[north=true]");
-    c.add("setblock ~-15 ~3 ~7 carved_pumpkin[facing=east]");
+    // A scarecrow near the house, facing the camera.
+    c.add("setblock ~-15 ~1 ~7 minecrafttweaks:scarecrow[facing=east]");
     CaptureClient.server(client, SITE, c.toArray(String[]::new));
   }
 

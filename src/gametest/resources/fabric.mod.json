@@ -14,7 +14,8 @@
       "dev.cjber.minecrafttweaks.FarmlandTests",
       "dev.cjber.minecrafttweaks.DoubleDoorTests",
       "dev.cjber.minecrafttweaks.TweaksCommandTests",
-      "dev.cjber.minecrafttweaks.GlassesTests"
+      "dev.cjber.minecrafttweaks.GlassesTests",
+      "dev.cjber.minecrafttweaks.HomesteadTests"
     ]
   }
 }

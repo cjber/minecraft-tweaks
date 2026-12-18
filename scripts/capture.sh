@@ -6,6 +6,8 @@ cd "$(dirname "$0")/.."
 
 shots=(
   harvest
+  sprinkler
+  scarecrow
   double-doors
   farmland
   tnt-witness

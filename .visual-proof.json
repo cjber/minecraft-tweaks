@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "dc98199cefd84cb33179ff44a41de0b6c32dece827b6b153dd8b50c6f21830d3",
-  "source_commit": "3df8f78f85c99d82912c2a92049addc3bbd06660",
+  "input_digest": "11e694e79704cd33706bab94d777984c86ea13513d6b6a89efe869adea45964a",
+  "source_commit": "2145a23545a6db3e48b25084cf50c1fa7ff1686f",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/50193532382",
-    "finished_at": "2026-12-18T00:37:45Z"
+    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/50291438889",
+    "finished_at": "2026-12-18T12:08:38Z"
   },
   "review": {
-    "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-18T00:39:01Z",
+    "reviewer": "model:claude-sonnet-5-5",
+    "reviewed_at": "2026-12-18T12:13:35Z",
     "coverage": {
       "verdict": "pass",
-      "note": "All eight gallery shots and the icon from capture run 50193532382 at 3df8f78, each viewed at full size and at 300 px. Every shown feature has a shot: harvest, double doors, farmland protection, TNT witness, cave curtain and glasses."
+      "note": "All ten gallery shots and the icon from capture run 50291438889 at 2145a23 viewed at full size. Every feature has a shot, including the Sprinkler and Scarecrow."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/cave-curtain-off.png",
       "kind": "capture",
-      "sha256": "e836979a15763143ee1be738fa851abe2b68da9096607cbc2e54314073b6fc0f",
+      "sha256": "ad693740eba7104e265df843898ebd4bc725f411514eee35bc57bc1e29ee21fa",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -31,12 +31,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Tunnel with minecart chest, bright sky showing through unloaded terrain at the far end, setting off."
+      "note": "Tunnel with minecart chest, bright sky through unloaded terrain, setting off."
     },
     {
       "path": "docs/screenshots/cave-curtain.png",
       "kind": "capture",
-      "sha256": "cb1d45435389141d6ba9a8627a94f65c8f0c451077dd65152cf8150573dea60c",
+      "sha256": "9a10516f47fdcd79d031ef822449151215eb004914501c7b97701b594fe878c4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -47,12 +47,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Same tunnel and camera with the curtain on: the unloaded gap is dark instead of bright sky."
+      "note": "Same tunnel with the curtain on: dark void instead of sky."
     },
     {
       "path": "docs/screenshots/double-doors.png",
       "kind": "capture",
-      "sha256": "328f93204527391d05aa628a73593b9c1e7b4d458f63064240ab741c373f42f7",
+      "sha256": "a2b95c98e0adc25f1faf5b5f40d3820d6f1ea5d8774ce88c8fd7a29fdb03244d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,12 +63,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Cottage with both front doors open and the player beside them, no animals in the doorway. Caption says the player clicked one door and the cottage was built for the shot."
+      "note": "Pair of doors opening together on a lit cabin front, player beside them."
     },
     {
       "path": "docs/screenshots/farmland.png",
       "kind": "capture",
-      "sha256": "3dea38e8c210422ad2c6fd70cf0729d2e809482d53cef7be698c61c12312e4eb",
+      "sha256": "924490a8d0a632e6cd7a9bbc8d63ad753804656931c81b68a681e5239f9e5d77",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,12 +79,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Two staged beds after mirrored landings: left bed (protection off) trampled to dirt, right bed (protection on) intact with the player walking across it, fully in frame."
+      "note": "Carrot farm with player on crops, farmland intact, scarecrow behind."
     },
     {
       "path": "docs/screenshots/glasses-off.png",
       "kind": "capture",
-      "sha256": "0ca97ffe6c195ee2a1905c80e9c92f936992ba852582ffdb4aa3152cef495947",
+      "sha256": "df6492adaee65b26e2842c0bb36449c390a135ec86ce8ce725a4151c7dc69075",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -95,12 +95,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Player on a hilltop in survival with sight set to 24 blocks: fog hides the village below. No mobs in the foreground."
+      "note": "Same spot without glasses, fog closing in."
     },
     {
       "path": "docs/screenshots/glasses.png",
       "kind": "capture",
-      "sha256": "da28838a26ac9b76bd71aec40c2c36f7a5fa7841cf55518b9f7e471ade7dd3cb",
+      "sha256": "f8b693809db99b547d5ffb8a4c1de0b43df46b66ee22acf8fe638da29e7c0fd2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -111,12 +111,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Same view with the player wearing round glasses: the village below is in clear view, glasses visible on the model."
+      "note": "Player wearing the glasses looking over a village."
     },
     {
       "path": "docs/screenshots/harvest.png",
       "kind": "capture",
-      "sha256": "ee773de98ad3bc35ff711ef0de539edaf3701c1c82ae5fa4a3bb0a9798201697",
+      "sha256": "81f8575c6783e2d06a40cd138d6e4e50bee2342c076cf91380190968144751fe",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -127,12 +127,44 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Hoe harvest at sunset: the player has cleared ripe wheat in a strip, replanted seedlings behind, cottage and farm on natural terrain. No HUD, no cursor."
+      "note": "Sunset farm, player harvesting wheat by hand, cottage and sun behind."
+    },
+    {
+      "path": "docs/screenshots/scarecrow.png",
+      "kind": "capture",
+      "sha256": "56279d3ffae926f33c297779d7c6d211d9a1584cee95bf515c533f6e0c4bfe8f",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Scarecrow with pumpkin head amid ripe wheat at dusk; partly hidden by crops but readable."
+    },
+    {
+      "path": "docs/screenshots/sprinkler.png",
+      "kind": "capture",
+      "sha256": "b91d0b031154cf0a8da47337f6283903964be0e448ef4bb5fce95e7385a0984d",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Sprinkler standing in a lush sunset crop field, hand-drawn copper art."
     },
     {
       "path": "docs/screenshots/tnt-witness.png",
       "kind": "capture",
-      "sha256": "2305fbcd1fdbc38bb2a6b77beacb135ba4cd3e550ea5ea7bae7cd0ed5c2bdd37",
+      "sha256": "67c5830b5b680b0f6b04f18c42a63d6bebbe529bf7d40a74f7ee087566e2d2d3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -143,16 +175,16 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Death screen after a TNT blast naming the player who placed it, crater and cottage behind, no smoke over the screen."
+      "note": "Death screen naming the TNT owner at dusk."
     },
     {
       "path": "media/icon-400.png",
       "kind": "icon",
-      "sha256": "b5220e60b79c88cb7f05a62a7f59f239844c0624c66ef6d095fa26e8e05e0ffe",
+      "sha256": "786f950ffd69fb9337962ea29fea6076fe785d961d38a5fd55982aa97450cf89",
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Icon unchanged from main, 400 px, legible at small size."
+      "note": "Icon redrawn from the scarecrow sprite, 400 px, legible small."
     }
   ]
 }

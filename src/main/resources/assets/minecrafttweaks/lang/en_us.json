@@ -20,5 +20,7 @@
   "advancements.clearsight.root.title": "Clearsight",
   "advancements.clearsight.root.description": "Obtain a pair of glasses",
   "advancements.clearsight.second_sight.title": "Second Sight",
-  "advancements.clearsight.second_sight.description": "Clear Blindness by wearing glasses"
+  "advancements.clearsight.second_sight.description": "Clear Blindness by wearing glasses",
+  "block.minecrafttweaks.sprinkler": "Sprinkler",
+  "block.minecrafttweaks.scarecrow": "Scarecrow"
 }

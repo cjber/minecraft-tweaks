@@ -28,6 +28,8 @@ final class Switches {
       config.doubleDoors = restored.doubleDoors;
       config.glasses = restored.glasses;
       config.glassesCureBlindness = restored.glassesCureBlindness;
+      config.sprinkler = restored.sprinkler;
+      config.scarecrow = restored.scarecrow;
     }
   }
 }
