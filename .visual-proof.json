@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "63884f13cf85bac799573457733ac09e18e74978f9fbb37e19f5ee1b2587b067",
+  "input_digest": "ac273366bb2a971b6702cb4917f8763356996e7b2ec6d801fa90707714a35e1b",
   "digest_scheme": 3,
-  "source_commit": "0244fb5d773453dbf442bba37994f55541915a4e",
+  "source_commit": "43cc66bb47f555a8a16a6c3a454320a2db1c5f60",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/50411370669",
-    "finished_at": "2026-12-18T23:44:14Z"
+    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/50414165200",
+    "finished_at": "2026-12-19T00:05:54Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-18T23:46:18Z",
+    "reviewed_at": "2026-12-19T00:07:18Z",
     "coverage": {
       "verdict": "pass",
-      "note": "All ten gallery shots and the icon from capture run 50411370669 at 0244fb5 viewed at full size, on the Fabric 1.21.1 build of the multiloader tree. Every README feature has a shot, matching the scenes approved on main; the glasses render on the player through the shared GlassesModel."
+      "note": "All ten gallery shots and the icon from capture run 50414165200 at 43cc66b viewed at full size, on the Fabric 1.21.1 build of the multiloader tree. Every README feature has a shot, matching the scenes approved on main; the glasses render on the player through the shared GlassesModel."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/cave-curtain-off.png",
       "kind": "capture",
-      "sha256": "ca437fc7312309e7149350f1d8f7299aacf8de25ef77fc45af952783debb488d",
+      "sha256": "218a3373fb5abf169a04b6e7f1ae2fadbb7d05b493b1cc8a7434be3352f4986a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/cave-curtain.png",
       "kind": "capture",
-      "sha256": "26ed9725d8a5be1a2909dbf2c0baa89d2a8e8ff379cfa017dbacafe79822c2ca",
+      "sha256": "d61134d7b4021289b0a742b6f2b32b9947c233d80b7931849f8503e6b0abf941",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/double-doors.png",
       "kind": "capture",
-      "sha256": "2fd395c22cf13e480da9fc361da8115d6382266684ca7ada051a3e376771f55e",
+      "sha256": "dc2f932725310a1cb72f1bfb58a9aa1bba7d3aaa3ddf21a27cd1aba084eb8a36",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/farmland.png",
       "kind": "capture",
-      "sha256": "a1fc82ba4b33acc7bfb6500e11d51dbab56d854bd12e531a6e432fcc662fe407",
+      "sha256": "ef4554a976c96c5c88d8836ceb174308936e99e8100b38f83b7b1fed1f1aaa16",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/glasses-off.png",
       "kind": "capture",
-      "sha256": "1158c8784de68aef172db293e69029afa8c2e79adc560ec3ddd34e29f870e2e4",
+      "sha256": "0b95dfb2d65bac4e884989c25fa63e5dc30f80e3f4400f722492dea1a2e7aca3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/glasses.png",
       "kind": "capture",
-      "sha256": "20a1df0670ebe80a2c9857722fed4143005cf38dc3a47f73997a8adfe3933ada",
+      "sha256": "8916e73035acaeedf343eaa256014556d39db8bd988052e8648ddc807c60850a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/harvest.png",
       "kind": "capture",
-      "sha256": "370a55d9cda7e4bc1b0a086181c30e6efde7b253832eec52c47c4e1f233a3dff",
+      "sha256": "799753e4c2a703883fce7ce87c1fb1a6080c5e32ec019ee529f4196c09291858",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/scarecrow.png",
       "kind": "capture",
-      "sha256": "25cf6d45895d96cfb45241832212fc5a01e6b7adb3018b50d4a66950e43f8762",
+      "sha256": "14af1acc1d1485b99bd71c43b7a355c2e450c94616b0187d8334294d3be3ecf3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -149,7 +149,7 @@
     {
       "path": "docs/screenshots/sprinkler.png",
       "kind": "capture",
-      "sha256": "f3602f53976c40e4b49393ea4a664ef97903d751dbf2b8c1e48dac21a36ed47c",
+      "sha256": "13861d4ec692551fde2d340ed9571e19cbceb8775b4d7f6ef5fba18587fd0dca",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -165,7 +165,7 @@
     {
       "path": "docs/screenshots/tnt-witness.png",
       "kind": "capture",
-      "sha256": "d40eb49babc5821287bc8fb208fbfa66806a9e8beeec0b88d8326a01afadf9d6",
+      "sha256": "fb2926effa95c0d1970478fc6fe7a9de036b31f7034ff7d79c368a47348553a0",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
