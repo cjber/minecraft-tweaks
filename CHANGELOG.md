@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-19
+
 - Cave Curtain also hides the clouds that showed through it.
 - Add the Sprinkler, a copper block that waters farmland within four blocks, so fields need no water channels. Craft it from copper ingots and a hopper.
 - Add the Scarecrow, which speeds up crops within six blocks. Craft it from a carved pumpkin, a hay bale and sticks.
