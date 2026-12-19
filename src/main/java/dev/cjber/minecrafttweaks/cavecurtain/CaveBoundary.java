@@ -1,25 +1,28 @@
 package dev.cjber.minecrafttweaks.cavecurtain;
 
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.Heightmap;
-import net.minecraft.world.World;
-import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 public final class CaveBoundary {
   private CaveBoundary() {}
 
-  public static boolean underground(World world, BlockPos eye) {
-    if (!world.getDimension().hasSkyLight()) return false;
-    WorldChunk chunk =
-        world.getChunkManager().getWorldChunk(eye.getX() >> 4, eye.getZ() >> 4, false);
+  public static boolean underground(Level world, BlockPos eye) {
+    if (!world.dimensionType().hasSkyLight()) return false;
+    LevelChunk chunk = world.getChunkSource().getChunk(eye.getX() >> 4, eye.getZ() >> 4, false);
     if (chunk == null) return false;
 
-    int top = chunk.sampleHeightmap(Heightmap.Type.MOTION_BLOCKING, eye.getX(), eye.getZ());
-    BlockPos.Mutable block = eye.mutableCopy();
+    int top = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, eye.getX(), eye.getZ());
+    BlockPos.MutableBlockPos block = eye.mutable();
     for (int y = eye.getY() + 1; y <= top; y++) {
       block.setY(y);
-      if (chunk.getBlockState(block).isOpaqueFullCube(world, block)) return true;
+      //? if <1.21.11 {
+      if (chunk.getBlockState(block).isSolidRender(world, block)) return true;
+      //?} else {
+      /*if (chunk.getBlockState(block).isSolidRender()) return true;
+      *///?}
     }
     return false;
   }
@@ -40,23 +43,23 @@ public final class CaveBoundary {
     };
   }
 
-  public static void edge(WorldChunk chunk, int sectionY, Direction side, Face face) {
+  public static void edge(LevelChunk chunk, int sectionY, Direction side, Face face) {
     CurtainGeometry.edge(
-        chunk.getPos().getStartX(),
-        chunk.getPos().getStartZ(),
+        chunk.getPos().getMinBlockX(),
+        chunk.getPos().getMinBlockZ(),
         sectionY,
         sideOf(side),
-        (x, z) -> chunk.sampleHeightmap(Heightmap.Type.MOTION_BLOCKING, x & 15, z & 15),
+        (x, z) -> chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15),
         face::draw);
   }
 
-  public static void cap(WorldChunk chunk, int planeY, Direction side, Face face) {
+  public static void cap(LevelChunk chunk, int planeY, Direction side, Face face) {
     CurtainGeometry.cap(
-        chunk.getPos().getStartX(),
-        chunk.getPos().getStartZ(),
+        chunk.getPos().getMinBlockX(),
+        chunk.getPos().getMinBlockZ(),
         planeY,
         sideOf(side),
-        (x, z) -> chunk.sampleHeightmap(Heightmap.Type.MOTION_BLOCKING, x & 15, z & 15),
+        (x, z) -> chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15),
         face::draw);
   }
 }

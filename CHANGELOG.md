@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Run on Fabric and Forge for Minecraft 1.20.1, and on Fabric and NeoForge for Minecraft 1.21.1, 1.21.11 and 26.4.1. On Forge and NeoForge the glasses go in the Curios head slot; on Fabric for 1.21.11 and 26.4.1 they use Trinkets Updated.
+- Every loader now needs Architectury API alongside the mod.
+
 ## [2.0.0] - 2026-12-19
 
 - Cave Curtain also hides the clouds that showed through it.

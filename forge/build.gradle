@@ -1,0 +1,170 @@
+plugins {
+    id 'dev.architectury.loom'
+    id 'architectury-plugin'
+    id 'com.gradleup.shadow'
+}
+
+def commonNode = stonecutter.node.sibling('')
+def commonProject = commonNode.project
+def versionProp = { String key -> commonProject.findProperty(key) ?: findProperty(key) }
+def mcVersion = stonecutter.current.version
+def modVersion = rootProject.property('mod_version')
+def javaVersion = Integer.parseInt(versionProp('java_version').toString())
+def loader = property('loom.platform').toString()
+
+version = "${modVersion}+${mcVersion}"
+group = rootProject.property('group') + '.' + loader
+base { archivesName = "minecraft-tweaks-${loader}" }
+
+architectury {
+    platformSetupLoomIde()
+    forge()
+}
+
+configurations {
+    commonBundle {
+        canBeConsumed = false
+        canBeResolved = true
+    }
+    shadowBundle {
+        canBeConsumed = false
+        canBeResolved = true
+    }
+    compileClasspath.extendsFrom commonBundle
+    runtimeClasspath.extendsFrom commonBundle
+    developmentForge.extendsFrom commonBundle
+}
+
+repositories {
+    maven { url = 'https://maven.architectury.dev/' }
+    maven { url = 'https://maven.minecraftforge.net/' }
+    maven { url = 'https://maven.theillusivec4.top/' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mcVersion}"
+    mappings loom.officialMojangMappings()
+    add('forge', "net.minecraftforge:forge:${mcVersion}-${versionProp('forge')}")
+    modApi "dev.architectury:architectury-forge:${versionProp('architectury_version')}"
+    runtimeOnly "io.github.llamalad7:mixinextras-forge:${rootProject.property('mixin_extras_version')}"
+    include "io.github.llamalad7:mixinextras-forge:${rootProject.property('mixin_extras_version')}"
+    if (versionProp('curios')) {
+        modImplementation "top.theillusivec4.curios:curios-forge:${versionProp('curios')}"
+    }
+
+    commonBundle(project(path: commonProject.path, configuration: 'namedElements')) {
+            transitive = false
+        }
+    shadowBundle(project(path: commonProject.path, configuration: 'transformProductionForge')) {
+            transitive = false
+        }
+}
+
+def commonGametest = commonProject.layout.buildDirectory.dir('generated/stonecutter/gametest').get().asFile
+sourceSets {
+    gametest {
+        java.srcDir new File(commonGametest, 'java')
+        resources.srcDir new File(commonGametest, 'resources')
+        compileClasspath += sourceSets.main.output + configurations.compileClasspath
+        runtimeClasspath += output + sourceSets.main.output + compileClasspath + configurations.runtimeClasspath
+    }
+}
+tasks.named('compileGametestJava') {
+    dependsOn("${commonProject.path}:stonecutterGenerateGametest")
+}
+tasks.named('processGametestResources') {
+    dependsOn("${commonProject.path}:stonecutterGenerateGametest")
+}
+
+loom {
+    forge {
+        mixinConfigs 'minecrafttweaks.mixins.json', 'minecrafttweaks.glasses.mixins.json', 'minecrafttweaks.glasses.client.mixins.json'
+    }
+}
+
+
+loom {
+    mods {
+        minecrafttweaks {
+            sourceSet sourceSets.main
+        }
+        minecrafttweaks_gametest {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        gameTest {
+            forgeTemplate 'gameTestServer'
+            environment 'gametestserver'
+            name 'Homestead Tweaks Game Test Server'
+            source sourceSets.gametest
+            runDir layout.buildDirectory.dir('run/gametest').get().asFile.absolutePath
+            property 'forge.enabledGameTestNamespaces', 'minecrafttweaks'
+            property 'forge.enableGameTest', 'true'
+            property 'forge.gameTestServer', 'true'
+        }
+    }
+}
+
+def runToolchain = null
+try {
+    runToolchain = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(javaVersion)
+    }.getOrNull()
+} catch (Exception ignored) {
+    // Fall back to the Gradle JVM when the matching Java version is not installed.
+}
+tasks.withType(JavaExec).configureEach {
+    if (name == 'runGameTest' && runToolchain != null) {
+        javaLauncher = runToolchain
+    }
+    if (name == 'runGameTest') {
+        doFirst {
+            def runDir = layout.buildDirectory.dir('run/gametest').get().asFile
+            def eula = new File(runDir, 'eula.txt')
+            eula.parentFile.mkdirs()
+            eula.text = 'eula=true\n'
+            delete new File(runDir, 'world')
+        }
+    }
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.toVersion(javaVersion)
+    targetCompatibility = JavaVersion.toVersion(javaVersion)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = javaVersion
+    options.compilerArgs += ['-Xlint:all,-classfile,-processing,-cast,-rawtypes,-unchecked', '-Werror']
+}
+
+apply from: rootProject.file('gradle/resources.gradle')
+
+tasks.named('processResources') {
+    dependsOn("${commonProject.path}:processResources")
+    from(commonProject.layout.buildDirectory.dir('resources/main'))
+    from(rootProject.file('media/icon-400.png')) {
+        into 'assets/minecrafttweaks'
+        rename { 'icon.png' }
+    }
+    inputs.property 'version', project.version
+    filesMatching('META-INF/mods.toml') { expand version: project.version }
+}
+
+tasks.named('shadowJar') {
+    configurations = [project.configurations.shadowBundle]
+    archiveClassifier = 'dev-shadow'
+    exclude 'fabric.mod.json', 'architectury.common.json'
+}
+
+tasks.named('remapJar') {
+    input = tasks.shadowJar.archiveFile
+    archiveClassifier = null
+    dependsOn(tasks.shadowJar)
+}
+
+tasks.named('jar') {
+    archiveClassifier = 'dev'
+}

@@ -1,0 +1,295 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.util.regex.Matcher
+import java.util.regex.Pattern
+
+def resourceMc = stonecutter.current.version
+def resourcePlatform = project.findProperty('loom.platform')?.toString() ?: project.name
+
+tasks.named('processResources') {
+    doLast {
+        def mc = resourceMc
+        def platform = resourcePlatform
+        def dest = destinationDir.toPath()
+
+        def readJson = { File file -> new JsonSlurper().parse(file, 'UTF-8') }
+        def writeJson = { File file, Object value ->
+            file.parentFile.mkdirs()
+            file.setText(JsonOutput.prettyPrint(JsonOutput.toJson(value)) + '\n', 'UTF-8')
+        }
+        def mapFiles = { String rootName, Closure action ->
+            def root = dest.resolve(rootName).toFile()
+            if (root.exists()) {
+                root.eachFileRecurse { File file ->
+                    if (file.isFile()) {
+                        action(file)
+                    }
+                }
+            }
+        }
+        def replaceTomlRange = { String text, String modId, String range ->
+            Pattern pattern = Pattern.compile('(?s)(modId = "' + modId + '".*?versionRange = )"[^"]*"')
+            Matcher matcher = pattern.matcher(text)
+            StringBuffer out = new StringBuffer()
+            while (matcher.find()) {
+                matcher.appendReplacement(out, Matcher.quoteReplacement(matcher.group(1) + '"' + range + '"'))
+            }
+            matcher.appendTail(out)
+            out.toString()
+        }
+
+        // Fabric metadata.
+        def fabricMod = dest.resolve('fabric.mod.json').toFile()
+        if (platform == 'fabric' && fabricMod.exists()) {
+            def mod = readJson(fabricMod)
+            mod.depends.minecraft = mc
+            mod.depends.java = mc == '1.20.1' ? '>=17' : (mc == '26.4.1' ? '>=25' : '>=21')
+            mod.suggests = mc == '26.4.1' ? [trinkets_updated: '*'] : [trinkets: '*']
+            writeJson(fabricMod, mod)
+        }
+
+        // Loader metadata versions.
+        def toml = dest.resolve('META-INF/neoforge.mods.toml').toFile()
+        if (toml.exists()) {
+            def text = toml.getText('UTF-8')
+            text = replaceTomlRange(text, 'neoforge',
+                mc == '1.21.1' ? '[21.1.217,)' : (mc == '1.21.11' ? '[21.11.48,)' : '[26.4.1.1-beta,)'))
+            text = replaceTomlRange(text, 'minecraft',
+                mc == '1.21.1' ? '[1.21.1,1.21.2)' : (mc == '1.21.11' ? '[1.21.11,1.21.12)' : '[26.4,26.5)'))
+            toml.setText(text, 'UTF-8')
+        }
+        toml = dest.resolve('META-INF/mods.toml').toFile()
+        if (toml.exists()) {
+            def text = toml.getText('UTF-8')
+            text = replaceTomlRange(text, 'forge', '[47.4.29,)')
+            text = replaceTomlRange(text, 'minecraft', '[1.20.1,1.20.2)')
+            toml.setText(text, 'UTF-8')
+        }
+
+        def pack = dest.resolve('pack.mcmeta').toFile()
+        if (pack.exists()) {
+            def desc = 'Homestead Tweaks resources'
+            if (mc == '1.20.1') {
+                writeJson(pack, [pack: [description: desc, pack_format: 15]])
+            } else if (mc == '1.21.1') {
+                writeJson(pack, [pack: [description: desc, pack_format: 34]])
+            } else if (mc == '1.21.11') {
+                writeJson(pack, [pack: [description: desc, min_format: [94, 1], max_format: [94, 1]]])
+            } else {
+                writeJson(pack, [pack: [description: desc, min_format: 129, max_format: [129, 0]]])
+            }
+        }
+
+        // JSON data conditions and metadata.
+        mapFiles('data') { File file ->
+            if (!file.name.endsWith('.json')) return
+            def rel = dest.relativize(file.toPath()).toString().replace('\\', '/')
+            def original
+            try {
+                original = readJson(file)
+            } catch (Exception ignored) {
+                return
+            }
+            if (!(original instanceof Map)) return
+            def data = new LinkedHashMap(original)
+            def originalConditions = data.remove('fabric:load_conditions')
+            def hadFabricCondition = originalConditions != null
+            if (platform == 'fabric') {
+                if (hadFabricCondition) {
+                    def conditions = originalConditions
+                    if (mc == '26.4.1') {
+                        conditions.each { condition ->
+                            if (condition instanceof Map && condition['values'] instanceof List) {
+                                condition['values'] = condition['values'].collect { it == 'trinkets' ? 'trinkets_updated' : it }
+                            }
+                        }
+                    }
+                    data['fabric:load_conditions'] = conditions
+                }
+                writeJson(file, data)
+                return
+            }
+            if (platform == 'neoforge') {
+                if (hadFabricCondition) {
+                    data['neoforge:conditions'] = [[type: 'neoforge:mod_loaded', modid: 'curios']]
+                }
+                writeJson(file, data)
+                return
+            }
+            // Forge 1.20.1
+            if (hadFabricCondition) {
+                def condition = [[type: 'forge:mod_loaded', modid: 'curios']]
+                if (rel.contains('/advancement/') || rel.contains('/advancements/')) {
+                    data.conditions = condition
+                } else if (rel.contains('/recipe/') || rel.contains('/recipes/')) {
+                    def wrapped = [
+                        type: 'forge:conditional',
+                        recipes: [[conditions: condition, recipe: data]]
+                    ]
+                    writeJson(file, wrapped)
+                    return
+                }
+            }
+            writeJson(file, data)
+        }
+
+        // 1.21.11+ recipes use plain item strings for shaped recipe keys.
+        if (mc == '1.21.11' || mc == '26.4.1') {
+            def normalizeIngredient = { value ->
+                if (value instanceof Map && value.size() == 1 && value['item'] instanceof String) {
+                    return value['item']
+                }
+                return value
+            }
+            mapFiles('data') { File file ->
+                if (!file.name.endsWith('.json')) return
+                def rel = dest.relativize(file.toPath()).toString().replace('\\', '/')
+                if (!rel.contains('/recipe/')) return
+                def data = readJson(file)
+                if (!(data instanceof Map)) return
+                if (data['key'] instanceof Map) {
+                    def keys = [:]
+                    data['key'].each { key, value -> keys[key] = normalizeIngredient(value) }
+                    data['key'] = keys
+                }
+                if (data['ingredients'] instanceof List) {
+                    data['ingredients'] = data['ingredients'].collect { normalizeIngredient(it) }
+                }
+                writeJson(file, data)
+            }
+        }
+
+        // 26.4.1 advancement criteria use "recipes" for recipe_unlocked.
+        if (mc == '26.4.1') {
+            mapFiles('data') { File file ->
+                if (!file.name.endsWith('.json')) return
+                def rel = dest.relativize(file.toPath()).toString().replace('\\', '/')
+                if (!rel.contains('/advancement/')) return
+                def data = readJson(file)
+                if (!(data instanceof Map)) return
+                def criteria = data['criteria']
+                if (criteria instanceof Map) {
+                    criteria.each { name, criterion ->
+                        if (criterion instanceof Map && criterion['trigger'] == 'minecraft:recipe_unlocked' && criterion['conditions'] instanceof Map) {
+                            def conditions = criterion['conditions']
+                            if (conditions.containsKey('recipe')) {
+                                conditions['recipes'] = conditions.remove('recipe')
+                            }
+                        }
+                    }
+                }
+                writeJson(file, data)
+            }
+        }
+
+        // Curios head slot tag: glasses fit the head accessory slot on Forge and NeoForge.
+        if (platform != 'fabric') {
+            File curiosEntity = dest.resolve('data/minecrafttweaks/curios/entities/player.json').toFile()
+            writeJson(curiosEntity, [entities: ['minecraft:player'], slots: ['head']])
+            File curiosTag = dest.resolve(
+                mc == '1.20.1'
+                    ? 'data/curios/tags/items/head.json'
+                    : 'data/curios/tags/item/head.json').toFile()
+            def tag = [replace: false, values: ['#clearsight:glasses']]
+            if (platform == 'neoforge') {
+                tag['neoforge:conditions'] = [[type: 'neoforge:mod_loaded', modid: 'curios']]
+            }
+            writeJson(curiosTag, tag)
+        }
+
+        // 1.20.1 uses plural data folders and older recipe and advancement shapes.
+        if (mc == '1.20.1') {
+            def root = dest.resolve('data').toFile()
+            def files = []
+            if (root.exists()) {
+                root.eachFileRecurse { File file -> if (file.isFile() && file.name.endsWith('.json')) files << file }
+            }
+            files.each { File file ->
+                def rel = dest.relativize(file.toPath()).toString().replace('\\', '/')
+                def newRel = rel
+                    .replace('/recipe/', '/recipes/')
+                    .replace('/advancement/', '/advancements/')
+                    .replace('/loot_table/', '/loot_tables/')
+                    .replace('/tags/item/', '/tags/items/')
+                    .replace('/tags/block/', '/tags/blocks/')
+                    .replace('/tags/entity_type/', '/tags/entity_types/')
+                def data = readJson(file)
+                if (data instanceof Map) {
+                    if (newRel.contains('/recipes/')) {
+                        if (data['type'] == 'forge:conditional') {
+                            data['recipes'].each { entry ->
+                                if (entry['recipe'] instanceof Map) {
+                                    entry['recipe'].remove('category')
+                                    def result = entry['recipe']['result']
+                                    if (result instanceof Map && result.containsKey('id')) {
+                                        result['item'] = result.remove('id')
+                                    }
+                                }
+                            }
+                        } else {
+                            data.remove('category')
+                            def result = data['result']
+                            if (result instanceof Map && result.containsKey('id')) {
+                                result['item'] = result.remove('id')
+                            }
+                        }
+                    }
+                    if (newRel.contains('/advancements/')) {
+                        def icon = data['display']?.get('icon')
+                        if (icon instanceof Map && icon.containsKey('id')) {
+                            icon['item'] = icon.remove('id')
+                        }
+                    }
+                    if (newRel.contains('/loot_tables/')) {
+                        data.remove('random_sequence')
+                    }
+                    writeJson(file, data)
+                }
+                if (newRel != rel) {
+                    File target = dest.resolve(newRel).toFile()
+                    target.parentFile.mkdirs()
+                    if (file.absolutePath != target.absolutePath) {
+                        file.renameTo(target)
+                    }
+                }
+            }
+        }
+
+        // Mixin compatibility levels for Java 17.
+        if (mc == '1.20.1') {
+            mapFiles('') { File file ->
+                if (file.name.endsWith('.mixins.json')) {
+                    file.setText(file.getText('UTF-8').replace('"JAVA_21"', '"JAVA_17"'), 'UTF-8')
+                }
+            }
+        }
+        // Cave Curtain's accessors exist only where LevelRenderer has no public getter.
+        def mixins = dest.resolve('minecrafttweaks.mixins.json').toFile()
+        if (mixins.exists() && (mc == '1.20.1' || mc == '1.21.1')) {
+            def config = readJson(mixins)
+            config.client = mc == '1.20.1'
+                ? ['LevelRendererAccess', 'RenderChunkInfoAccess']
+                : ['LevelRendererAccess']
+            writeJson(mixins, config)
+        }
+    }
+}
+
+if (tasks.findByName('processGametestResources') != null) {
+    tasks.named('processGametestResources') {
+        doLast {
+            def pack = destinationDir.toPath().resolve('pack.mcmeta').toFile()
+            pack.parentFile.mkdirs()
+            def desc = 'Homestead Tweaks resources'
+            if (resourceMc == '1.20.1') {
+                pack.setText(JsonOutput.prettyPrint(JsonOutput.toJson([pack: [description: desc, pack_format: 15]])) + '\n', 'UTF-8')
+            } else if (resourceMc == '1.21.1') {
+                pack.setText(JsonOutput.prettyPrint(JsonOutput.toJson([pack: [description: desc, pack_format: 34]])) + '\n', 'UTF-8')
+            } else if (resourceMc == '1.21.11') {
+                pack.setText(JsonOutput.prettyPrint(JsonOutput.toJson([pack: [description: desc, min_format: [94, 1], max_format: [94, 1]]])) + '\n', 'UTF-8')
+            } else {
+                pack.setText(JsonOutput.prettyPrint(JsonOutput.toJson([pack: [description: desc, min_format: 129, max_format: [129, 0]]])) + '\n', 'UTF-8')
+            }
+        }
+    }
+}

@@ -1,0 +1,17 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+
+[[mods]]
+modId = "minecrafttweaks_test"
+version = "1.0.0"
+displayName = "Homestead Tweaks Game Tests"
+authors = "Cillian Berragan"
+description = "Game tests for Homestead Tweaks."
+
+[[dependencies.minecrafttweaks_test]]
+modId = "minecrafttweaks"
+mandatory = true
+versionRange = "[1,)"
+ordering = "AFTER"
+side = "BOTH"

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "minecrafttweaks-test",
+  "version": "1",
+  "environment": "*",
+  "depends": {
+    "minecrafttweaks": "*"
+  },
+  "entrypoints": {
+    "fabric-gametest": [
+      "dev.cjber.minecrafttweaks.gametest.FabricGameTests"
+    ]
+  }
+}

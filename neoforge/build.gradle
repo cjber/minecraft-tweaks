@@ -1,0 +1,194 @@
+plugins {
+    id 'dev.architectury.loom'
+    id 'architectury-plugin'
+    id 'com.gradleup.shadow'
+}
+
+def commonNode = stonecutter.node.sibling('')
+def commonProject = commonNode.project
+def versionProp = { String key -> commonProject.findProperty(key) ?: findProperty(key) }
+def mcVersion = stonecutter.current.version
+if (mcVersion == '26.4.1') {
+    project.extensions.extraProperties.set('fabric.loom.disableObfuscation', 'true')
+}
+def modVersion = rootProject.property('mod_version')
+def javaVersion = Integer.parseInt(versionProp('java_version').toString())
+def loader = property('loom.platform').toString()
+
+version = "${modVersion}+${mcVersion}"
+group = rootProject.property('group') + '.' + loader
+base { archivesName = "minecraft-tweaks-${loader}" }
+
+architectury {
+    platformSetupLoomIde()
+    neoForge()
+}
+
+configurations {
+    commonBundle {
+        canBeConsumed = false
+        canBeResolved = true
+    }
+    shadowBundle {
+        canBeConsumed = false
+        canBeResolved = true
+    }
+    compileClasspath.extendsFrom commonBundle
+    runtimeClasspath.extendsFrom commonBundle
+    developmentNeoForge.extendsFrom commonBundle
+}
+
+repositories {
+    maven { url = 'https://maven.architectury.dev/' }
+    maven { url = 'https://maven.neoforged.net/releases/' }
+    maven { url = 'https://maven.theillusivec4.top/' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mcVersion}"
+    if (mcVersion != '26.4.1') {
+        mappings loom.officialMojangMappings()
+    }
+    if (mcVersion == '26.4.1') {
+        add('neoForge', "net.neoforged:neoforge:${versionProp('neoforge')}")
+        implementation "dev.architectury:architectury-neoforge:${versionProp('architectury_version')}"
+        implementation "io.github.llamalad7:mixinextras-neoforge:${rootProject.property('mixin_extras_version')}"
+        if (versionProp('curios')) {
+            implementation "top.theillusivec4.curios:curios-neoforge:${versionProp('curios')}"
+        }
+    } else {
+        add('neoForge', "net.neoforged:neoforge:${versionProp('neoforge')}")
+        modApi "dev.architectury:architectury-neoforge:${versionProp('architectury_version')}"
+        modImplementation "io.github.llamalad7:mixinextras-neoforge:${rootProject.property('mixin_extras_version')}"
+        if (versionProp('curios')) {
+            modImplementation "top.theillusivec4.curios:curios-neoforge:${versionProp('curios')}"
+        }
+    }
+
+    if (mcVersion == '26.4.1') {
+        commonBundle(project(path: commonProject.path)) {
+            transitive = false
+        }
+        shadowBundle(project(path: commonProject.path)) {
+            transitive = false
+        }
+    } else {
+        commonBundle(project(path: commonProject.path, configuration: 'namedElements')) {
+            transitive = false
+        }
+        shadowBundle(project(path: commonProject.path, configuration: 'transformProductionNeoForge')) {
+            transitive = false
+        }
+    }
+}
+
+def commonGametest = commonProject.layout.buildDirectory.dir('generated/stonecutter/gametest').get().asFile
+sourceSets {
+    gametest {
+        java.srcDir new File(commonGametest, 'java')
+        resources.srcDir new File(commonGametest, 'resources')
+        compileClasspath += sourceSets.main.output + configurations.compileClasspath
+        runtimeClasspath += output + sourceSets.main.output + compileClasspath + configurations.runtimeClasspath
+    }
+}
+// 1.21.1 registers game tests by annotation; 1.21.11 and later register them by event.
+sourceSets.gametest.java.srcDir rootProject.file(
+    mcVersion == '1.21.1' ? 'neoforge/src/gametest-old/java' : 'neoforge/src/gametest-new/java')
+// The empty test structure, saved at each version's data version. Test-only, so never in the jar.
+def structureDir = mcVersion == '1.21.1' ? '1211' : (mcVersion == '1.21.11' ? '12111' : '264')
+sourceSets.gametest.resources.srcDir rootProject.file("neoforge/structures/${structureDir}")
+tasks.named('compileGametestJava') {
+    dependsOn("${commonProject.path}:stonecutterGenerateGametest")
+}
+tasks.named('processGametestResources') {
+    dependsOn("${commonProject.path}:stonecutterGenerateGametest")
+}
+
+
+loom {
+    mods {
+        minecrafttweaks {
+            sourceSet sourceSets.main
+        }
+        minecrafttweaks_gametest {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        gameTest {
+            forgeTemplate 'gameTestServer'
+            environment 'gametestserver'
+            name 'Homestead Tweaks Game Test Server'
+            source sourceSets.gametest
+            runDir layout.buildDirectory.dir('run/gametest').get().asFile.absolutePath
+            property 'neoforge.enabledGameTestNamespaces', 'minecrafttweaks'
+            property 'neoforge.enableGameTest', 'true'
+            property 'neoforge.gameTestServer', 'true'
+        }
+    }
+}
+
+def runToolchain = null
+try {
+    runToolchain = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(javaVersion)
+    }.getOrNull()
+} catch (Exception ignored) {
+    // No Java 25 locally: run 26.4.1 tests with the Gradle JVM.
+}
+tasks.withType(JavaExec).configureEach {
+    if (name == 'runGameTest' && runToolchain != null) {
+        javaLauncher = runToolchain
+    }
+    if (name == 'runGameTest') {
+        doFirst {
+            def runDir = layout.buildDirectory.dir('run/gametest').get().asFile
+            def eula = new File(runDir, 'eula.txt')
+            eula.parentFile.mkdirs()
+            eula.text = 'eula=true\n'
+            delete new File(runDir, 'world')
+        }
+    }
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.toVersion(javaVersion)
+    targetCompatibility = JavaVersion.toVersion(javaVersion)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = javaVersion
+    options.compilerArgs += ['-Xlint:all,-classfile,-processing,-cast,-rawtypes,-unchecked', '-Werror']
+}
+
+apply from: rootProject.file('gradle/resources.gradle')
+
+tasks.named('processResources') {
+    dependsOn("${commonProject.path}:processResources")
+    from(commonProject.layout.buildDirectory.dir('resources/main'))
+    from(rootProject.file('media/icon-400.png')) {
+        into 'assets/minecrafttweaks'
+        rename { 'icon.png' }
+    }
+    inputs.property 'version', project.version
+    filesMatching('META-INF/neoforge.mods.toml') { expand version: project.version }
+}
+
+tasks.named('shadowJar') {
+    configurations = [project.configurations.shadowBundle]
+    archiveClassifier = tasks.names.contains('remapJar') ? 'dev-shadow' : ''
+    exclude 'fabric.mod.json', 'architectury.common.json'
+}
+
+if (tasks.names.contains('remapJar')) {
+    tasks.named('remapJar') {
+        input = tasks.shadowJar.archiveFile
+        archiveClassifier = null
+        dependsOn(tasks.shadowJar)
+    }
+}
+
+tasks.named('jar') {
+    archiveClassifier = 'dev'
+}

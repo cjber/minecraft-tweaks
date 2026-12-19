@@ -6,9 +6,13 @@ import com.mojang.brigadier.context.CommandContext;
 import dev.cjber.minecrafttweaks.config.ConfigFile;
 import dev.cjber.minecrafttweaks.config.TweaksConfig;
 import dev.cjber.minecrafttweaks.config.TweaksConfig.Feature;
-import net.minecraft.server.command.CommandManager;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.text.Text;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+//? if >=1.21.11 {
+/*import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
+*///?}
 
 /**
  * /tweaks for operators: list the server features, switch one on or off, or reload the file.
@@ -17,43 +21,50 @@ import net.minecraft.text.Text;
 final class TweaksCommand {
   private TweaksCommand() {}
 
-  static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-    LiteralArgumentBuilder<ServerCommandSource> root =
-        CommandManager.literal("tweaks")
-            .requires(source -> source.hasPermissionLevel(2))
+  static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    LiteralArgumentBuilder<CommandSourceStack> root =
+        Commands.literal("tweaks")
+            //? if <1.21.11 {
+            .requires(source -> source.hasPermission(2))
+            //?} else {
+            /*.requires(
+                Commands.hasPermission(
+                    new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
+            *///?}
             .executes(TweaksCommand::status)
-            .then(CommandManager.literal("status").executes(TweaksCommand::status))
+            .then(Commands.literal("status").executes(TweaksCommand::status))
             .then(
-                CommandManager.literal("reload")
-                    .executes(context -> {
-                      ConfigFile.load();
-                      context
-                          .getSource()
-                          .sendFeedback(
-                              () -> Text.literal("Reloaded config/minecraft-tweaks.json"), true);
-                      return status(context);
-                    }));
+                Commands.literal("reload")
+                    .executes(
+                        context -> {
+                          ConfigFile.load();
+                          context
+                              .getSource()
+                              .sendSuccess(
+                                  () -> Component.literal("Reloaded config/minecraft-tweaks.json"),
+                                  true);
+                          return status(context);
+                        }));
     for (Feature feature : Feature.values()) {
       root.then(
-          CommandManager.literal(feature.key)
-              .then(CommandManager.literal("on").executes(context -> set(context, feature, true)))
-              .then(
-                  CommandManager.literal("off").executes(context -> set(context, feature, false))));
+          Commands.literal(feature.key)
+              .then(Commands.literal("on").executes(context -> set(context, feature, true)))
+              .then(Commands.literal("off").executes(context -> set(context, feature, false))));
     }
     dispatcher.register(root);
   }
 
   private static int set(
-      CommandContext<ServerCommandSource> context, Feature feature, boolean enabled) {
+      CommandContext<CommandSourceStack> context, Feature feature, boolean enabled) {
     ConfigFile.get().setEnabled(feature, enabled);
     ConfigFile.save();
     context
         .getSource()
-        .sendFeedback(() -> Text.literal(label(feature) + (enabled ? " on" : " off")), true);
+        .sendSuccess(() -> Component.literal(label(feature) + (enabled ? " on" : " off")), true);
     return 1;
   }
 
-  private static int status(CommandContext<ServerCommandSource> context) {
+  private static int status(CommandContext<CommandSourceStack> context) {
     TweaksConfig config = ConfigFile.get();
     StringBuilder line = new StringBuilder("Homestead Tweaks:");
     for (Feature feature : Feature.values()) {
@@ -61,7 +72,7 @@ final class TweaksCommand {
           .append(label(feature))
           .append(config.isEnabled(feature) ? " on" : " off");
     }
-    context.getSource().sendFeedback(() -> Text.literal(line.toString()), false);
+    context.getSource().sendSuccess(() -> Component.literal(line.toString()), false);
     return 1;
   }
 

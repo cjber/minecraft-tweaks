@@ -1,144 +1,248 @@
 package dev.cjber.minecrafttweaks.glasses;
 
+import dev.architectury.event.events.common.LootEvent;
+import dev.architectury.event.events.common.PlayerEvent;
+import dev.architectury.registry.CreativeTabRegistry;
+import dev.architectury.registry.registries.DeferredRegister;
+import dev.architectury.registry.registries.RegistrySupplier;
 import dev.cjber.minecrafttweaks.config.ConfigFile;
-import dev.emi.trinkets.api.TrinketsApi;
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroups;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.loot.LootPool;
-import net.minecraft.loot.LootTable;
-import net.minecraft.loot.LootTables;
-import net.minecraft.loot.condition.RandomChanceLootCondition;
-import net.minecraft.loot.entry.ItemEntry;
-import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.village.TradeOffer;
-import net.minecraft.village.TradedItem;
+import dev.cjber.minecrafttweaks.platform.PlatformHooks;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
+//? if <26.4 {
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+//?} else {
+/*import net.minecraft.core.Holder;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
+*///?}
+//? if <1.21 {
+/*import net.minecraft.advancements.CriteriaTriggers;
+*///?} elif <26.4 {
+import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.world.item.trading.ItemCost;
+//?} else {
+/*import net.minecraft.advancements.triggers.CriterionTrigger;
+*///?}
+//? if >=1.21.11 {
+/*import net.minecraft.resources.ResourceKey;
+*///?}
 
 /**
- * Glasses: three frames for the Trinkets face slot that clear Blindness, plus a per-player sight
- * limit that only glasses lift. Loaded only when Trinkets is installed.
+ * Glasses: three frames for the accessory face slot that clear Blindness, plus a per-player sight
+ * limit that only glasses lift. Registered only when the loader's accessory mod is installed.
  */
 public final class Glasses {
-  public static final TagKey<Item> TAG = TagKey.of(RegistryKeys.ITEM, Ids.of("glasses"));
+  private static final String MOD_ID = "minecrafttweaks";
+  public static final TagKey<Item> TAG = TagKey.create(Registries.ITEM, Ids.of("glasses"));
+  public static final DeferredRegister<Item> ITEMS =
+      DeferredRegister.create(MOD_ID, Registries.ITEM);
+  public static final DeferredRegister<MobEffect> EFFECTS =
+      DeferredRegister.create(MOD_ID, Registries.MOB_EFFECT);
+  //? if >=1.21 {
+  public static final DeferredRegister<CriterionTrigger<?>> CRITERIA =
+      DeferredRegister.create(MOD_ID, Registries.TRIGGER_TYPE);
+  //?}
   public static final CuredBlindnessCriterion CURED_BLINDNESS = new CuredBlindnessCriterion();
-  public static final Item ROUND = new GlassesItem(settings());
-  public static final Item SQUARE = new GlassesItem(settings());
-  public static final Item HALF_MOON = new GlassesItem(settings());
+  public static final RegistrySupplier<Item> ROUND =
+      ITEMS.register(
+          Ids.of("round_glasses"),
+          () -> PlatformHooks.get().createGlassesItem(settings("round_glasses")));
+  public static final RegistrySupplier<Item> SQUARE =
+      ITEMS.register(
+          Ids.of("square_glasses"),
+          () -> PlatformHooks.get().createGlassesItem(settings("square_glasses")));
+  public static final RegistrySupplier<Item> HALF_MOON =
+      ITEMS.register(
+          Ids.of("half_moon_glasses"),
+          () -> PlatformHooks.get().createGlassesItem(settings("half_moon_glasses")));
+  public static final RegistrySupplier<MobEffect> UNAIDED =
+      EFFECTS.register(Ids.of("unaided_blindness"), UnaidedSight::new);
 
-  private static RegistryEntry<StatusEffect> unaided;
+  static {
+    //? if >=1.21 {
+    CRITERIA.register(Ids.of("cured_blindness"), () -> CURED_BLINDNESS);
+    //?}
+  }
 
   private Glasses() {}
 
-  private static Item.Settings settings() {
-    return new Item.Settings().maxCount(1).fireproof();
+  private static Item.Properties settings(String path) {
+    Item.Properties properties = new Item.Properties().stacksTo(1).fireResistant();
+    //? if >=1.21.11 {
+    /*properties.setId(ResourceKey.create(Registries.ITEM, Ids.of(path)));
+    *///?}
+    return properties;
   }
 
-  public static RegistryEntry<StatusEffect> unaided() {
-    return unaided;
+  public static MobEffect unaided() {
+    return UNAIDED.get();
+  }
+
+  public static boolean hasUnaided(Player player) {
+    //? if <1.21 {
+    /*return player.hasEffect(UNAIDED.get());
+    *///?} elif <26.4 {
+    return player.hasEffect(UNAIDED);
+    //?} else {
+    /*return player.hasEffect(UNAIDED.asHolder());
+    *///?}
+  }
+
+  private static void removeUnaided(Player player) {
+    //? if <1.21 {
+    /*player.removeEffect(UNAIDED.get());
+    *///?} elif <26.4 {
+    player.removeEffect(UNAIDED);
+    //?} else {
+    /*player.removeEffect(UNAIDED.asHolder());
+    *///?}
+  }
+
+  private static MobEffectInstance unaidedInstance() {
+    //? if <1.21 {
+    /*return new MobEffectInstance(UNAIDED.get(), -1, 0, false, false, true);
+    *///?} elif <26.4 {
+    return new MobEffectInstance(UNAIDED, -1, 0, false, false, true);
+    //?} else {
+    /*return new MobEffectInstance(UNAIDED.asHolder(), -1, 0, false, false, true);
+    *///?}
   }
 
   public static void register() {
-    unaided =
-        Registry.registerReference(
-            Registries.STATUS_EFFECT, Ids.of("unaided_blindness"), new UnaidedSight());
-    Registry.register(Registries.ITEM, Ids.of("round_glasses"), ROUND);
-    Registry.register(Registries.ITEM, Ids.of("square_glasses"), SQUARE);
-    Registry.register(Registries.ITEM, Ids.of("half_moon_glasses"), HALF_MOON);
-    Registry.register(Registries.CRITERION, Ids.of("cured_blindness"), CURED_BLINDNESS);
-    ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS)
-        .register(entries -> {
-          entries.add(ROUND);
-          entries.add(SQUARE);
-          entries.add(HALF_MOON);
-        });
+    ITEMS.register();
+    EFFECTS.register();
+    //? if >=1.21 {
+    CRITERIA.register();
+    //?} else {
+    /*CriteriaTriggers.register(CURED_BLINDNESS);
+    *///?}
+    UnaidedSight.register();
+    CreativeTabRegistry.append(CreativeModeTabs.TOOLS_AND_UTILITIES, ROUND, SQUARE, HALF_MOON);
     // A prescription follows the player through death.
-    ServerPlayerEvents.COPY_FROM.register((oldPlayer, newPlayer, alive) ->
-        newPlayer
-            .getAttributeInstance(UnaidedSight.ATTRIBUTE)
-            .setBaseValue(oldPlayer.getAttributeBaseValue(UnaidedSight.ATTRIBUTE)));
-    TradeOfferHelper.registerWanderingTraderOffers(
-        1,
-        factories ->
-            factories.add((entity, random) ->
-                new TradeOffer(
-                    new TradedItem(Items.EMERALD, 5), new ItemStack(ROUND), 2, 1, 0.05F)));
+    PlayerEvent.PLAYER_CLONE.register(
+        (oldPlayer, newPlayer, alive) -> UnaidedSight.copySight(oldPlayer, newPlayer));
+    // From 26.4 the trade is data: the wandering_trader/common villager trade tag.
+    //? if <26.4 {
+    PlatformHooks.get().registerWanderingTrade();
+    //?}
     registerLoot();
   }
 
+  //? if <26.4 {
+  /** Round glasses for five emeralds, offered among the wandering trader's common trades. */
+  public static MerchantOffer wanderingOffer() {
+    //? if <1.21 {
+    /*return new MerchantOffer(
+        new ItemStack(Items.EMERALD, 5), new ItemStack(ROUND.get()), 2, 1, 0.05F);
+    *///?} else {
+    return new MerchantOffer(
+        new ItemCost(Items.EMERALD, 5), new ItemStack(ROUND.get()), 2, 1, 0.05F);
+    //?}
+  }
+  //?}
+
   /** Keeps the unaided effect and Blindness in step with what the player has in the face slot. */
-  public static void updateSight(PlayerEntity player) {
-    boolean unaidedNow = player.hasStatusEffect(unaided);
+  public static void updateSight(Player player) {
+    boolean unaidedNow = hasUnaided(player);
     if (!ConfigFile.get().glasses || player.isSpectator()) {
       if (unaidedNow) {
-        player.removeStatusEffect(unaided);
+        removeUnaided(player);
       }
       return;
     }
-    if (isWearingGlasses(player)) {
-      if (ConfigFile.get().glassesCureBlindness
-          && player.hasStatusEffect(StatusEffects.BLINDNESS)) {
-        player.removeStatusEffect(StatusEffects.BLINDNESS);
-        if (player instanceof ServerPlayerEntity serverPlayer) {
+    if (PlatformHooks.get().isWearingGlasses(player)) {
+      if (ConfigFile.get().glassesCureBlindness && player.hasEffect(MobEffects.BLINDNESS)) {
+        player.removeEffect(MobEffects.BLINDNESS);
+        if (player instanceof ServerPlayer serverPlayer) {
           CURED_BLINDNESS.trigger(serverPlayer);
         }
       }
       if (unaidedNow) {
-        player.removeStatusEffect(unaided);
+        removeUnaided(player);
       }
-    } else if (player.getAttributeValue(UnaidedSight.ATTRIBUTE) > 0) {
+    } else if (UnaidedSight.sight(player) > 0) {
       if (!unaidedNow) {
-        player.addStatusEffect(
-            new StatusEffectInstance(
-                unaided, StatusEffectInstance.INFINITE, 0, false, false, true));
+        player.addEffect(unaidedInstance());
       }
     } else if (unaidedNow) {
-      player.removeStatusEffect(unaided);
+      removeUnaided(player);
     }
   }
 
-  private static boolean isWearingGlasses(PlayerEntity player) {
-    return TrinketsApi.getTrinketComponent(player)
-        .map(component -> component.getInventory().get("head"))
-        .map(head -> head.get("face"))
-        .map(face -> face.containsAny(stack -> stack.isIn(TAG)))
-        .orElse(false);
-  }
-
   private static void registerLoot() {
-    LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
-      if (!source.isBuiltin()) {
-        return;
-      }
-      if (key == LootTables.VILLAGE_CARTOGRAPHER_CHEST) {
-        addPool(tableBuilder, ROUND, 0.35F);
-      } else if (key == LootTables.VILLAGE_TOOLSMITH_CHEST) {
-        addPool(tableBuilder, SQUARE, 0.30F);
-      } else if (key == LootTables.STRONGHOLD_LIBRARY_CHEST) {
-        addPool(tableBuilder, HALF_MOON, 0.30F);
-      }
-    });
+    //? if <1.21 {
+    /*LootEvent.MODIFY_LOOT_TABLE.register(
+        (lootTables, id, context, builtin) -> {
+          if (!builtin) {
+            return;
+          }
+          if (id.equals(BuiltInLootTables.VILLAGE_CARTOGRAPHER)) {
+            addPool(context, ROUND.get(), 0.35F);
+          } else if (id.equals(BuiltInLootTables.VILLAGE_TOOLSMITH)) {
+            addPool(context, SQUARE.get(), 0.30F);
+          } else if (id.equals(BuiltInLootTables.STRONGHOLD_LIBRARY)) {
+            addPool(context, HALF_MOON.get(), 0.30F);
+          }
+        });
+    *///?} elif <26.4 {
+    LootEvent.MODIFY_LOOT_TABLE.register(
+        (key, context, builtin) -> {
+          if (!builtin) {
+            return;
+          }
+          if (key == BuiltInLootTables.VILLAGE_CARTOGRAPHER) {
+            addPool(context, ROUND.get(), 0.35F);
+          } else if (key == BuiltInLootTables.VILLAGE_TOOLSMITH) {
+            addPool(context, SQUARE.get(), 0.30F);
+          } else if (key == BuiltInLootTables.STRONGHOLD_LIBRARY) {
+            addPool(context, HALF_MOON.get(), 0.30F);
+          }
+        });
+    //?} else {
+    /*LootEvent.MODIFY_LOOT_TABLE.register(
+        (lookup, key, context, builtin) -> {
+          if (!builtin) {
+            return;
+          }
+          if (key == BuiltInLootTables.VILLAGE_CARTOGRAPHER) {
+            addPool(context, ROUND.get(), 0.35F);
+          } else if (key == BuiltInLootTables.VILLAGE_TOOLSMITH) {
+            addPool(context, SQUARE.get(), 0.30F);
+          } else if (key == BuiltInLootTables.STRONGHOLD_LIBRARY) {
+            addPool(context, HALF_MOON.get(), 0.30F);
+          }
+        });
+    *///?}
   }
 
-  private static void addPool(LootTable.Builder tableBuilder, Item item, float chance) {
-    tableBuilder.pool(
-        LootPool.builder()
-            .rolls(ConstantLootNumberProvider.create(1.0F))
-            .with(ItemEntry.builder(item).weight(1))
-            .conditionally(RandomChanceLootCondition.builder(chance)));
+  private static void addPool(
+      LootEvent.LootTableModificationContext context, Item item, float chance) {
+    //? if <26.4 {
+    context.addPool(
+        LootPool.lootPool()
+            .setRolls(ConstantValue.exactly(1.0F))
+            .add(LootItem.lootTableItem(item).setWeight(1))
+            .when(LootItemRandomChanceCondition.randomChance(chance)));
+    //?} else {
+    /*context.addPool(
+        LootPool.lootPool()
+            .setRolls(ContextIntProviders.exactly(1))
+            .add(LootItem.lootTableItem(item).setWeight(1))
+            .when(Holder.direct(LootItemRandomChanceCondition.randomChance(chance).build())));
+    *///?}
   }
 }

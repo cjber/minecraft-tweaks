@@ -4,8 +4,49 @@ pluginManagement {
             name = 'Fabric'
             url = 'https://maven.fabricmc.net/'
         }
-        mavenCentral()
+        maven {
+            name = 'Architectury'
+            url = 'https://maven.architectury.dev/'
+        }
+        maven {
+            name = 'Forge'
+            url = 'https://maven.minecraftforge.net/'
+        }
+        maven {
+            name = 'NeoForged'
+            url = 'https://maven.neoforged.net/releases/'
+        }
+        maven {
+            name = 'KikuGie'
+            url = 'https://maven.kikugie.dev/releases'
+        }
+        maven {
+            name = 'Terraformers'
+            url = 'https://maven.terraformersmc.com/'
+        }
+        maven {
+            name = 'Ladysnake'
+            url = 'https://maven.ladysnake.org/releases'
+        }
+        // The portal first: plugin dependencies such as gradle-idea-ext exist only there, and a rate-limited
+        // Maven Central answers 429 instead of 404, which fails the build rather than falling through.
         gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+plugins {
+    id 'dev.kikugie.stonecutter' version '0.9.8'
+}
+
+// One source tree, one jar per Minecraft version and loader. The root branch is the shared common
+// code; each loader branch adds its entrypoint and depends on the matching common node.
+stonecutter {
+    create(rootProject) {
+        versions '1.20.1', '1.21.1', '1.21.11', '26.4.1'
+        branch('fabric') { inherit() }
+        branch('forge') { versions '1.20.1' }
+        branch('neoforge') { versions '1.21.1', '1.21.11', '26.4.1' }
     }
 }
 

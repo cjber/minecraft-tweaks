@@ -1,7 +1,9 @@
 {
   "required": true,
+  "minVersion": "0.8",
   "package": "dev.cjber.minecrafttweaks.mixin",
   "compatibilityLevel": "JAVA_21",
+  "plugin": "dev.cjber.minecrafttweaks.mixin.LoaderMixinPlugin",
   "mixins": [
     "BlockItemMixin",
     "DamageSourceMixin",
@@ -9,11 +11,15 @@
     "FarmlandBlockMixin",
     "FarmlandWaterMixin",
     "FireBlockMixin",
+    "ForgeFireBlockMixin",
     "MinecartItemMixin",
     "PistonBlockEntityMixin",
     "PistonBlockMixin",
     "TntBlockMixin",
-    "TntMinecartMixin"
+    "TntMinecartMixin",
+    "HarvestUseBlockMixin",
+    "ItemStackMixin",
+    "NeoForgeFireBlockMixin"
   ],
   "injectors": {
     "defaultRequire": 1
