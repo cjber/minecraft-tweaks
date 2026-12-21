@@ -5,7 +5,7 @@ Homestead Tweaks is a farming and homestead mod for Minecraft Java Edition 1.20.
 [![CI](https://github.com/cjber/minecraft-tweaks/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/minecraft-tweaks/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/minecraft-tweaks)](https://github.com/cjber/minecraft-tweaks/releases)
 
-Download it from [Modrinth](https://modrinth.com/mod/homestead-tweaks), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/minecraft-tweaks) or [GitHub Releases](https://github.com/cjber/minecraft-tweaks/releases).
+Download it from [Modrinth](https://modrinth.com/mod/homestead-tweaks), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/homestead-tweaks) or [GitHub Releases](https://github.com/cjber/minecraft-tweaks/releases).
 
 ![A player with a hoe at sunset harvesting a strip of ripe wheat towards the camera, with fresh shoots behind them leading back to a farmhouse](docs/screenshots/harvest.png)
 
