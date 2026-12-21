@@ -31,7 +31,10 @@ architectury {
 }
 
 repositories {
-    maven { url = 'https://maven.architectury.dev/' }
+    maven {
+        url = 'https://maven.architectury.dev/'
+        content { includeGroupByRegex 'dev\\.architectury(\\..*)?' }
+    }
     maven {
         url = 'https://maven.terraformersmc.com/'
         content { includeGroup 'dev.emi' }
@@ -89,3 +92,5 @@ if (stonecutter.current.version == '26.4.1') {
         replace('\\bEntityType\\.ARROW\\b', 'net.minecraft.world.entity.EntityTypes.ARROW', '\\bnet\\.minecraft\\.world\\.entity\\.EntityTypes\\.ARROW\\b', 'EntityType.ARROW')
     }
 }
+
+apply from: rootProject.file('gradle/resolve.gradle')

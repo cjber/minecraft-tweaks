@@ -1,0 +1,15 @@
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+
+// Downloads the external artifacts of every resolvable configuration so CI can fill one Gradle
+// User Home cache before the matrix starts. Project dependencies are skipped so no cell compiles.
+tasks.register('resolveDependencies') {
+    group = 'help'
+    description = 'Downloads the external dependencies of every resolvable configuration'
+    doLast {
+        configurations.findAll { it.canBeResolved }.sort { it.name }.each { configuration ->
+            configuration.incoming.artifactView { view ->
+                view.componentFilter { id -> id instanceof ModuleComponentIdentifier }
+            }.files.files
+        }
+    }
+}
