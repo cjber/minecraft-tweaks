@@ -36,7 +36,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-cache-v1-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties', '**/gradle.properties', 'gradle/*.toml') }}
+          key: gradle-cache-v2-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties', '**/gradle.properties', 'gradle/*.toml') }}
       - name: Resolve every cell's dependencies
         run: |
           set -euo pipefail
@@ -55,7 +55,6 @@ jobs:
             ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g ":${minecraft}:resolveDependencies" "${project}:resolveDependencies"
           done
       - name: Warm the formatter dependency
-        continue-on-error: true
         run: ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g spotlessCheck
 
   sources:
@@ -78,7 +77,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-cache-v1-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties', '**/gradle.properties', 'gradle/*.toml') }}
+          key: gradle-cache-v2-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties', '**/gradle.properties', 'gradle/*.toml') }}
           fail-on-cache-miss: true
       - run: ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g spotlessCheck
 
@@ -114,7 +113,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-cache-v1-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties', '**/gradle.properties', 'gradle/*.toml') }}
+          key: gradle-cache-v2-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties', '**/gradle.properties', 'gradle/*.toml') }}
           fail-on-cache-miss: true
       - name: Build and run the game tests
         env:
