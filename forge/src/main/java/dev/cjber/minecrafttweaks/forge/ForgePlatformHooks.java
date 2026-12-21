@@ -27,7 +27,6 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import top.theillusivec4.curios.api.CuriosApi;
 
 @SuppressWarnings("removal")
 public final class ForgePlatformHooks implements PlatformHooks {
@@ -61,16 +60,12 @@ public final class ForgePlatformHooks implements PlatformHooks {
 
   @Override
   public Item createGlassesItem(Item.Properties properties) {
-    return new ForgeGlassesItem(properties);
+    return CuriosSlot.createGlassesItem(properties);
   }
 
   @Override
   public boolean isWearingGlasses(Player player) {
-    return CuriosApi.getCuriosInventory(player)
-        .resolve()
-        .map(inventory ->
-            inventory.findCurios("head").stream().anyMatch(found -> found.stack().is(Glasses.TAG)))
-        .orElse(false);
+    return CuriosSlot.isWearingGlasses(player);
   }
 
   @Override

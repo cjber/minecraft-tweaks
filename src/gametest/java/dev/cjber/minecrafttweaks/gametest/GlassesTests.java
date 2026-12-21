@@ -161,10 +161,17 @@ final class GlassesTests {
   public static void prescriptionSurvivesSaveAndReload(GameTestHelper test) {
     ServerPlayer player = Players.named(test, "Glasses");
     UnaidedSight.setSight(player, 12);
+    Glasses.updateSight(player);
+    test.assertTrue(Glasses.hasUnaided(player), "Prescription applies");
     var tag = TestSupport.save(test, player);
     ServerPlayer reloaded = Players.named(test, "Glasses");
     TestSupport.load(test, reloaded, tag);
     test.assertTrue(UnaidedSight.sight(reloaded) == 12.0, "Value persists");
+    test.assertTrue(Glasses.hasUnaided(reloaded), "Effect survives reload");
+    test.assertTrue(
+        TestHooks.get().equipGlasses(reloaded, new ItemStack(Glasses.ROUND.get())), "Round equips");
+    Glasses.updateSight(reloaded);
+    test.assertFalse(Glasses.hasUnaided(reloaded), "Glasses clear unaided blindness");
     test.succeed();
   }
 

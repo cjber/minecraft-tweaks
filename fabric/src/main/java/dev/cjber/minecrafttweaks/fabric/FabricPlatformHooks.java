@@ -52,7 +52,7 @@ public final class FabricPlatformHooks implements PlatformHooks {
 
   @Override
   public Item createGlassesItem(Item.Properties properties) {
-    return new FabricGlassesItem(properties);
+    return TrinketsSlot.createGlassesItem(properties);
   }
 
   @Override

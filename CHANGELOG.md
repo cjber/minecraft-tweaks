@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Fix startup crashes on Fabric without Trinkets and Forge without Curios.
+- Fix a crash when saving a player with Unaided Blindness.
+- `/tweaks` names the accessory mod you need if glasses are unavailable.
 - Loading a world without Trinkets or Curios no longer reports missing glasses tags.
 - Run on Fabric and Forge for Minecraft 1.20.1, and on Fabric and NeoForge for Minecraft 1.21.1, 1.21.11 and 26.4.1. On Forge and NeoForge the glasses go in the Curios head slot; on Fabric for 1.21.11 and 26.4.1 they use Trinkets Updated.
 - Every loader now needs Architectury API alongside the mod.

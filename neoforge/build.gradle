@@ -200,3 +200,4 @@ tasks.named('jar') {
 }
 
 apply from: rootProject.file('gradle/resolve.gradle')
+apply from: rootProject.file('gradle/verify-accessory.gradle')

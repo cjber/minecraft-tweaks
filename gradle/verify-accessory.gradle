@@ -1,0 +1,31 @@
+// Verify the hooks before Minecraft initialises. A subclass or lambda can force the
+// JVM to resolve an optional API even before the loader checks that it is present.
+def platform = property('loom.platform').toString()
+def prefix = [fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge'][platform]
+def accessory = platform == 'fabric' ? 'trinkets' : 'curios'
+def fabric264 = platform == 'fabric' && stonecutter.current.version == '26.4.1'
+def marker = platform == 'fabric' ?
+    (fabric264 ? 'eu/pb4/trinkets/api/TrinketsApi.class' : 'dev/emi/trinkets/api/TrinketItem.class') :
+    'top/theillusivec4/curios/api/CuriosApi.class'
+
+def verify = tasks.register('verifyWithoutAccessory') {
+    dependsOn classes
+    doLast {
+        def classpath = sourceSets.main.output + sourceSets.main.compileClasspath
+        if (fabric264) {
+            // The 26.4.1 development game has the Trinkets interface injected into it.
+            classpath = files(loom.minecraftProvider.minecraftClientJar) + classpath
+        }
+        def urls = classpath.filter { !it.name.contains(accessory) }.collect { it.toURI().toURL() } as URL[]
+        new URLClassLoader(urls, ClassLoader.getPlatformClassLoader()).withCloseable { isolated ->
+            if (isolated.getResource(marker) != null) {
+                throw new GradleException("${accessory} is still on the verification classpath")
+            }
+            for (def suffix in ['PlatformHooks', 'ClientPlatformHooks']) {
+                def name = "dev.cjber.minecrafttweaks.${platform}.${prefix}${suffix}"
+                Class.forName(name, false, isolated).getDeclaredMethods()
+            }
+        }
+    }
+}
+tasks.named('check') { dependsOn verify }
