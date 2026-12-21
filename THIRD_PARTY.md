@@ -7,3 +7,9 @@ The glasses come from the stand-alone Clearsight Glasses mod by the same author,
 Runtime dependencies are [Architectury API](https://github.com/architectury/architectury-api) under LGPL-3.0 on every loader; on Fabric, [Fabric Loader](https://github.com/FabricMC/fabric-loader) and [Fabric API](https://github.com/FabricMC/fabric-api) under Apache 2.0; and [Forge](https://github.com/MinecraftForge/MinecraftForge) under LGPL-2.1 or [NeoForge](https://github.com/neoforged/NeoForge) under LGPL-2.1 on those loaders. None of them ship in the jar. The optional accessory mods are [Trinkets](https://github.com/emilyploszaj/trinkets) by Emi under MIT, [Trinkets Updated](https://github.com/Patbox/trinkets) by Patbox under MIT, and [Curios](https://github.com/TheIllusiveC4/Curios) by TheIllusiveC4 under LGPL-3.0. [MixinExtras](https://github.com/LlamaLad7/MixinExtras) is under MIT; Fabric Loader and NeoForge provide it, and the Forge jar bundles it. Mappings are Mojang's official mappings under the Mojang mappings licence. Tests use [JUnit 5](https://github.com/junit-team/junit5) under the Eclipse Public License 2.0.
 
 The screenshots are original in-game captures from this project. The icon is original pixel art drawn by `scripts/make_icon.py`.
+
+## Player requests
+
+Built from the following peon.gg player requests:
+
+- [Glasses that cure blindness in a trinket slot](https://peon.gg/requests/28) (peon.gg #28)
