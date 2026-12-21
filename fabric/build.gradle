@@ -157,6 +157,26 @@ if (mcVersion == '1.21.1') {
             }
         }
     }
+
+    // A reference to the glasses subclass can load Trinkets before the mod check.
+    // Verify the hooks without initialising Minecraft on this release of Trinkets.
+    tasks.register('verifyWithoutTrinkets') {
+        dependsOn classes
+        doLast {
+            def jars = sourceSets.main.runtimeClasspath.filter { !it.name.contains('trinkets') }
+            def urls = jars.collect { it.toURI().toURL() } as URL[]
+            new URLClassLoader(urls, ClassLoader.getPlatformClassLoader()).withCloseable { isolated ->
+                if (isolated.getResource('dev/emi/trinkets/api/TrinketItem.class') != null) {
+                    throw new GradleException('Trinkets is still on the verification classpath')
+                }
+                Class.forName('dev.cjber.minecrafttweaks.fabric.FabricPlatformHooks', false, isolated)
+                    .getDeclaredMethods()
+            }
+        }
+    }
+    tasks.named('check') {
+        dependsOn tasks.named('verifyWithoutTrinkets')
+    }
 }
 
 java {
