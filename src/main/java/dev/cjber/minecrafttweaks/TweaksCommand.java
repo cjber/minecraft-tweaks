@@ -76,9 +76,17 @@ final class TweaksCommand {
   }
 
   private static String describe(Feature feature, boolean enabled) {
+    return describe(feature, enabled, PlatformHooks.get().hasGlassesSlot(), Platform.isFabric());
+  }
+
+  static String describe(Feature feature, boolean enabled, boolean hasSlot, boolean fabric) {
     String setting = enabled ? "on" : "off";
-    if (feature == Feature.GLASSES && !PlatformHooks.get().hasGlassesSlot()) {
-      String mod = Platform.isFabric() ? "Trinkets" : "Curios";
+    if (feature == Feature.GLASSES && !hasSlot) {
+      //? if <1.21.11 {
+      String mod = fabric ? "Trinkets" : "Curios";
+      //?} else {
+      /*String mod = fabric ? "Trinkets Updated" : "Curios";
+      *///?}
       return label(feature) + " unavailable (needs " + mod + ", setting " + setting + ")";
     }
     return label(feature) + " " + setting;

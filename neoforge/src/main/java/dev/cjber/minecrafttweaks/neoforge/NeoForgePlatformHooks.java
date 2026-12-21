@@ -20,7 +20,6 @@ import net.neoforged.neoforge.event.village.WandererTradesEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
-import top.theillusivec4.curios.api.CuriosApi;
 //? if >=1.21.11 {
 /*import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -117,10 +116,7 @@ public final class NeoForgePlatformHooks implements PlatformHooks {
 
   @Override
   public boolean isWearingGlasses(Player player) {
-    return CuriosApi.getCuriosInventory(player)
-        .map(inventory -> inventory.findCurios("head").stream()
-            .anyMatch(found -> found.stack().is(Glasses.TAG)))
-        .orElse(false);
+    return CuriosSlot.isWearingGlasses(player);
   }
 
   // Reads use getExistingData: getData would attach and save an empty default on every read.

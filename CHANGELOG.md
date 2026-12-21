@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Fix a crash on Fabric before the title screen when Trinkets is not installed.
+- Fix startup crashes on Fabric without Trinkets and Forge without Curios.
 - Fix a crash when saving a player with Unaided Blindness.
 - `/tweaks` names the accessory mod you need if glasses are unavailable.
 - Loading a world without Trinkets or Curios no longer reports missing glasses tags.
