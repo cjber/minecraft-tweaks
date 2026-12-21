@@ -4,6 +4,7 @@ import dev.cjber.minecrafttweaks.homestead.Homestead;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -87,8 +88,9 @@ final class HomesteadTests {
   private static void tickScarecrow(GameTestHelper test, BlockPos scarecrow, int times) {
     ServerLevel world = test.getLevel();
     BlockPos abs = test.absolutePos(scarecrow);
+    RandomSource random = RandomSource.create(0L);
     for (int i = 0; i < times; i++) {
-      world.getBlockState(abs).tick(world, abs, world.getRandom());
+      world.getBlockState(abs).tick(world, abs, random);
     }
   }
 
