@@ -51,3 +51,22 @@ stonecutter {
 }
 
 rootProject.name = 'minecraft-tweaks'
+
+// Loom and the plugins add Maven Central before the project repositories. Move every Central
+// repository last so artifacts hosted by Fabric, Architectury, Forge, NeoForged or the other
+// mirrors resolve there first and a Central 429 cannot abort a resolution another repository serves.
+gradle.beforeProject { project ->
+    project.afterEvaluate {
+        def central = []
+        project.repositories.each { repository ->
+            def url = repository.hasProperty('url') && repository.url != null ? repository.url.toString() : ''
+            if (url.startsWith('https://repo.maven.apache.org/maven2') || url.startsWith('https://repo1.maven.org/maven2')) {
+                central << repository
+            }
+        }
+        if (!central.isEmpty()) {
+            project.repositories.removeAll(central)
+            central.each { project.repositories.add(it) }
+        }
+    }
+}

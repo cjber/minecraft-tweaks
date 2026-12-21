@@ -43,7 +43,10 @@ configurations {
 }
 
 repositories {
-    maven { url = 'https://maven.architectury.dev/' }
+    maven {
+        url = 'https://maven.architectury.dev/'
+        content { includeGroupByRegex 'dev\\.architectury(\\..*)?' }
+    }
     maven {
         url = 'https://api.modrinth.com/maven'
         content { includeGroup 'maven.modrinth' }
@@ -197,3 +200,5 @@ if (tasks.names.contains('remapJar')) {
 tasks.named('jar') {
     archiveClassifier = 'dev'
 }
+
+apply from: rootProject.file('gradle/resolve.gradle')

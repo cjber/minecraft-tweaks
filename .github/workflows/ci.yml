@@ -15,8 +15,51 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Resolve every cell's dependencies once, in one job, so the matrix jobs restore a single warm
+  # Gradle User Home cache with an exact key instead of downloading from Maven Central in parallel.
+  dependencies:
+    name: warm Gradle dependencies
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-cache-v2-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties', '**/gradle.properties', 'gradle/*.toml') }}
+      - name: Resolve every cell's dependencies
+        run: |
+          set -euo pipefail
+          cells=(
+            "1.20.1 :fabric:1.20.1"
+            "1.20.1 :forge:1.20.1"
+            "1.21.1 :fabric:1.21.1"
+            "1.21.1 :neoforge:1.21.1"
+            "1.21.11 :fabric:1.21.11"
+            "1.21.11 :neoforge:1.21.11"
+            "26.4.1 :fabric:26.4.1"
+            "26.4.1 :neoforge:26.4.1"
+          )
+          for cell in "${cells[@]}"; do
+            read -r minecraft project <<< "$cell"
+            ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g ":${minecraft}:resolveDependencies" "${project}:resolveDependencies"
+          done
+      - name: Warm the formatter dependency
+        run: ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g spotlessCheck
+
   sources:
     name: check sources
+    needs: dependencies
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -29,11 +72,18 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-          cache: 'gradle'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-cache-v2-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties', '**/gradle.properties', 'gradle/*.toml') }}
+          fail-on-cache-miss: true
       - run: ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g spotlessCheck
 
   cells:
     name: test ${{ matrix.minecraft }} ${{ matrix.loader }}
+    needs: dependencies
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -58,7 +108,13 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: ${{ matrix.java }}
-          cache: 'gradle'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-cache-v2-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties', '**/gradle.properties', 'gradle/*.toml') }}
+          fail-on-cache-miss: true
       - name: Build and run the game tests
         env:
           # Every cell runs the same shared game tests; fewer passes means some were never registered.

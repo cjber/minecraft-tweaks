@@ -36,9 +36,15 @@ configurations {
 }
 
 repositories {
-    maven { url = 'https://maven.architectury.dev/' }
+    maven {
+        url = 'https://maven.architectury.dev/'
+        content { includeGroupByRegex 'dev\\.architectury(\\..*)?' }
+    }
     maven { url = 'https://maven.minecraftforge.net/' }
-    maven { url = 'https://maven.theillusivec4.top/' }
+    maven {
+        url = 'https://maven.theillusivec4.top/'
+        content { includeGroupByRegex 'top\\.theillusivec4(\\..*)?' }
+    }
 }
 
 dependencies {
@@ -168,3 +174,5 @@ tasks.named('remapJar') {
 tasks.named('jar') {
     archiveClassifier = 'dev'
 }
+
+apply from: rootProject.file('gradle/resolve.gradle')
