@@ -3,9 +3,11 @@ package dev.cjber.minecrafttweaks;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import dev.architectury.platform.Platform;
 import dev.cjber.minecrafttweaks.config.ConfigFile;
 import dev.cjber.minecrafttweaks.config.TweaksConfig;
 import dev.cjber.minecrafttweaks.config.TweaksConfig.Feature;
+import dev.cjber.minecrafttweaks.platform.PlatformHooks;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -58,9 +60,7 @@ final class TweaksCommand {
       CommandContext<CommandSourceStack> context, Feature feature, boolean enabled) {
     ConfigFile.get().setEnabled(feature, enabled);
     ConfigFile.save();
-    context
-        .getSource()
-        .sendSuccess(() -> Component.literal(label(feature) + (enabled ? " on" : " off")), true);
+    context.getSource().sendSuccess(() -> Component.literal(describe(feature, enabled)), true);
     return 1;
   }
 
@@ -69,11 +69,19 @@ final class TweaksCommand {
     StringBuilder line = new StringBuilder("Homestead Tweaks:");
     for (Feature feature : Feature.values()) {
       line.append(feature == Feature.TNT_WITNESS ? " " : ", ")
-          .append(label(feature))
-          .append(config.isEnabled(feature) ? " on" : " off");
+          .append(describe(feature, config.isEnabled(feature)));
     }
     context.getSource().sendSuccess(() -> Component.literal(line.toString()), false);
     return 1;
+  }
+
+  private static String describe(Feature feature, boolean enabled) {
+    String setting = enabled ? "on" : "off";
+    if (feature == Feature.GLASSES && !PlatformHooks.get().hasGlassesSlot()) {
+      String mod = Platform.isFabric() ? "Trinkets" : "Curios";
+      return label(feature) + " unavailable (needs " + mod + ", setting " + setting + ")";
+    }
+    return label(feature) + " " + setting;
   }
 
   static String label(Feature feature) {

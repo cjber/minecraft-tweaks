@@ -7,6 +7,10 @@ import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import dev.cjber.minecrafttweaks.config.ConfigFile;
 import dev.cjber.minecrafttweaks.platform.PlatformHooks;
+//? if >=1.21 && <26.4 {
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+//?}
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -88,15 +92,17 @@ public final class Glasses {
     return properties;
   }
 
-  public static MobEffect unaided() {
-    return UNAIDED.get();
+  //? if >=1.21 && <26.4 {
+  private static Holder<MobEffect> unaidedHolder() {
+    return BuiltInRegistries.MOB_EFFECT.wrapAsHolder(UNAIDED.get());
   }
+  //?}
 
   public static boolean hasUnaided(Player player) {
     //? if <1.21 {
     /*return player.hasEffect(UNAIDED.get());
     *///?} elif <26.4 {
-    return player.hasEffect(UNAIDED);
+    return player.hasEffect(unaidedHolder());
     //?} else {
     /*return player.hasEffect(UNAIDED.asHolder());
     *///?}
@@ -106,7 +112,7 @@ public final class Glasses {
     //? if <1.21 {
     /*player.removeEffect(UNAIDED.get());
     *///?} elif <26.4 {
-    player.removeEffect(UNAIDED);
+    player.removeEffect(unaidedHolder());
     //?} else {
     /*player.removeEffect(UNAIDED.asHolder());
     *///?}
@@ -116,7 +122,7 @@ public final class Glasses {
     //? if <1.21 {
     /*return new MobEffectInstance(UNAIDED.get(), -1, 0, false, false, true);
     *///?} elif <26.4 {
-    return new MobEffectInstance(UNAIDED, -1, 0, false, false, true);
+    return new MobEffectInstance(unaidedHolder(), -1, 0, false, false, true);
     //?} else {
     /*return new MobEffectInstance(UNAIDED.asHolder(), -1, 0, false, false, true);
     *///?}
