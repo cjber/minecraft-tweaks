@@ -1,17 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "f9178709dba98ac722de6198cc07b22fd760ac8f5754c47df186f3062685d854",
+  "input_digest": "d7c42c87dc4dac4e80ec3ee33b95d8704bd538089f5829b2aa2d3589d7498fc7",
   "digest_scheme": 3,
-  "source_commit": "8e319c0c8010c53b42e4c24380eafef2dcb7af67",
+  "source_commit": "605b237accb5dac6980c4e5d6d044542e4688a06",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/50832322964",
-    "finished_at": "2026-12-21T15:28:38Z"
+    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/50885565806",
+    "finished_at": "2026-12-21T20:01:21Z"
   },
   "review": {
     "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-21T15:31:02Z",
+    "reviewed_at": "2026-12-21T20:02:25Z",
     "coverage": {
       "verdict": "pass",
       "note": "Ten shots cover farming, glasses, doors, cave rendering and TNT attribution. Matched views make both changes of state easy to compare."
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/cave-curtain-off.png",
       "kind": "capture",
-      "sha256": "a23f4db664d66c53b32a89232f683d479979a0266eb60baeb2452d79258c78bd",
+      "sha256": "8bd39f13f7cd1eff1796604315a012cd8fbb38c41b1a6fcfcff2c03c70ad3a52",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/cave-curtain.png",
       "kind": "capture",
-      "sha256": "b4b92d0a58f9a869b7bd86d3b81d8c36f5a5fc5ee59519f300cecf9ecb3b088c",
+      "sha256": "dcaeccb95cb79cfaddcba37240691b5fef17233f3e3a53a2006a602cad524085",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/double-doors.png",
       "kind": "capture",
-      "sha256": "ad9e84d6e5163c2d9aa6befffe074af180b5a913e29ed47d37e0900791957751",
+      "sha256": "568f5e5108e814eb95c32bb8142d323a46385ba8c552c64091cb85ed3d11b506",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/farmland.png",
       "kind": "capture",
-      "sha256": "1ad564b3148dbe570c6dd8c09ec40a470c755d3d995e011ddde04bbf1bf06b17",
+      "sha256": "112f7aa79168b6e1587a6316ec2164f281cc773aafd20e738f340c3609d51e17",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/glasses-off.png",
       "kind": "capture",
-      "sha256": "a4e44e5fe1a6320fa9fdcfb518943b8c84e5e0e474cadacb572429de7c528332",
+      "sha256": "2ed58eb434823b9d028b0023cff4882bfde1fd7c6c4741ead3ada4b2f333465e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The player's uncovered eyes are easy to see above the village."
+      "note": "The uncorrected view shows the player without frames and fog hides the village."
     },
     {
       "path": "docs/screenshots/glasses.png",
       "kind": "capture",
-      "sha256": "1d71ed177830627506bc348ddba8424e68c10d29381e329de119d43f15207479",
+      "sha256": "c69da2334cffc75b514ab51c623f52ae3e8793245366c5e36015aece5e982092",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Round gold frames and lenses sit clearly over both eyes."
+      "note": "Round frames cover both eyes and the village comes into focus."
     },
     {
       "path": "docs/screenshots/harvest.png",
       "kind": "capture",
-      "sha256": "7cddb92a4b456729ac13e0459bcdbe8436e5da5a53b36f1f490eba1755f5e29f",
+      "sha256": "017fd57737d2c5b1ecbbf07f07754775acca6a3a5c452f7271dcf4ce49bb38e4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/scarecrow.png",
       "kind": "capture",
-      "sha256": "ef22ec119449d3d267b9befbd69eaf998f79fedab87c0e1cc709f84e3717bd10",
+      "sha256": "b1d5ae056bea42330e575712ce1df3e2be1d93cb0cbc3c91bd664e88a4efa4b5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -149,7 +149,7 @@
     {
       "path": "docs/screenshots/sprinkler.png",
       "kind": "capture",
-      "sha256": "bea69919dd61ce06a2fe3a25950df0bc6341603e9f1c8c891344b21725c2b29e",
+      "sha256": "603a6a21172f74cf26eb3aeec5df93b299c9e1a2f4eb9f6b20f14b8b1831d605",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -165,7 +165,7 @@
     {
       "path": "docs/screenshots/tnt-witness.png",
       "kind": "capture",
-      "sha256": "b141abb28f89af2b1523cd9356447a9348a60d2643b392030da355687d335eb7",
+      "sha256": "cbb2629d62b33264488beffa7c6a838690177117b6e6ced6bcca94747ecce986",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
