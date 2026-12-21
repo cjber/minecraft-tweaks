@@ -202,8 +202,4 @@ tasks.named('jar') {
 }
 
 apply from: rootProject.file('gradle/resolve.gradle')
-
-// Trinkets Updated injects an interface into the 26.4.1 development game itself.
-if (mcVersion != '26.4.1') {
-    apply from: rootProject.file('gradle/verify-accessory.gradle')
-}
+apply from: rootProject.file('gradle/verify-accessory.gradle')
