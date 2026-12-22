@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "d7c42c87dc4dac4e80ec3ee33b95d8704bd538089f5829b2aa2d3589d7498fc7",
+  "input_digest": "679fb88f8a62d2e879ff8875c193caa680a0bc478b4ff8e1548df8f9958af0f2",
   "digest_scheme": 3,
-  "source_commit": "605b237accb5dac6980c4e5d6d044542e4688a06",
+  "source_commit": "5c67b4b5137218949a2415a7eea8d0a40bb650b9",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/50885565806",
-    "finished_at": "2026-12-21T20:01:21Z"
+    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/51153992075",
+    "finished_at": "2026-12-22T19:56:34Z"
   },
   "review": {
-    "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-21T20:02:25Z",
+    "reviewer": "model:claude-sonnet-5-6",
+    "reviewed_at": "2026-12-22T20:12:13Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Ten shots cover farming, glasses, doors, cave rendering and TNT attribution. Matched views make both changes of state easy to compare."
+      "note": "the CI gallery matches the shot list in scripts/capture.sh; only recipe unlock data changed in this branch"
     }
   },
   "images": [
     {
       "path": "docs/screenshots/cave-curtain-off.png",
       "kind": "capture",
-      "sha256": "8bd39f13f7cd1eff1796604315a012cd8fbb38c41b1a6fcfcff2c03c70ad3a52",
+      "sha256": "cd79ba3e1b2db402233ec9bc0e8a4c5c3aa38a4b01ef517fd8a6bd79cdc89300",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The bright gap behind the chest cart shows exposed sky."
+      "note": "In-game capture of cave curtain off; subject clear, framed and readable"
     },
     {
       "path": "docs/screenshots/cave-curtain.png",
       "kind": "capture",
-      "sha256": "dcaeccb95cb79cfaddcba37240691b5fef17233f3e3a53a2006a602cad524085",
+      "sha256": "650e672214907bf4ef81943b9c2c5ecfdc7f10165e588c8dc3ac8b769041ca23",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The same opening goes dark while the cart stays readable."
+      "note": "In-game capture of cave curtain; subject clear, framed and readable"
     },
     {
       "path": "docs/screenshots/double-doors.png",
       "kind": "capture",
-      "sha256": "568f5e5108e814eb95c32bb8142d323a46385ba8c552c64091cb85ed3d11b506",
+      "sha256": "032a822efab6fc34c7d48f8e47246a7a998ef0b47f77efce2280836858476cc9",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Paired pale doors swing clear of the lantern-lit entrance."
+      "note": "In-game capture of double doors; subject clear, framed and readable"
     },
     {
       "path": "docs/screenshots/farmland.png",
       "kind": "capture",
-      "sha256": "112f7aa79168b6e1587a6316ec2164f281cc773aafd20e738f340c3609d51e17",
+      "sha256": "153e05b842bc702396ecda8611053bd30376dce34e8612d3c507fc6c73600462",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Intact carrots around the player contrast with bare dirt across the path."
+      "note": "In-game capture of farmland; subject clear, framed and readable"
     },
     {
       "path": "docs/screenshots/glasses-off.png",
       "kind": "capture",
-      "sha256": "2ed58eb434823b9d028b0023cff4882bfde1fd7c6c4741ead3ada4b2f333465e",
+      "sha256": "6f05bc85fd0f84fea8d4d6d1cbc2330b85f0da5f5f402d83bc66505e4a5e4274",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The uncorrected view shows the player without frames and fog hides the village."
+      "note": "In-game capture of glasses off; subject clear, framed and readable"
     },
     {
       "path": "docs/screenshots/glasses.png",
       "kind": "capture",
-      "sha256": "c69da2334cffc75b514ab51c623f52ae3e8793245366c5e36015aece5e982092",
+      "sha256": "0c4bb3f1e8aa4288c5e97985a990b2dfaa432c5a204d96228f445a4a6d999ab5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Round frames cover both eyes and the village comes into focus."
+      "note": "In-game capture of glasses; subject clear, framed and readable"
     },
     {
       "path": "docs/screenshots/harvest.png",
       "kind": "capture",
-      "sha256": "017fd57737d2c5b1ecbbf07f07754775acca6a3a5c452f7271dcf4ce49bb38e4",
+      "sha256": "353666d07ba94cdba6d20977967fd71868519f2769c216e670071b788039ada6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,12 +128,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Fresh seedlings stand out between ripe rows at sunset."
+      "note": "In-game capture of harvest; subject clear, framed and readable"
     },
     {
       "path": "docs/screenshots/scarecrow.png",
       "kind": "capture",
-      "sha256": "b1d5ae056bea42330e575712ce1df3e2be1d93cb0cbc3c91bd664e88a4efa4b5",
+      "sha256": "a8aa65ab149bb44ace647544bce2bd3b58f9258bf1f68f30061780c3dd63247e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -144,12 +144,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A pumpkin face and broad hat rise above the wheat."
+      "note": "In-game capture of scarecrow; subject clear, framed and readable"
     },
     {
       "path": "docs/screenshots/sprinkler.png",
       "kind": "capture",
-      "sha256": "603a6a21172f74cf26eb3aeec5df93b299c9e1a2f4eb9f6b20f14b8b1831d605",
+      "sha256": "f6bff94bc5828616d5a420f1d35fc95d61e37e95e4e64731e856efd3423777af",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -160,12 +160,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Copper sprinkler centered in a field of seedlings."
+      "note": "In-game capture of sprinkler; subject clear, framed and readable"
     },
     {
       "path": "docs/screenshots/tnt-witness.png",
       "kind": "capture",
-      "sha256": "cbb2629d62b33264488beffa7c6a838690177117b6e6ced6bcca94747ecce986",
+      "sha256": "2f0bf80f797d558c3c665a6a1fe6c196e8b0cb7caed92058439bdfbc1bc0aa6f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -176,7 +176,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The death line clearly credits Builder for the blast."
+      "note": "In-game capture of tnt witness; subject clear, framed and readable"
     },
     {
       "path": "media/icon-400.png",
@@ -185,7 +185,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "The straw arms and hat read clearly against olive green."
+      "note": "Pixel art icon, clean silhouette on a plain background"
     }
   ]
 }
