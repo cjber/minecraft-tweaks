@@ -23,4 +23,14 @@ public final class CurtainFade {
     if (fadeTicks <= 0) return 1.0F;
     return Math.min(ticks, fadeTicks) / (float) fadeTicks;
   }
+
+  /**
+   * Where the render distance fog ends while the curtain shows: the fog thins as the curtain fades
+   * in and is gone at full strength. Distances are in blocks.
+   */
+  public float fogEnd(float start, float end, int fadeTicks) {
+    float factor = factor(fadeTicks);
+    if (factor >= 1.0F) return Float.MAX_VALUE;
+    return start + (end - start) / (1.0F - factor);
+  }
 }

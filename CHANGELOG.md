@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Cave Curtain no longer leaves a sky-coloured frame around itself: the fog at the edge of your render distance is off while you are underground.
 - The Sprinkler and Scarecrow recipes now appear in the recipe book once you pick up an ingredient.
 - Fix startup crashes on Fabric without Trinkets and Forge without Curios.
 - Fix a crash when saving a player with Unaided Blindness.

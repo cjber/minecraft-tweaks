@@ -267,7 +267,7 @@ tasks.named('processResources') {
         def mixins = dest.resolve('minecrafttweaks.mixins.json').toFile()
         if (mixins.exists() && (mc == '1.20.1' || mc == '1.21.1')) {
             def config = readJson(mixins)
-            config.client = mc == '1.20.1'
+            config.client += mc == '1.20.1'
                 ? ['LevelRendererAccess', 'RenderChunkInfoAccess']
                 : ['LevelRendererAccess']
             writeJson(mixins, config)

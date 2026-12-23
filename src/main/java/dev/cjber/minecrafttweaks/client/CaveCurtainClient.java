@@ -93,21 +93,21 @@ public final class CaveCurtainClient {
         new KeyMapping(
             "key.minecrafttweaks.cave_curtain",
             InputConstants.Type.KEYSYM,
-            75,
+            InputConstants.KEY_K,
             "key.categories.minecrafttweaks");
     //?} elif <26.4 {
     /*toggleKey =
         new KeyMapping(
             "key.minecrafttweaks.cave_curtain",
             InputConstants.Type.KEYSYM,
-            75,
+            InputConstants.KEY_K,
             CATEGORY);
     *///?} else {
     /*toggleKey =
         new KeyMapping(
             "key.minecrafttweaks.cave_curtain",
             InputConstants.Type.KEYBOARD,
-            75,
+            InputConstants.KEY_K,
             CATEGORY);
     *///?}
     hooks.registerKeyMapping(toggleKey);
@@ -252,6 +252,26 @@ public final class CaveCurtainClient {
                     .then(
                         ClientCommandRegistrationEvent.literal("status")
                             .executes(CaveCurtainClient::statusCommand))));
+  }
+
+  private static Camera mainCamera(Minecraft client) {
+    //? if <26.4 {
+    return client.gameRenderer.getMainCamera();
+    //?} else {
+    /*return client.gameRenderer.mainCamera();
+    *///?}
+  }
+
+  /** The end of the render distance fog, given vanilla's start and end. */
+  public static float fogEnd(float start, float end) {
+    CurtainConfig config = ConfigFile.get().caveCurtain;
+    Minecraft client = Minecraft.getInstance();
+    // Fog only gives way to a visible curtain: a third person camera can leave the player's cave.
+    if (config.getOpacity() == 0
+        || client.level == null
+        || !CaveBoundary.underground(client.level, cameraBlock(mainCamera(client))))
+      return end;
+    return FADE.fogEnd(start, end, config.getFadeTicks());
   }
 
   private static void response(
