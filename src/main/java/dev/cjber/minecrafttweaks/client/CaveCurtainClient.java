@@ -254,6 +254,11 @@ public final class CaveCurtainClient {
                             .executes(CaveCurtainClient::statusCommand))));
   }
 
+  /** The end of the render distance fog, given vanilla's start and end. */
+  public static float fogEnd(float start, float end) {
+    return FADE.fogEnd(start, end, ConfigFile.get().caveCurtain.getFadeTicks());
+  }
+
   private static void response(
       CommandContext<ClientCommandSourceStack> context, Component message) {
     context.getSource().arch$sendSuccess(() -> message, false);

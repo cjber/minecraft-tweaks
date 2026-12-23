@@ -21,6 +21,7 @@
     "ItemStackMixin",
     "NeoForgeFireBlockMixin"
   ],
+  "client": ["CurtainFogMixin"],
   "injectors": {
     "defaultRequire": 1
   }
