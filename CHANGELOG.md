@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-23
+
 - The Sprinkler and Scarecrow recipes now appear in the recipe book once you pick up an ingredient.
 - Fix startup crashes on Fabric without Trinkets and Forge without Curios.
 - Fix a crash when saving a player with Unaided Blindness.
