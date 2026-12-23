@@ -259,13 +259,20 @@ jobs:
           MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
         run: |
           set -euo pipefail
+          status="no token or project id"
           if [ -n "$MODRINTH_TOKEN" ] && [ -n "$MODRINTH_PROJECT_ID" ]; then
+            # Only a live project may be written to; an unreadable status counts as not live.
+            status=$(curl -fsS -A "cjber/${GITHUB_REPOSITORY#*/} release workflow" -H "Authorization: $MODRINTH_TOKEN" \
+              "https://api.modrinth.com/v2/project/$MODRINTH_PROJECT_ID" | jq -r .status) || status=
+          fi
+          if [[ "$status" =~ ^(approved|unlisted|private|archived)$ ]]; then
             echo "modrinth=true" >> "$GITHUB_OUTPUT"
             # A re-run of this release skips the versions an earlier run already published.
             existing=$(curl -fsS -H "Authorization: $MODRINTH_TOKEN" \
               "https://api.modrinth.com/v2/project/$MODRINTH_PROJECT_ID/version" | jq -c 'map(.version_number)')
             echo "existing=$existing" >> "$GITHUB_OUTPUT"
           else
+            echo "::notice::Modrinth upload skipped: project status is '${status:-unreadable}'."
             echo "modrinth=false" >> "$GITHUB_OUTPUT"
             echo "existing=[]" >> "$GITHUB_OUTPUT"
           fi
