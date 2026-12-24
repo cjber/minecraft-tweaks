@@ -36,7 +36,7 @@ pluginManagement {
 }
 
 plugins {
-    id 'dev.kikugie.stonecutter' version '0.9.8'
+    id 'dev.kikugie.stonecutter' version '0.10.1'
 }
 
 // One source tree, one jar per Minecraft version and loader. The root branch is the shared common
