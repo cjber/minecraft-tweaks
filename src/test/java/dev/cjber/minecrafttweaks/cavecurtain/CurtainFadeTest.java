@@ -46,6 +46,16 @@ final class CurtainFadeTest {
   }
 
   @Test
+  void renderDistanceFogThinsAsTheCurtainFadesInAndThenGoes() {
+    CurtainFade fade = new CurtainFade();
+    assertEquals(96.0F, fade.fogEnd(86.0F, 96.0F, 2));
+    fade.update(true, 2);
+    assertEquals(106.0F, fade.fogEnd(86.0F, 96.0F, 2));
+    fade.update(true, 2);
+    assertEquals(Float.MAX_VALUE, fade.fogEnd(86.0F, 96.0F, 2));
+  }
+
+  @Test
   void reducingFadeTicksCapsFactorAtOne() {
     CurtainFade fade = new CurtainFade();
     fade.update(true, 20);

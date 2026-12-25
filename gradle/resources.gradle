@@ -56,6 +56,10 @@ tasks.named('processResources') {
                 mc == '1.21.1' ? '[21.1.217,)' : (mc == '1.21.11' ? '[21.11.48,)' : '[26.4.1.1-beta,)'))
             text = replaceTomlRange(text, 'minecraft',
                 mc == '1.21.1' ? '[1.21.1,1.21.2)' : (mc == '1.21.11' ? '[1.21.11,1.21.12)' : '[26.4,26.5)'))
+            // 26.4.1 renamed logoFile to iconFile; earlier NeoForge only reads logoFile.
+            if (mc == '26.4.1') {
+                text = text.replace('logoFile = ', 'iconFile = ')
+            }
             toml.setText(text, 'UTF-8')
         }
         toml = dest.resolve('META-INF/mods.toml').toFile()
@@ -267,7 +271,7 @@ tasks.named('processResources') {
         def mixins = dest.resolve('minecrafttweaks.mixins.json').toFile()
         if (mixins.exists() && (mc == '1.20.1' || mc == '1.21.1')) {
             def config = readJson(mixins)
-            config.client = mc == '1.20.1'
+            config.client += mc == '1.20.1'
                 ? ['LevelRendererAccess', 'RenderChunkInfoAccess']
                 : ['LevelRendererAccess']
             writeJson(mixins, config)
