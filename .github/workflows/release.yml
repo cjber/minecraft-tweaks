@@ -153,8 +153,10 @@ jobs:
                   seen += 1
                   # A re-run of this release finds its own earlier uploads: skip those jars and
                   # leave them out of the gap, which counts only earlier releases.
-                  if f"-{version}+" in item["fileName"]:
-                      names.append(item["fileName"])
+                  # CurseForge stores the "+" of an uploaded file name as "-".
+                  name = item["fileName"].replace("+", "-")
+                  if f"-{version}-" in name:
+                      names.append(name)
                       continue
                   uploaded = datetime.fromisoformat(item["fileDate"].replace("Z", "+00:00"))
                   newest = uploaded if newest is None else max(newest, uploaded)
@@ -220,7 +222,7 @@ jobs:
           for cell in "${cells[@]}"; do
             read -r LOADER MINECRAFT JAVA LOADER_NAME <<< "$cell"
             jar="minecraft-tweaks-${LOADER}-${VERSION}+${MINECRAFT}.jar"
-            if grep -Fxq "$jar" "$RUNNER_TEMP/curseforge-files.txt"; then
+            if grep -Fxq "${jar//+/-}" "$RUNNER_TEMP/curseforge-files.txt"; then
               echo "CurseForge already has $jar."
               continue
             fi
