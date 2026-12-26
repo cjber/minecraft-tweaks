@@ -1,17 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "8259f6ea68fe0c3a65f518d0d0642d7d547662638cf46725b1150686eda98fcd",
+  "input_digest": "0021c39432ab734bc7000ac3867d0aee4ae3be2652250893b42fc68c45303082",
   "digest_scheme": 3,
-  "source_commit": "4b7912b26572df797e6c8c8d54c37376a69a5c8f",
+  "source_commit": "327b5604accea252661cf5ffded8467da9890276",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/51963836253",
-    "finished_at": "2026-12-26T14:55:47Z"
+    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/51971623806",
+    "finished_at": "2026-12-26T16:01:36Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-6",
-    "reviewed_at": "2026-12-26T15:09:52Z",
+    "reviewed_at": "2026-12-26T16:04:40Z",
     "coverage": {
       "verdict": "pass",
       "note": "Ten captures cover both blocks and all six tweaks; the two pairs are off and on views, not duplicates."
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/cave-curtain-off.png",
       "kind": "capture",
-      "sha256": "04f5db6ff21f51a2a704f9a789b9f2f0dcb5c791fcce29b9f1c2a3e10401889b",
+      "sha256": "f0744802a7ad39970f9472d24367f0e92c3d960fe81888b7865f61ea9f2bbd9c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/cave-curtain.png",
       "kind": "capture",
-      "sha256": "ff6011c2076ce55f82bb55030ad202a4d82c3b7b0d13aabccc19a2e7e3476753",
+      "sha256": "e65989f00a409f44a8cdfe80293bff9d2cdf5ff1053afd5bd7f2896b0592cc21",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/double-doors.png",
       "kind": "capture",
-      "sha256": "16db49365b12628eb31ed15cf1e41e1ca8bed01c20ae8d0dc02c54562d7a83b5",
+      "sha256": "2cbe543d23cd1794f4abdc1a4537272edf9056b764d2ba3060ca6d6345b0cf03",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/farmland.png",
       "kind": "capture",
-      "sha256": "b6603e3dc8c86121774be42c16e21bba5da611a52a7403e06367ab73a07ade83",
+      "sha256": "6bdb2333522579b4b45de7b5c0349f05df95d1824934c9979b2761f4a33ed579",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/glasses-off.png",
       "kind": "capture",
-      "sha256": "12f7f582c5ffe3754b7ed1a3712805396cdac9d53bf78a48f66bbdf3e6206ea2",
+      "sha256": "b689d411cb9d2968f8a3cbb4095ce18f9e681a65d7909d76c7b630a82fe0c2da",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/glasses.png",
       "kind": "capture",
-      "sha256": "ec2eb16211d17ec391d7056974d641cd4a4b8a259015813019e47daff24f4c34",
+      "sha256": "bd197b2e7eab062719302bed664320178d839b5714e7febae6ec5973ae6d00fa",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/harvest.png",
       "kind": "capture",
-      "sha256": "e695c0cd19911032640c2c7d4f76a5f174b41b513b9cbb8d3df86821b384dbe7",
+      "sha256": "e3fdcd4c7c64332fb44c37d2b65adb2afd6f3a40966e4c15a2bd99fc97d5e5ef",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/scarecrow.png",
       "kind": "capture",
-      "sha256": "548b553fc3b5f0dd0cb9137178d2b60e1cab21203ab04069f042492c5ddd6ead",
+      "sha256": "b44dac394720df7062f1c4874fd11ad5bd838306c53278d232ab59c28d4f1491",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -149,7 +149,7 @@
     {
       "path": "docs/screenshots/sprinkler.png",
       "kind": "capture",
-      "sha256": "ba7de210f7d4fd33885993927a798776d3c3ad683650f0229f2837f737be36ef",
+      "sha256": "a95780715e55045714cee991206026d1f0407459996c3a2087bf2b3c7c627518",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -160,12 +160,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Sprinkler centred in a young crop field on dark watered soil, blue spray drops visible around it."
+      "note": "Sprinkler centred in a young crop field on dark watered soil, blue spray drops visible above the nozzle."
     },
     {
       "path": "docs/screenshots/tnt-witness.png",
       "kind": "capture",
-      "sha256": "158db2aca809bc3fa4278fd71ffcfcfc8ba1502be011d381bfd8b57b990f90a3",
+      "sha256": "b371854a4b216a5842c7373e9ceda1b6f5713b904a369a3642fae59f0b0c9e47",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",

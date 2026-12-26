@@ -110,6 +110,9 @@ public final class NeoForgeGameTests {
               "homestead_tests_switched_off_sprinkler_does_nothing",
               HomesteadTests::switchedOffSprinklerDoesNothing),
           new Test(
+              "homestead_tests_switched_off_sprinkler_stops_spraying",
+              HomesteadTests::switchedOffSprinklerStopsSpraying),
+          new Test(
               "homestead_tests_scarecrow_grows_crops_in_reach_only",
               HomesteadTests::scarecrowGrowsCropsInReachOnly),
           new Test(

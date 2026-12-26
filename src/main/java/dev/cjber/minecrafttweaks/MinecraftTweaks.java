@@ -4,6 +4,7 @@ import dev.architectury.event.events.common.CommandRegistrationEvent;
 import dev.cjber.minecrafttweaks.config.ConfigFile;
 import dev.cjber.minecrafttweaks.glasses.Glasses;
 import dev.cjber.minecrafttweaks.homestead.Homestead;
+import dev.cjber.minecrafttweaks.homestead.SprinklerSpray;
 import dev.cjber.minecrafttweaks.platform.PlatformHooks;
 import dev.cjber.minecrafttweaks.tntwitness.Witness;
 
@@ -19,6 +20,7 @@ public final class MinecraftTweaks {
       Glasses.register();
     }
     Homestead.register();
+    SprinklerSpray.register();
     CommandRegistrationEvent.EVENT.register(
         (dispatcher, registry, selection) -> TweaksCommand.register(dispatcher));
   }

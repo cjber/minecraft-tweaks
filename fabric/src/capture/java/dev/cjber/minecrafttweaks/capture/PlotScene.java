@@ -1,10 +1,13 @@
 package dev.cjber.minecrafttweaks.capture;
 
+import dev.cjber.minecrafttweaks.capture.mixin.ParticleEngineAccess;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Queue;
 import java.util.Random;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.particle.SplashParticle;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +26,9 @@ final class PlotScene {
 
   /** The middle of the scarecrow plot. */
   static final BlockPos SCARECROW_SITE = FarmScene.SITE.offset(-12, 0, 72);
+
+  /** Whether the last drawn frame shows the spray. */
+  static boolean sprayDrawn;
 
   private PlotScene() {}
 
@@ -102,6 +108,20 @@ final class PlotScene {
   static boolean watered(Minecraft client) {
     return moisture(client, SPRINKLER_SITE.offset(1, 0, 3)) == 7
         && moisture(client, SPRINKLER_SITE.offset(-9, 0, 8)) == 0;
+  }
+
+  /**
+   * Notes after each drawn frame whether it has water drops clear of the nozzle. The weather is
+   * clear, so only the sprinkler makes them.
+   */
+  static void watchSpray(Minecraft client) {
+    double clear = SPRINKLER_SITE.getY() + 2.1;
+    sprayDrawn =
+        ((ParticleEngineAccess) client.particleEngine)
+            .getParticles().values().stream()
+                .flatMap(Queue::stream)
+                .anyMatch(
+                    drop -> drop instanceof SplashParticle && drop.getBoundingBox().minY > clear);
   }
 
   private static int moisture(Minecraft client, BlockPos pos) {

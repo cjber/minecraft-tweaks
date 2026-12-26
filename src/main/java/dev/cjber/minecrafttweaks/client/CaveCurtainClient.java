@@ -28,12 +28,14 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import dev.architectury.event.events.client.ClientCommandRegistrationEvent;
 import dev.architectury.event.events.client.ClientCommandRegistrationEvent.ClientCommandSourceStack;
+import dev.architectury.event.events.client.ClientPlayerEvent;
 import dev.cjber.minecrafttweaks.cavecurtain.CaveBoundary;
 import dev.cjber.minecrafttweaks.cavecurtain.CurtainConfig;
 import dev.cjber.minecrafttweaks.cavecurtain.CurtainFade;
 import dev.cjber.minecrafttweaks.cavecurtain.CurtainGeometry;
 import dev.cjber.minecrafttweaks.cavecurtain.CurtainStyle;
 import dev.cjber.minecrafttweaks.config.ConfigFile;
+import dev.cjber.minecrafttweaks.homestead.SprinklerSpray;
 import dev.cjber.minecrafttweaks.platform.ClientPlatformHooks;
 import dev.cjber.minecrafttweaks.platform.CurtainRenderContext;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
@@ -88,6 +90,7 @@ public final class CaveCurtainClient {
   private CaveCurtainClient() {}
 
   public static void init() {
+    ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> SprinklerSpray.setSpraying(true));
     ClientPlatformHooks hooks = ClientPlatformHooks.get();
     //? if <1.21.11 {
     toggleKey =
