@@ -1,6 +1,7 @@
 package dev.cjber.minecrafttweaks.gametest;
 
 import dev.cjber.minecrafttweaks.homestead.Homestead;
+import dev.cjber.minecrafttweaks.homestead.SprinklerSpray;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -82,6 +83,32 @@ final class HomesteadTests {
     test.setBlock(FARM.offset(1, 0, 0), Homestead.SPRINKLER.get());
     Switches.with(config -> config.sprinkler = false, () -> tickFarmland(test, FARM));
     TestSupport.assertEqual(test, moisture(test, FARM), 2, "Moisture with the sprinkler switched off");
+    test.succeed();
+  }
+
+  private static boolean drawsRandom(
+      Block block, BlockState state, ServerLevel world, BlockPos pos) {
+    RandomSource seeded = RandomSource.create(0L);
+    block.animateTick(state, world, pos, seeded);
+    RandomSource fresh = RandomSource.create(0L);
+    return seeded.nextLong() != fresh.nextLong();
+  }
+
+  public static void switchedOffSprinklerStopsSpraying(GameTestHelper test) {
+    Block sprinkler = Homestead.SPRINKLER.get();
+    BlockState state = sprinkler.defaultBlockState();
+    ServerLevel world = test.getLevel();
+    BlockPos pos = test.absolutePos(FARM);
+    try {
+      test.assertTrue(drawsRandom(sprinkler, state, world, pos), "Spray while the sprinkler is on");
+      SprinklerSpray.setSpraying(false);
+      test.assertFalse(
+          drawsRandom(sprinkler, state, world, pos), "No spray while the sprinkler is off");
+      SprinklerSpray.setSpraying(true);
+      test.assertTrue(drawsRandom(sprinkler, state, world, pos), "Spray back on");
+    } finally {
+      SprinklerSpray.setSpraying(true);
+    }
     test.succeed();
   }
 

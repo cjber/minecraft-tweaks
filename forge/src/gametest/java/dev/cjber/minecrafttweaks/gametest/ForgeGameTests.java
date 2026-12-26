@@ -203,6 +203,11 @@ public final class ForgeGameTests {
   }
 
   @GameTest(template = "empty", templateNamespace = "minecrafttweaks")
+  public void switchedOffSprinklerStopsSpraying(GameTestHelper test) {
+    HomesteadTests.switchedOffSprinklerStopsSpraying(test);
+  }
+
+  @GameTest(template = "empty", templateNamespace = "minecrafttweaks")
   public void scarecrowGrowsCropsInReachOnly(GameTestHelper test) {
     HomesteadTests.scarecrowGrowsCropsInReachOnly(test);
   }

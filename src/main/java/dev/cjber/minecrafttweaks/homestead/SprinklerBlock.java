@@ -34,6 +34,9 @@ public final class SprinklerBlock extends Block {
   /** Droplets arc out of the nozzle, so a player can see which sprinklers are working. */
   @Override
   public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource random) {
+    if (!SprinklerSpray.isSpraying()) {
+      return;
+    }
     for (int i = 0; i < 3; i++) {
       double angle = random.nextDouble() * Math.PI * 2;
       world.addParticle(

@@ -364,6 +364,15 @@ public final class FabricGameTests implements FabricGameTest {
   //?} else {
   /*@GameTest
   *///?}
+  public void switchedOffSprinklerStopsSpraying(GameTestHelper test) {
+    HomesteadTests.switchedOffSprinklerStopsSpraying(test);
+  }
+
+  //? if <1.21.11 {
+  @GameTest(template = EMPTY_STRUCTURE)
+  //?} else {
+  /*@GameTest
+  *///?}
   public void scarecrowGrowsCropsInReachOnly(GameTestHelper test) {
     HomesteadTests.scarecrowGrowsCropsInReachOnly(test);
   }

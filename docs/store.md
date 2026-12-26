@@ -7,7 +7,7 @@ Right-click harvest picks a ripe plant and replants it in one go. The farm was b
 
 ## Sprinkler
 
-A copper block you craft from copper ingots and a hopper. Farmland within four blocks of it, up to two blocks below, counts as watered, so you can lay out a field without digging water channels. It does not need water itself and puts out a light spray you can see. Switch it off with `/tweaks sprinkler off`.
+A copper block you craft from copper ingots and a hopper. Farmland within four blocks of it, up to two blocks below, counts as watered, so you can lay out a field without digging water channels. It does not need water itself and puts out a light spray you can see. `/tweaks sprinkler off` switches it off and stops the spray for everyone on the server. Break it with a pickaxe to get it back: by hand or with any other tool it drops nothing.
 
 ![A copper sprinkler in the middle of a fenced carrot field at sunset, with dark watered soil around it](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/sprinkler.png)
 
