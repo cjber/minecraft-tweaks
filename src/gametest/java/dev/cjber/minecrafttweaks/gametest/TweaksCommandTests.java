@@ -77,6 +77,9 @@ final class TweaksCommandTests {
       String corrected =
           "{\"double_doors\": {\"enabled\": \"no\"}, \"sprinkler\": {\"enabled\": false}}";
       Files.writeString(path, corrected);
+      server.getCommands().performPrefixedCommand(source, "tweaks scarecrow off");
+      test.assertTrue(
+          Files.readString(path).equals(corrected), "a save leaves valid unloaded edits alone");
       server.getCommands().performPrefixedCommand(source, "tweaks reload");
       test.assertTrue(ConfigFile.get().doubleDoors, "invalid value falls back to default");
       test.assertFalse(ConfigFile.get().sprinkler, "valid value applies");
