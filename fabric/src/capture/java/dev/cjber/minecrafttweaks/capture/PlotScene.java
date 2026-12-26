@@ -27,6 +27,9 @@ final class PlotScene {
   /** The middle of the scarecrow plot. */
   static final BlockPos SCARECROW_SITE = FarmScene.SITE.offset(-12, 0, 72);
 
+  /** Whether the last drawn frame shows the spray. */
+  static boolean sprayDrawn;
+
   private PlotScene() {}
 
   static FreeCamera.View sprinklerView() {
@@ -108,13 +111,17 @@ final class PlotScene {
   }
 
   /**
-   * True while water drops are in the air. The weather is clear, so only a sprinkler makes them.
+   * Notes after each drawn frame whether it has water drops clear of the nozzle. The weather is
+   * clear, so only the sprinkler makes them.
    */
-  static boolean spraying(Minecraft client) {
-    return ((ParticleEngineAccess) client.particleEngine)
-        .getParticles().values().stream()
-            .flatMap(Queue::stream)
-            .anyMatch(SplashParticle.class::isInstance);
+  static void watchSpray(Minecraft client) {
+    double clear = SPRINKLER_SITE.getY() + 2.1;
+    sprayDrawn =
+        ((ParticleEngineAccess) client.particleEngine)
+            .getParticles().values().stream()
+                .flatMap(Queue::stream)
+                .anyMatch(
+                    drop -> drop instanceof SplashParticle && drop.getBoundingBox().minY > clear);
   }
 
   private static int moisture(Minecraft client, BlockPos pos) {

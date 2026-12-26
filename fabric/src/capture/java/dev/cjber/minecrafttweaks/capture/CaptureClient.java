@@ -8,10 +8,12 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -52,15 +54,25 @@ public final class CaptureClient implements ClientModInitializer {
 
   /**
    * One scripted step: wait until {@code ready}, run {@code action}, wait {@code delay} ticks and,
-   * when {@code settle} is set, for the terrain to finish building, then save {@code shot} if it
-   * has one.
+   * when {@code settle} is set, for the terrain to finish building, then until {@code inFrame}
+   * holds for the last drawn frame, and save that frame as {@code shot} if it has one.
    */
   private record Step(
       Predicate<Minecraft> ready,
       Consumer<Minecraft> action,
       int delay,
       boolean settle,
-      String shot) {}
+      String shot,
+      BooleanSupplier inFrame) {
+    Step(
+        Predicate<Minecraft> ready,
+        Consumer<Minecraft> action,
+        int delay,
+        boolean settle,
+        String shot) {
+      this(ready, action, delay, settle, shot, () -> true);
+    }
+  }
 
   private static final Predicate<Minecraft> IN_WORLD =
       client ->
@@ -155,15 +167,8 @@ public final class CaptureClient implements ClientModInitializer {
             client -> PlotScene.frame(client, PlotScene.sprinklerView(), sprinkler, 45),
             30,
             true,
-            null));
-    // The sprinkler sprays now and then, so wait for its drops.
-    steps.add(
-        new Step(
-            client -> IN_WORLD.test(client) && PlotScene.spraying(client),
-            client -> {},
-            3,
-            false,
-            "sprinkler.png"));
+            "sprinkler.png",
+            () -> PlotScene.sprayDrawn));
     BlockPos scarecrow = PlotScene.SCARECROW_SITE;
     steps.add(
         new Step(IN_WORLD, client -> server(client, scarecrow, "tp @a ~ ~14 ~"), 300, true, null));
@@ -449,7 +454,9 @@ public final class CaptureClient implements ClientModInitializer {
   @Override
   public void onInitializeClient() {
     enabled = System.getenv("MINECRAFTTWEAKS_CAPTURE") != null;
-    if (enabled) ClientTickEvents.END_CLIENT_TICK.register(CaptureClient::tick);
+    if (!enabled) return;
+    ClientTickEvents.END_CLIENT_TICK.register(CaptureClient::tick);
+    WorldRenderEvents.END.register(context -> PlotScene.watchSpray(Minecraft.getInstance()));
   }
 
   private static void tick(Minecraft client) {
@@ -481,7 +488,8 @@ public final class CaptureClient implements ClientModInitializer {
         ticks = 0;
       }
     } else if (ticks >= current.delay()
-        && (!current.settle() || client.levelRenderer.hasRenderedAllSections())) {
+        && (!current.settle() || client.levelRenderer.hasRenderedAllSections())
+        && current.inFrame().getAsBoolean()) {
       if (current.shot() != null) save(client, current.shot());
       next();
     }

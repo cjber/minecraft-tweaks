@@ -94,6 +94,10 @@ final class HomesteadTests {
     return seeded.nextLong() != fresh.nextLong();
   }
 
+  /**
+   * Covers what a client draws in each state. No test player has a real client behind it, so how the
+   * server tells clients about a change, a reload or a join needs a client on a real server.
+   */
   public static void switchedOffSprinklerStopsSpraying(GameTestHelper test) {
     Block sprinkler = Homestead.SPRINKLER.get();
     BlockState state = sprinkler.defaultBlockState();
