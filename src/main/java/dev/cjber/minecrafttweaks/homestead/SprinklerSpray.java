@@ -71,7 +71,8 @@ public final class SprinklerSpray {
     }
     //?}
     LifecycleEvent.SERVER_STARTED.register(server -> lastSent = ConfigFile.get().sprinkler);
-    PlayerEvent.PLAYER_JOIN.register(player -> send(player, ConfigFile.get().sprinkler));
+    // The last broadcast value, not the live one, so the next broadcast corrects this player too.
+    PlayerEvent.PLAYER_JOIN.register(player -> send(player, lastSent));
     TickEvent.SERVER_POST.register(SprinklerSpray::sendIfChanged);
   }
 
