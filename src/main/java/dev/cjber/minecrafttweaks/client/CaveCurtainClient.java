@@ -324,11 +324,15 @@ public final class CaveCurtainClient {
     while (toggleKey.consumeClick()) {
       boolean enabled = config.toggle();
       Component message =
-          saved(
-              Component.translatable(
-                  enabled
-                      ? "message.minecrafttweaks.cave_curtain.on"
-                      : "message.minecrafttweaks.cave_curtain.off"));
+          Component.translatable(
+              enabled
+                  ? "message.minecrafttweaks.cave_curtain.on"
+                  : "message.minecrafttweaks.cave_curtain.off");
+      if (ConfigFile.save().isPresent()) {
+        message =
+            Component.translatable(
+                "message.minecrafttweaks.cave_curtain.not_saved_short", message);
+      }
       if (client.player != null) {
         //? if <26.4 {
         client.player.displayClientMessage(message, true);
