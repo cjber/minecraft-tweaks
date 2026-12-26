@@ -118,7 +118,7 @@ jobs:
       - name: Build and run the game tests
         env:
           # Every cell runs the same shared game tests; fewer passes means some were never registered.
-          MIN_GAMETESTS: 52
+          MIN_GAMETESTS: 53
         run: |
           set -o pipefail
           ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :${{ matrix.minecraft }}:test ${{ matrix.project }}:build ${{ matrix.project }}:runGameTest 2>&1 | tee gradle.log
