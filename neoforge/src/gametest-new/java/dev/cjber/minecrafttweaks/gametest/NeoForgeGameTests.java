@@ -139,7 +139,10 @@ public final class NeoForgeGameTests {
           new Test("tnt_witness_tests_piston_moves_placer", TntWitnessTests::pistonMovesPlacer),
           new Test(
               "tweaks_command_tests_command_switches_afeature",
-              TweaksCommandTests::commandSwitchesAFeature));
+              TweaksCommandTests::commandSwitchesAFeature),
+          new Test(
+              "tweaks_command_tests_broken_config_keeps_file_and_settings",
+              TweaksCommandTests::brokenConfigKeepsFileAndSettings));
 
   public NeoForgeGameTests(IEventBus modBus) {
     modBus.addListener(RegisterGameTestsEvent.class, NeoForgeGameTests::register);

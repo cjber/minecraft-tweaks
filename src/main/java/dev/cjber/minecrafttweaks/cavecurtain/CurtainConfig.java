@@ -2,8 +2,7 @@ package dev.cjber.minecrafttweaks.cavecurtain;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
+import dev.cjber.minecrafttweaks.config.JsonText;
 import java.util.Locale;
 
 /** Player settings, independent of Minecraft types so they can be unit tested. */
@@ -112,24 +111,18 @@ public final class CurtainConfig {
     if (opacityValue != null
         && opacityValue.isJsonPrimitive()
         && opacityValue.getAsJsonPrimitive().isNumber()) {
-      config.opacity = Math.max(0, Math.min(255, opacityValue.getAsInt()));
+      config.opacity = (int) Math.max(0, Math.min(255, opacityValue.getAsDouble()));
     }
     JsonElement fadeValue = json.get("fade_ticks");
     if (fadeValue != null
         && fadeValue.isJsonPrimitive()
         && fadeValue.getAsJsonPrimitive().isNumber()) {
-      config.fadeTicks = Math.max(0, Math.min(MAX_FADE_TICKS, fadeValue.getAsInt()));
+      config.fadeTicks = (int) Math.max(0, Math.min(MAX_FADE_TICKS, fadeValue.getAsDouble()));
     }
     return config;
   }
 
   public static CurtainConfig fromJsonString(String text) {
-    try {
-      JsonElement element = JsonParser.parseString(text);
-      if (!element.isJsonObject()) return new CurtainConfig();
-      return fromJson(element.getAsJsonObject());
-    } catch (JsonParseException | IllegalStateException e) {
-      return new CurtainConfig();
-    }
+    return fromJson(JsonText.parseObject(text));
   }
 }

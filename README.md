@@ -76,7 +76,7 @@ The death message names the player who placed a TNT block or TNT minecart, or wh
 
 ## Cave Curtain
 
-![A mine tunnel with rails and a chest minecart, with bright sky showing at the far end where the terrain has not loaded](docs/screenshots/cave-curtain-off.png)
+![A mine tunnel with rails and a furnace minecart, with bright sky showing at the far end where the terrain has not loaded](docs/screenshots/cave-curtain-off.png)
 
 Curtain off: the next stretch of the tunnel has not loaded, so sky shows through. The tunnel was built and that stretch unloaded for the shot.
 
@@ -119,7 +119,7 @@ The mod writes `config/minecraft-tweaks.json` on first launch with one section p
 }
 ```
 
-A missing or invalid value falls back to its default, and the file is rewritten in full on load.
+A missing or invalid value falls back to its default, and the file is rewritten in full on load. A file that is not valid JSON is left as it is: the current settings are kept and reloading reports the error. After you edit the file, reload it before changing settings in game: until then those changes apply but are not saved, so your edits are never overwritten.
 
 Operators change the server tweaks in game with `/tweaks`. Replies are plain text, so vanilla clients can read them.
 

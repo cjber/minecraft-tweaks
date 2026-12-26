@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "c5c775790caef5fca7a99e0a6b78fa1290435fb8851cf7c9e379d62cd78fe5f5",
+  "input_digest": "8259f6ea68fe0c3a65f518d0d0642d7d547662638cf46725b1150686eda98fcd",
   "digest_scheme": 3,
-  "source_commit": "bb1604ad88783dcece004fca11704637be44f286",
+  "source_commit": "4b7912b26572df797e6c8c8d54c37376a69a5c8f",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/51432968093",
-    "finished_at": "2026-12-23T20:43:20Z"
+    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/51963836253",
+    "finished_at": "2026-12-26T14:55:47Z"
   },
   "review": {
-    "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-23T21:14:33Z",
+    "reviewer": "model:claude-opus-5-6",
+    "reviewed_at": "2026-12-26T15:09:52Z",
     "coverage": {
       "verdict": "pass",
-      "note": "the CI gallery matches the shot list in scripts/capture.sh and covers the same features as the committed set"
+      "note": "Ten captures cover both blocks and all six tweaks; the two pairs are off and on views, not duplicates."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/cave-curtain-off.png",
       "kind": "capture",
-      "sha256": "924d5525a3dc8f44fe4fa69402da9fc2bc9b937ec14a2818a14a9a40b27bdb1a",
+      "sha256": "04f5db6ff21f51a2a704f9a789b9f2f0dcb5c791fcce29b9f1c2a3e10401889b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Curtain off: the tunnel mouth opens onto open sky and unloaded terrain, the comparison shot"
+      "note": "Tunnel end shows plain sky past the last loaded chunk; furnace minecart matches the caption, no stray terrain."
     },
     {
       "path": "docs/screenshots/cave-curtain.png",
       "kind": "capture",
-      "sha256": "5d207d2eabb083b88300d60a0845c96f0ea7d02b67c6d94bb31bbe937379b723",
+      "sha256": "ff6011c2076ce55f82bb55030ad202a4d82c3b7b0d13aabccc19a2e7e3476753",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Curtain on: the tunnel mouth ends in dark instead of sky"
+      "note": "Same view, opening fully dark; tunnel, rails and cart stay lit and readable."
     },
     {
       "path": "docs/screenshots/double-doors.png",
       "kind": "capture",
-      "sha256": "5f1c5363f03263bc940b920a8a4908becaced43941f6835c3d9fd2c5588ea9a0",
+      "sha256": "16db49365b12628eb31ed15cf1e41e1ca8bed01c20ae8d0dc02c54562d7a83b5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Both door leaves open on a lit house front"
+      "note": "Both door leaves open together in the cottage front with the player beside them."
     },
     {
       "path": "docs/screenshots/farmland.png",
       "kind": "capture",
-      "sha256": "77e4bf5ab11e7fb20951ac5d03db0bedb73a5c275f0b99ef381162689c245472",
+      "sha256": "b6603e3dc8c86121774be42c16e21bba5da611a52a7403e06367ab73a07ade83",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Trampled and untrampled farm strips side by side with a player"
+      "note": "Trampled dirt patches on the left plot against the intact right plot with the player standing in it."
     },
     {
       "path": "docs/screenshots/glasses-off.png",
       "kind": "capture",
-      "sha256": "b9901e8b44fa17c845f0246bc0368b4e03d272ae12dd071f8db11c87d4b0dd2a",
+      "sha256": "12f7f582c5ffe3754b7ed1a3712805396cdac9d53bf78a48f66bbdf3e6206ea2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Player with distance fog, no glasses"
+      "note": "Player on the hill with fog hiding everything past a few blocks."
     },
     {
       "path": "docs/screenshots/glasses.png",
       "kind": "capture",
-      "sha256": "db2579d0a087fc688eb22a874224298b3da2f0a0d5cd1aa81a67ad7a87d82e10",
+      "sha256": "ec2eb16211d17ec391d7056974d641cd4a4b8a259015813019e47daff24f4c34",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Player wearing glasses with the village visible"
+      "note": "Same view with round glasses on the face and the village and forest clear."
     },
     {
       "path": "docs/screenshots/harvest.png",
       "kind": "capture",
-      "sha256": "3a0cf756b0c12bdc15633ceee0d4f354f5471d67395e3dbfa7e982586d1567b4",
+      "sha256": "e695c0cd19911032640c2c7d4f76a5f174b41b513b9cbb8d3df86821b384dbe7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,12 +128,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Player harvesting a wheat field at sunset before a farmhouse"
+      "note": "Lead: farmer reaping a replanted strip through ripe wheat at sunset, cottage behind; one clear focal point."
     },
     {
       "path": "docs/screenshots/scarecrow.png",
       "kind": "capture",
-      "sha256": "e2118fd887c8b4437d8da019cfcea0080dffcc5bb29d201fc88caa1fb300cacb",
+      "sha256": "548b553fc3b5f0dd0cb9137178d2b60e1cab21203ab04069f042492c5ddd6ead",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -144,12 +144,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Scarecrow centred in a wheat field"
+      "note": "Scarecrow stands clear above the crops at dusk, mixed growth stages around it."
     },
     {
       "path": "docs/screenshots/sprinkler.png",
       "kind": "capture",
-      "sha256": "640240ee018aaed3efffe9a668b4294ae5b7f43d579e02dd37474f0b0ddae39f",
+      "sha256": "ba7de210f7d4fd33885993927a798776d3c3ad683650f0229f2837f737be36ef",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -160,12 +160,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Sprinkler centred in wet seedling rows"
+      "note": "Sprinkler centred in a young crop field on dark watered soil, blue spray drops visible around it."
     },
     {
       "path": "docs/screenshots/tnt-witness.png",
       "kind": "capture",
-      "sha256": "c58b138255249e6084f7fe3974bab273460be47c547e8999d76ca2fbf34014fd",
+      "sha256": "158db2aca809bc3fa4278fd71ffcfcfc8ba1502be011d381bfd8b57b990f90a3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -176,16 +176,16 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Death screen naming the player who lit the TNT, which is the feature"
+      "note": "Vanilla death screen naming Builder; all text readable, crater and village behind it."
     },
     {
       "path": "media/icon-400.png",
       "kind": "icon",
-      "sha256": "786f950ffd69fb9337962ea29fea6076fe785d961d38a5fd55982aa97450cf89",
+      "sha256": "c774e69dea813f92b763794f543b8b62b94beb51448308f02cb9536ed7769e45",
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Pixel art scarecrow, clean silhouette, readable at 64 px"
+      "note": "Hand-placed scarecrow sprite on plain green, 32 px margin above and below, clean silhouette, readable at 64 px."
     }
   ]
 }

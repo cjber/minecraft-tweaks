@@ -2,8 +2,10 @@ package dev.cjber.minecrafttweaks.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonParseException;
 import dev.cjber.minecrafttweaks.config.TweaksConfig.Feature;
 import org.junit.jupiter.api.Test;
 
@@ -31,11 +33,19 @@ class TweaksConfigTest {
   }
 
   @Test
-  void brokenFileKeepsDefaults() {
-    assertEquals(
-        new TweaksConfig().toJsonString(), TweaksConfig.fromJsonString("{not json").toJsonString());
-    assertEquals(
-        new TweaksConfig().toJsonString(), TweaksConfig.fromJsonString("[1, 2]").toJsonString());
+  void brokenTextThrowsReadableReason() {
+    for (String text :
+        new String[] {
+          "",
+          "{\"farmland\" {\"enabled\": false}}",
+          "{\"farmland\": {\"enabled\": flase}}",
+          "{\"cave_curtain\": {\"color\": \"\\uZZZZ\"}}",
+          "{\"farmland\": {\"enabled\": false}} {}"
+        }) {
+      String reason = reason(text);
+      assertTrue(reason.matches("invalid JSON at line 1 column \\d+ path \\S+"), reason);
+    }
+    assertEquals("expected a JSON object", reason("[1, 2]"));
   }
 
   @Test
@@ -56,5 +66,10 @@ class TweaksConfigTest {
             "{\"glasses\": {\"enabled\": false, \"cure_blindness\": false}}");
     assertFalse(config.glasses);
     assertFalse(config.glassesCureBlindness);
+  }
+
+  private static String reason(String text) {
+    return assertThrows(JsonParseException.class, () -> TweaksConfig.fromJsonString(text))
+        .getMessage();
   }
 }

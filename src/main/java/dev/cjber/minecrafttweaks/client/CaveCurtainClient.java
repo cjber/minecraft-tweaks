@@ -37,6 +37,7 @@ import dev.cjber.minecrafttweaks.config.ConfigFile;
 import dev.cjber.minecrafttweaks.platform.ClientPlatformHooks;
 import dev.cjber.minecrafttweaks.platform.CurtainRenderContext;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
+import java.util.Optional;
 import net.minecraft.client.Camera;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -127,13 +128,13 @@ public final class CaveCurtainClient {
                                 context -> {
                                   CurtainConfig config = ConfigFile.get().caveCurtain;
                                   boolean enabled = config.toggle();
-                                  ConfigFile.save();
                                   response(
                                       context,
-                                      Component.translatable(
-                                          enabled
-                                              ? "message.minecrafttweaks.cave_curtain.on"
-                                              : "message.minecrafttweaks.cave_curtain.off"));
+                                      saved(
+                                          Component.translatable(
+                                              enabled
+                                                  ? "message.minecrafttweaks.cave_curtain.on"
+                                                  : "message.minecrafttweaks.cave_curtain.off")));
                                   return 1;
                                 }))
                     .then(
@@ -141,11 +142,11 @@ public final class CaveCurtainClient {
                             .executes(
                                 context -> {
                                   ConfigFile.get().caveCurtain.setEnabled(true);
-                                  ConfigFile.save();
                                   response(
                                       context,
-                                      Component.translatable(
-                                          "message.minecrafttweaks.cave_curtain.on"));
+                                      saved(
+                                          Component.translatable(
+                                              "message.minecrafttweaks.cave_curtain.on")));
                                   return 1;
                                 }))
                     .then(
@@ -153,11 +154,11 @@ public final class CaveCurtainClient {
                             .executes(
                                 context -> {
                                   ConfigFile.get().caveCurtain.setEnabled(false);
-                                  ConfigFile.save();
                                   response(
                                       context,
-                                      Component.translatable(
-                                          "message.minecrafttweaks.cave_curtain.off"));
+                                      saved(
+                                          Component.translatable(
+                                              "message.minecrafttweaks.cave_curtain.off")));
                                   return 1;
                                 }))
                     .then(
@@ -178,12 +179,12 @@ public final class CaveCurtainClient {
                                                     value));
                                             return 0;
                                           }
-                                          ConfigFile.save();
                                           response(
                                               context,
-                                              Component.translatable(
-                                                  "message.minecrafttweaks.cave_curtain.color",
-                                                  config.colorHex()));
+                                              saved(
+                                                  Component.translatable(
+                                                      "message.minecrafttweaks.cave_curtain.color",
+                                                      config.colorHex())));
                                           return 1;
                                         })))
                     .then(
@@ -197,12 +198,12 @@ public final class CaveCurtainClient {
                                               IntegerArgumentType.getInteger(context, "value");
                                           CurtainConfig config = ConfigFile.get().caveCurtain;
                                           config.setOpacity(value);
-                                          ConfigFile.save();
                                           response(
                                               context,
-                                              Component.translatable(
-                                                  "message.minecrafttweaks.cave_curtain.opacity",
-                                                  config.getOpacity()));
+                                              saved(
+                                                  Component.translatable(
+                                                      "message.minecrafttweaks.cave_curtain.opacity",
+                                                      config.getOpacity())));
                                           return 1;
                                         })))
                     .then(
@@ -218,12 +219,12 @@ public final class CaveCurtainClient {
                                               IntegerArgumentType.getInteger(context, "ticks");
                                           CurtainConfig config = ConfigFile.get().caveCurtain;
                                           config.setFadeTicks(value);
-                                          ConfigFile.save();
                                           response(
                                               context,
-                                              Component.translatable(
-                                                  "message.minecrafttweaks.cave_curtain.fade",
-                                                  config.getFadeTicks()));
+                                              saved(
+                                                  Component.translatable(
+                                                      "message.minecrafttweaks.cave_curtain.fade",
+                                                      config.getFadeTicks())));
                                           return 1;
                                         })))
                     .then(
@@ -231,18 +232,26 @@ public final class CaveCurtainClient {
                             .executes(
                                 context -> {
                                   ConfigFile.get().caveCurtain.reset();
-                                  ConfigFile.save();
                                   response(
                                       context,
-                                      Component.translatable(
-                                          "message.minecrafttweaks.cave_curtain.reset"));
+                                      saved(
+                                          Component.translatable(
+                                              "message.minecrafttweaks.cave_curtain.reset")));
                                   return 1;
                                 }))
                     .then(
                         ClientCommandRegistrationEvent.literal("reload")
                             .executes(
                                 context -> {
-                                  ConfigFile.load();
+                                  Optional<String> error = ConfigFile.load();
+                                  if (error.isPresent()) {
+                                    failure(
+                                        context,
+                                        Component.translatable(
+                                            "message.minecrafttweaks.cave_curtain.reload_failed",
+                                            error.get()));
+                                    return 0;
+                                  }
                                   response(
                                       context,
                                       Component.translatable(
@@ -284,6 +293,15 @@ public final class CaveCurtainClient {
     context.getSource().arch$sendFailure(message);
   }
 
+  private static Component saved(Component message) {
+    return ConfigFile.save()
+        .<Component>map(
+            reason ->
+                Component.translatable(
+                    "message.minecrafttweaks.cave_curtain.not_saved", message, reason))
+        .orElse(message);
+  }
+
   private static int statusCommand(CommandContext<ClientCommandSourceStack> context) {
     CurtainConfig config = ConfigFile.get().caveCurtain;
     response(
@@ -302,13 +320,17 @@ public final class CaveCurtainClient {
     CurtainConfig config = ConfigFile.get().caveCurtain;
     while (toggleKey.consumeClick()) {
       boolean enabled = config.toggle();
-      ConfigFile.save();
-      if (client.player != null) {
-        Component message =
+      Component message =
+          Component.translatable(
+              enabled
+                  ? "message.minecrafttweaks.cave_curtain.on"
+                  : "message.minecrafttweaks.cave_curtain.off");
+      if (ConfigFile.save().isPresent()) {
+        message =
             Component.translatable(
-                enabled
-                    ? "message.minecrafttweaks.cave_curtain.on"
-                    : "message.minecrafttweaks.cave_curtain.off");
+                "message.minecrafttweaks.cave_curtain.not_saved_short", message);
+      }
+      if (client.player != null) {
         //? if <26.4 {
         client.player.displayClientMessage(message, true);
         //?} else {

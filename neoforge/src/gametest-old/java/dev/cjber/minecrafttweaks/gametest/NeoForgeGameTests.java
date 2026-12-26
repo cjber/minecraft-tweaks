@@ -271,4 +271,9 @@ public final class NeoForgeGameTests {
   public void commandSwitchesAFeature(GameTestHelper test) {
     TweaksCommandTests.commandSwitchesAFeature(test);
   }
+
+  @GameTest(template = "empty", templateNamespace = "minecrafttweaks")
+  public void brokenConfigKeepsFileAndSettings(GameTestHelper test) {
+    TweaksCommandTests.brokenConfigKeepsFileAndSettings(test);
+  }
 }

@@ -8,6 +8,7 @@ import dev.cjber.minecrafttweaks.config.ConfigFile;
 import dev.cjber.minecrafttweaks.config.TweaksConfig;
 import dev.cjber.minecrafttweaks.config.TweaksConfig.Feature;
 import dev.cjber.minecrafttweaks.platform.PlatformHooks;
+import java.util.Optional;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -35,18 +36,7 @@ final class TweaksCommand {
             *///?}
             .executes(TweaksCommand::status)
             .then(Commands.literal("status").executes(TweaksCommand::status))
-            .then(
-                Commands.literal("reload")
-                    .executes(
-                        context -> {
-                          ConfigFile.load();
-                          context
-                              .getSource()
-                              .sendSuccess(
-                                  () -> Component.literal("Reloaded config/minecraft-tweaks.json"),
-                                  true);
-                          return status(context);
-                        }));
+            .then(Commands.literal("reload").executes(TweaksCommand::reload));
     for (Feature feature : Feature.values()) {
       root.then(
           Commands.literal(feature.key)
@@ -56,11 +46,31 @@ final class TweaksCommand {
     dispatcher.register(root);
   }
 
+  private static int reload(CommandContext<CommandSourceStack> context) {
+    Optional<String> error = ConfigFile.load();
+    if (error.isPresent()) {
+      context
+          .getSource()
+          .sendFailure(
+              Component.literal(
+                  "Could not read config/minecraft-tweaks.json: "
+                      + error.get()
+                      + ". Settings unchanged."));
+      return 0;
+    }
+    context
+        .getSource()
+        .sendSuccess(() -> Component.literal("Reloaded config/minecraft-tweaks.json"), true);
+    return status(context);
+  }
+
   private static int set(
       CommandContext<CommandSourceStack> context, Feature feature, boolean enabled) {
     ConfigFile.get().setEnabled(feature, enabled);
-    ConfigFile.save();
-    context.getSource().sendSuccess(() -> Component.literal(describe(feature, enabled)), true);
+    String reply =
+        describe(feature, enabled)
+            + ConfigFile.save().map(reason -> " (not saved: " + reason + ")").orElse("");
+    context.getSource().sendSuccess(() -> Component.literal(reply), true);
     return 1;
   }
 
