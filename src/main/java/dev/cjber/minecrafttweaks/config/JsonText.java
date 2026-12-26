@@ -23,7 +23,8 @@ public final class JsonText {
     try {
       root = new Gson().getAdapter(JsonElement.class).read(reader);
       reader.peek(); // Throws when anything follows the first value.
-    } catch (IOException | JsonParseException e) {
+    } catch (IOException | JsonParseException | NumberFormatException e) {
+      // Older Gson throws NumberFormatException for a bad unicode escape.
       throw new JsonParseException("invalid JSON" + location(reader), e);
     }
     if (!root.isJsonObject()) throw new JsonParseException("expected a JSON object");

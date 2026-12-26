@@ -39,6 +39,7 @@ class TweaksConfigTest {
           "",
           "{\"farmland\" {\"enabled\": false}}",
           "{\"farmland\": {\"enabled\": flase}}",
+          "{\"cave_curtain\": {\"color\": \"\\uZZZZ\"}}",
           "{\"farmland\": {\"enabled\": false}} {}"
         }) {
       String reason = reason(text);

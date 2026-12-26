@@ -61,6 +61,7 @@ final class TweaksCommandTests {
       test.assertTrue(
           Arrays.equals(broken, Files.readAllBytes(path)), "broken file is left untouched");
       test.assertFalse(ConfigFile.get().glassesCureBlindness, "broken reload keeps cure_blindness");
+      test.assertFalse(ConfigFile.get().doubleDoors, "broken reload keeps the unsaved change");
       test.assertTrue(
           capture.message.startsWith(
               "Could not read config/minecraft-tweaks.json: invalid JSON at line 1 column "),
