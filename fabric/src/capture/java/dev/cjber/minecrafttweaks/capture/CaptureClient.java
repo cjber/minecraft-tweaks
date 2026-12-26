@@ -155,6 +155,14 @@ public final class CaptureClient implements ClientModInitializer {
             client -> PlotScene.frame(client, PlotScene.sprinklerView(), sprinkler, 45),
             30,
             true,
+            null));
+    // The sprinkler sprays now and then; it is the only thing here that makes particles.
+    steps.add(
+        new Step(
+            client -> IN_WORLD.test(client) && !client.particleEngine.countParticles().equals("0"),
+            client -> {},
+            3,
+            false,
             "sprinkler.png"));
     BlockPos scarecrow = PlotScene.SCARECROW_SITE;
     steps.add(
