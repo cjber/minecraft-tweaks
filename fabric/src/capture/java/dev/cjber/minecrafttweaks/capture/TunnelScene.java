@@ -1,19 +1,18 @@
 package dev.cjber.minecrafttweaks.capture;
 
-import dev.cjber.minecrafttweaks.mixin.LevelRendererAccess;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 
 /**
  * Cave Curtain: a lantern-lit mine tunnel bored west into the hill beside the village. It runs on
- * into the next chunk, which the client drops as if it had not arrived yet, so the far end of the
- * tunnel shows whatever the renderer draws there. The tunnel sits above sea level, where the
- * missing terrain shows daylight sky rather than the dark lower half of the sky.
+ * into the next chunk, which the client drops with all the terrain behind it as if none had arrived
+ * yet, so the far end of the tunnel shows whatever the renderer draws there. The tunnel sits above
+ * sea level, where the missing terrain shows daylight sky rather than the dark lower half of the
+ * sky.
  *
  * <p>{@link #END} is the floor at the tunnel's closed east end, on its middle line.
  */
@@ -43,7 +42,8 @@ final class TunnelScene {
     c.add("setblock ~-10 ~1 ~3 copper_ore");
     c.add("setblock ~-6 ~1 ~-1 barrel[facing=up]");
     c.add("setblock ~-22 ~4 ~1 cobweb");
-    c.add("summon chest_minecart ~-19.5 ~1.1 ~0.5 {Rotation:[90f,0f]}");
+    // Not a chest minecart: the game draws those as presents around Christmas.
+    c.add("summon furnace_minecart ~-19.5 ~1.1 ~0.5 {Rotation:[90f,0f]}");
     CaptureClient.server(client, END, c.toArray(String[]::new));
   }
 
@@ -55,15 +55,18 @@ final class TunnelScene {
     }
   }
 
-  /** Drops the chunk west of the camera on the client, as if it had not arrived yet. */
+  /**
+   * Drops every chunk west of the camera's on the client, as if none had arrived yet, and rebuilds
+   * the renderer so that no terrain built from them earlier stays on screen.
+   */
   static void unloadAhead(Minecraft client) {
-    ChunkPos ahead =
-        new ChunkPos((client.player.getBlockX() >> 4) - 1, client.player.getBlockZ() >> 4);
-    client.level.getChunkSource().drop(ahead);
-    for (Object raw :
-        ((LevelRendererAccess) client.levelRenderer).minecrafttweaks$visibleSections()) {
-      SectionRenderDispatcher.RenderSection section = (SectionRenderDispatcher.RenderSection) raw;
-      if (new ChunkPos(section.getOrigin()).equals(ahead)) section.releaseBuffers();
+    ChunkPos camera = client.player.chunkPosition();
+    int radius = client.options.getEffectiveRenderDistance() + 3;
+    for (int x = camera.x - radius; x < camera.x; x++) {
+      for (int z = camera.z - radius; z <= camera.z + radius; z++) {
+        client.level.getChunkSource().drop(new ChunkPos(x, z));
+      }
     }
+    client.levelRenderer.allChanged();
   }
 }

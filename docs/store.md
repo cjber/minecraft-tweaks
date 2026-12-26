@@ -53,7 +53,7 @@ Ember stood next to TNT that another player, Builder, placed.
 
 Under an opaque roof, terrain that has not loaded yet shows open sky. Cave Curtain draws a dark curtain over that gap and leaves daylight through cave mouths and skylights. Press `K` to toggle it.
 
-![A mine tunnel with rails and a chest minecart, with bright sky showing at the far end where the terrain has not loaded](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/cave-curtain-off.png)
+![A mine tunnel with rails and a furnace minecart, with bright sky showing at the far end where the terrain has not loaded](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/cave-curtain-off.png)
 
 Curtain off: the next stretch of the tunnel has not loaded, so sky shows through. The tunnel was built and that stretch unloaded for the shot.
 

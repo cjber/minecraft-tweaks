@@ -126,7 +126,7 @@ public final class CaptureClient implements ClientModInitializer {
     farmlandScene(steps);
     tntScene(steps);
     glassesScene(steps);
-    // Last, since dropping the chunk deletes its built sections and nothing may render them again.
+    // Last, since the chunks it drops never come back.
     caveScene(steps);
     return steps;
   }
@@ -338,7 +338,7 @@ public final class CaptureClient implements ClientModInitializer {
             "time set 6000",
             "tp @a ~-16.5 ~1 ~0.5 90 2"));
     steps.add(act(TunnelScene::check, 0));
-    steps.add(new Step(IN_WORLD, TunnelScene::unloadAhead, 20, false, "cave-curtain-off.png"));
+    steps.add(new Step(IN_WORLD, TunnelScene::unloadAhead, 40, true, "cave-curtain-off.png"));
     steps.add(
         new Step(
             IN_WORLD,

@@ -13,8 +13,8 @@ from pathlib import Path
 from PIL import Image
 
 OUT = Path(__file__).resolve().parent.parent / "media/icon-400.png"
-NATIVE_SIZE = 25
-FINAL_SIZE = 400
+ICON_SIZE = 400
+PIXEL = 14  # leaves a clear margin around the 24-row sprite
 
 BACKGROUND = (74, 104, 58)
 COLOURS = {
@@ -61,14 +61,17 @@ SPRITE = """
 
 
 def main() -> None:
-    icon = Image.new("RGB", (NATIVE_SIZE, NATIVE_SIZE), BACKGROUND)
-    left = (NATIVE_SIZE - len(SPRITE[0])) // 2
-    top = (NATIVE_SIZE - len(SPRITE)) // 2
+    sprite = Image.new("RGB", (len(SPRITE[0]), len(SPRITE)), BACKGROUND)
     for y, row in enumerate(SPRITE):
         for x, key in enumerate(row):
             if key != ".":
-                icon.putpixel((left + x, top + y), COLOURS[key])
-    icon.resize((FINAL_SIZE, FINAL_SIZE), Image.Resampling.NEAREST).save(OUT, optimize=True)
+                sprite.putpixel((x, y), COLOURS[key])
+    sprite = sprite.resize(
+        (sprite.width * PIXEL, sprite.height * PIXEL), Image.Resampling.NEAREST
+    )
+    icon = Image.new("RGB", (ICON_SIZE, ICON_SIZE), BACKGROUND)
+    icon.paste(sprite, ((ICON_SIZE - sprite.width) // 2, (ICON_SIZE - sprite.height) // 2))
+    icon.save(OUT, optimize=True)
 
 
 if __name__ == "__main__":
