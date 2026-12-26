@@ -2,6 +2,6 @@
   "required": true,
   "package": "dev.cjber.minecrafttweaks.capture.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["CameraMixin"],
+  "client": ["CameraMixin", "ParticleEngineAccess"],
   "injectors": { "defaultRequire": 1 }
 }

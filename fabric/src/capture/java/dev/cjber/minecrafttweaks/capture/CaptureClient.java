@@ -156,10 +156,10 @@ public final class CaptureClient implements ClientModInitializer {
             30,
             true,
             null));
-    // The sprinkler sprays now and then; it is the only thing here that makes particles.
+    // The sprinkler sprays now and then, so wait for its drops.
     steps.add(
         new Step(
-            client -> IN_WORLD.test(client) && !client.particleEngine.countParticles().equals("0"),
+            client -> IN_WORLD.test(client) && PlotScene.spraying(client),
             client -> {},
             3,
             false,

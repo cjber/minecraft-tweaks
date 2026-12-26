@@ -1,10 +1,13 @@
 package dev.cjber.minecrafttweaks.capture;
 
+import dev.cjber.minecrafttweaks.capture.mixin.ParticleEngineAccess;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Queue;
 import java.util.Random;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.particle.SplashParticle;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -102,6 +105,16 @@ final class PlotScene {
   static boolean watered(Minecraft client) {
     return moisture(client, SPRINKLER_SITE.offset(1, 0, 3)) == 7
         && moisture(client, SPRINKLER_SITE.offset(-9, 0, 8)) == 0;
+  }
+
+  /**
+   * True while water drops are in the air. The weather is clear, so only a sprinkler makes them.
+   */
+  static boolean spraying(Minecraft client) {
+    return ((ParticleEngineAccess) client.particleEngine)
+        .getParticles().values().stream()
+            .flatMap(Queue::stream)
+            .anyMatch(SplashParticle.class::isInstance);
   }
 
   private static int moisture(Minecraft client, BlockPos pos) {
