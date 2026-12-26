@@ -4,13 +4,12 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import dev.cjber.minecrafttweaks.cavecurtain.CurtainConfig;
 
 /**
  * Every switch in config/minecraft-tweaks.json, one section per feature. Free of game types so the
- * parsing rules can be unit tested. A missing or malformed value keeps its default.
+ * parsing rules can be unit tested. Invalid JSON throws JsonParseException; a missing or mistyped
+ * value keeps its default.
  */
 public final class TweaksConfig {
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -92,14 +91,7 @@ public final class TweaksConfig {
 
   public static TweaksConfig fromJsonString(String text) {
     TweaksConfig config = new TweaksConfig();
-    JsonElement root;
-    try {
-      root = JsonParser.parseString(text);
-    } catch (JsonParseException e) {
-      return config;
-    }
-    if (root == null || !root.isJsonObject()) return config;
-    JsonObject json = root.getAsJsonObject();
+    JsonObject json = JsonText.parseObject(text);
     JsonObject curtain = object(json, "cave_curtain");
     if (curtain != null) config.caveCurtain = CurtainConfig.fromJson(curtain);
     config.tntWitness = flag(object(json, "tnt_witness"), "enabled", config.tntWitness);

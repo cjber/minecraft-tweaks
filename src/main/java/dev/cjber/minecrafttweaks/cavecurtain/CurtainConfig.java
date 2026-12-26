@@ -2,8 +2,7 @@ package dev.cjber.minecrafttweaks.cavecurtain;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
+import dev.cjber.minecrafttweaks.config.JsonText;
 import java.util.Locale;
 
 /** Player settings, independent of Minecraft types so they can be unit tested. */
@@ -124,12 +123,6 @@ public final class CurtainConfig {
   }
 
   public static CurtainConfig fromJsonString(String text) {
-    try {
-      JsonElement element = JsonParser.parseString(text);
-      if (!element.isJsonObject()) return new CurtainConfig();
-      return fromJson(element.getAsJsonObject());
-    } catch (JsonParseException | IllegalStateException e) {
-      return new CurtainConfig();
-    }
+    return fromJson(JsonText.parseObject(text));
   }
 }

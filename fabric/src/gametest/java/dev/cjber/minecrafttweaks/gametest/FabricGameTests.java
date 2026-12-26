@@ -485,4 +485,13 @@ public final class FabricGameTests implements FabricGameTest {
     TweaksCommandTests.commandSwitchesAFeature(test);
   }
 
+  //? if <1.21.11 {
+  @GameTest(template = EMPTY_STRUCTURE)
+  //?} else {
+  /*@GameTest
+  *///?}
+  public void brokenConfigKeepsFileAndSettings(GameTestHelper test) {
+    TweaksCommandTests.brokenConfigKeepsFileAndSettings(test);
+  }
+
 }

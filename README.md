@@ -119,7 +119,7 @@ The mod writes `config/minecraft-tweaks.json` on first launch with one section p
 }
 ```
 
-A missing or invalid value falls back to its default, and the file is rewritten in full on load.
+A missing or invalid value falls back to its default, and the file is rewritten in full on load. A file that is not valid JSON is left as it is: the current settings are kept, reloading reports the error, and changes made in game are not saved until the file is fixed and reloaded.
 
 Operators change the server tweaks in game with `/tweaks`. Replies are plain text, so vanilla clients can read them.
 

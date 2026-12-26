@@ -3,8 +3,10 @@ package dev.cjber.minecrafttweaks.cavecurtain;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonParseException;
 import org.junit.jupiter.api.Test;
 
 final class CurtainConfigTest {
@@ -100,12 +102,9 @@ final class CurtainConfigTest {
   }
 
   @Test
-  void malformedOrMistypedJsonUsesDefaults() {
-    CurtainConfig broken = CurtainConfig.fromJsonString("not json");
-    assertTrue(broken.isEnabled());
-    assertEquals(CurtainConfig.DEFAULT_COLOR, broken.getColor());
-    CurtainConfig array = CurtainConfig.fromJsonString("[]");
-    assertEquals(CurtainConfig.DEFAULT_OPACITY, array.getOpacity());
+  void malformedJsonThrowsAndMistypedFieldsUseDefaults() {
+    assertThrows(JsonParseException.class, () -> CurtainConfig.fromJsonString("not json"));
+    assertThrows(JsonParseException.class, () -> CurtainConfig.fromJsonString("[]"));
     CurtainConfig mistyped =
         CurtainConfig.fromJsonString(
             "{\"enabled\":\"no\",\"color\":12,\"opacity\":\"200\",\"fade_ticks\":\"3\"}");

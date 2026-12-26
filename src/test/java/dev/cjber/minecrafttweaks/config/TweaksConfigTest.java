@@ -2,8 +2,10 @@ package dev.cjber.minecrafttweaks.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonParseException;
 import dev.cjber.minecrafttweaks.config.TweaksConfig.Feature;
 import org.junit.jupiter.api.Test;
 
@@ -31,11 +33,18 @@ class TweaksConfigTest {
   }
 
   @Test
-  void brokenFileKeepsDefaults() {
-    assertEquals(
-        new TweaksConfig().toJsonString(), TweaksConfig.fromJsonString("{not json").toJsonString());
-    assertEquals(
-        new TweaksConfig().toJsonString(), TweaksConfig.fromJsonString("[1, 2]").toJsonString());
+  void brokenTextThrowsReadableReason() {
+    JsonParseException error =
+        assertThrows(
+            JsonParseException.class,
+            () -> TweaksConfig.fromJsonString("{\"farmland\" {\"enabled\": false}}"));
+    assertTrue(error.getMessage().contains("line 1 column"), error.getMessage());
+    assertFalse(error.getMessage().contains("Exception"), error.getMessage());
+    assertEquals(1, error.getMessage().lines().count());
+    for (String text : new String[] {"", "[1, 2]"}) {
+      error = assertThrows(JsonParseException.class, () -> TweaksConfig.fromJsonString(text));
+      assertEquals("expected a JSON object", error.getMessage());
+    }
   }
 
   @Test
