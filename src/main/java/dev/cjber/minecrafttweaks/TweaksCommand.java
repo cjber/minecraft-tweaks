@@ -69,9 +69,7 @@ final class TweaksCommand {
     ConfigFile.get().setEnabled(feature, enabled);
     String reply =
         describe(feature, enabled)
-            + (ConfigFile.save()
-                ? ""
-                : " (not saved: check config/minecraft-tweaks.json, then reload)");
+            + ConfigFile.save().map(reason -> " (not saved: " + reason + ")").orElse("");
     context.getSource().sendSuccess(() -> Component.literal(reply), true);
     return 1;
   }

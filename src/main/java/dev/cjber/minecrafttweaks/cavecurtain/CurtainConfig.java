@@ -111,13 +111,13 @@ public final class CurtainConfig {
     if (opacityValue != null
         && opacityValue.isJsonPrimitive()
         && opacityValue.getAsJsonPrimitive().isNumber()) {
-      config.opacity = Math.max(0, Math.min(255, opacityValue.getAsInt()));
+      config.opacity = (int) Math.max(0, Math.min(255, opacityValue.getAsDouble()));
     }
     JsonElement fadeValue = json.get("fade_ticks");
     if (fadeValue != null
         && fadeValue.isJsonPrimitive()
         && fadeValue.getAsJsonPrimitive().isNumber()) {
-      config.fadeTicks = Math.max(0, Math.min(MAX_FADE_TICKS, fadeValue.getAsInt()));
+      config.fadeTicks = (int) Math.max(0, Math.min(MAX_FADE_TICKS, fadeValue.getAsDouble()));
     }
     return config;
   }

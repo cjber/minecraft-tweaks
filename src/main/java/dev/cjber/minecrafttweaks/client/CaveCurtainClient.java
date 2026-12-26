@@ -295,8 +295,11 @@ public final class CaveCurtainClient {
 
   private static Component saved(Component message) {
     return ConfigFile.save()
-        ? message
-        : Component.translatable("message.minecrafttweaks.cave_curtain.not_saved", message);
+        .<Component>map(
+            reason ->
+                Component.translatable(
+                    "message.minecrafttweaks.cave_curtain.not_saved", message, reason))
+        .orElse(message);
   }
 
   private static int statusCommand(CommandContext<ClientCommandSourceStack> context) {

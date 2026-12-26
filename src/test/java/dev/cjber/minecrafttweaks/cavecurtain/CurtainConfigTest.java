@@ -60,6 +60,10 @@ final class CurtainConfigTest {
     assertEquals(0, config.getFadeTicks());
     config.setFadeTicks(1000);
     assertEquals(CurtainConfig.MAX_FADE_TICKS, config.getFadeTicks());
+    config =
+        CurtainConfig.fromJsonString("{\"opacity\": 1e9999999999, \"fade_ticks\": -1e9999999999}");
+    assertEquals(255, config.getOpacity());
+    assertEquals(0, config.getFadeTicks());
   }
 
   @Test

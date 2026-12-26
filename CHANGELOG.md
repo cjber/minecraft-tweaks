@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- A broken `config/minecraft-tweaks.json` is now left as it is: current settings stay in place and reloading reports the error instead of overwriting your file with defaults.
+- A broken `config/minecraft-tweaks.json` is now left as it is: current settings stay in place and reloading reports the error instead of overwriting your file with defaults. Changing a setting in game no longer overwrites edits you have not reloaded yet.
 
 ## [2.1.0] - 2026-12-25
 

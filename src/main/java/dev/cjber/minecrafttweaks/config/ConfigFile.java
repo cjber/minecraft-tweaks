@@ -22,9 +22,9 @@ public final class ConfigFile {
       Platform.getConfigFolder().resolve("cave-curtain.json");
 
   private static volatile TweaksConfig config = new TweaksConfig();
-  // Blocks every write until the file loads again, so a later change cannot replace the player's
-  // text.
-  private static boolean loadFailed;
+  // What this mod last read or wrote. Any other text in the file is an edit the player has not
+  // loaded yet, or one that does not parse, and is never written over.
+  private static String knownText;
 
   private ConfigFile() {}
 
@@ -38,12 +38,14 @@ public final class ConfigFile {
    */
   public static synchronized Optional<String> load() {
     TweaksConfig loaded = new TweaksConfig();
-    if (Files.exists(PATH)) {
+    // Not Files.exists, which is also false for a file whose folder cannot be read.
+    if (!Files.notExists(PATH)) {
       try {
-        loaded = TweaksConfig.fromJsonString(Files.readString(PATH));
+        String text = Files.readString(PATH);
+        loaded = TweaksConfig.fromJsonString(text);
+        knownText = text;
       } catch (IOException | JsonParseException e) {
         LOGGER.warn("Could not read {}, keeping the current settings", PATH, e);
-        loadFailed = true;
         return Optional.of(
             e instanceof JsonParseException ? e.getMessage() : "see the log for details");
       }
@@ -56,21 +58,24 @@ public final class ConfigFile {
       }
     }
     config = loaded;
-    loadFailed = false;
     save();
     return Optional.empty();
   }
 
-  /** Writes the live settings, and returns false when they did not reach the file. */
-  public static synchronized boolean save() {
-    if (loadFailed) return false;
+  /** Writes the live settings, and returns a reason when they did not reach the file. */
+  public static synchronized Optional<String> save() {
     try {
+      if (!Files.notExists(PATH) && !Files.readString(PATH).equals(knownText)) {
+        return Optional.of("config/minecraft-tweaks.json has edits that are not loaded");
+      }
+      String text = config.toJsonString();
       Files.createDirectories(PATH.getParent());
-      Files.writeString(PATH, config.toJsonString());
-      return true;
+      Files.writeString(PATH, text);
+      knownText = text;
+      return Optional.empty();
     } catch (IOException e) {
       LOGGER.warn("Could not write {}", PATH, e);
-      return false;
+      return Optional.of("could not write config/minecraft-tweaks.json, see the log");
     }
   }
 }

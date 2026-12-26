@@ -46,26 +46,32 @@ final class TweaksCommandTests {
       test.assertFalse(
           ConfigFile.get().glassesCureBlindness, "valid reload applies cure_blindness");
 
-      byte[] broken = "{not json".getBytes(StandardCharsets.UTF_8);
+      byte[] broken = "{\"glasses\": {\"cure_blindness\": flase}}".getBytes(StandardCharsets.UTF_8);
       Files.write(path, broken);
+      server.getCommands().performPrefixedCommand(source, "tweaks double_doors off");
+      test.assertFalse(ConfigFile.get().doubleDoors, "setting still applies live");
+      test.assertTrue(
+          capture.message.endsWith(
+              " (not saved: config/minecraft-tweaks.json has edits that are not loaded)"),
+          "unsaved reply: " + capture.message);
+      test.assertTrue(
+          Arrays.equals(broken, Files.readAllBytes(path)), "a save leaves unloaded edits alone");
+
       server.getCommands().performPrefixedCommand(source, "tweaks reload");
       test.assertTrue(
           Arrays.equals(broken, Files.readAllBytes(path)), "broken file is left untouched");
       test.assertFalse(ConfigFile.get().glassesCureBlindness, "broken reload keeps cure_blindness");
       test.assertTrue(
-          capture.message.startsWith("Could not read config/minecraft-tweaks.json: "),
+          capture.message.startsWith(
+              "Could not read config/minecraft-tweaks.json: invalid JSON at line 1 column "),
           "failure reply: " + capture.message);
       test.assertTrue(
           capture.message.endsWith(". Settings unchanged."), "failure reply: " + capture.message);
 
-      server.getCommands().performPrefixedCommand(source, "tweaks double_doors off");
-      test.assertFalse(ConfigFile.get().doubleDoors, "setting still applies live");
-      test.assertTrue(
-          capture.message.contains("(not saved: check config/minecraft-tweaks.json, then reload)"),
-          "unsaved reply: " + capture.message);
+      server.getCommands().performPrefixedCommand(source, "tweaks double_doors on");
       test.assertTrue(
           Arrays.equals(broken, Files.readAllBytes(path)),
-          "failed save leaves the broken file untouched");
+          "a save after a failed reload leaves the file untouched");
 
       String corrected =
           "{\"double_doors\": {\"enabled\": \"no\"}, \"sprinkler\": {\"enabled\": false}}";

@@ -34,17 +34,17 @@ class TweaksConfigTest {
 
   @Test
   void brokenTextThrowsReadableReason() {
-    JsonParseException error =
-        assertThrows(
-            JsonParseException.class,
-            () -> TweaksConfig.fromJsonString("{\"farmland\" {\"enabled\": false}}"));
-    assertTrue(error.getMessage().contains("line 1 column"), error.getMessage());
-    assertFalse(error.getMessage().contains("Exception"), error.getMessage());
-    assertEquals(1, error.getMessage().lines().count());
-    for (String text : new String[] {"", "[1, 2]"}) {
-      error = assertThrows(JsonParseException.class, () -> TweaksConfig.fromJsonString(text));
-      assertEquals("expected a JSON object", error.getMessage());
+    for (String text :
+        new String[] {
+          "",
+          "{\"farmland\" {\"enabled\": false}}",
+          "{\"farmland\": {\"enabled\": flase}}",
+          "{\"farmland\": {\"enabled\": false}} {}"
+        }) {
+      String reason = reason(text);
+      assertTrue(reason.matches("invalid JSON at line 1 column \\d+ path \\S+"), reason);
     }
+    assertEquals("expected a JSON object", reason("[1, 2]"));
   }
 
   @Test
@@ -65,5 +65,10 @@ class TweaksConfigTest {
             "{\"glasses\": {\"enabled\": false, \"cure_blindness\": false}}");
     assertFalse(config.glasses);
     assertFalse(config.glassesCureBlindness);
+  }
+
+  private static String reason(String text) {
+    return assertThrows(JsonParseException.class, () -> TweaksConfig.fromJsonString(text))
+        .getMessage();
   }
 }
