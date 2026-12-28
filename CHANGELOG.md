@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-29
+
 - A broken `config/minecraft-tweaks.json` is now left as it is: current settings stay in place and reloading reports the error instead of overwriting your file with defaults. Changing a setting in game no longer overwrites edits you have not reloaded yet.
 - A Sprinkler switched off with `/tweaks sprinkler off` no longer keeps spraying: its water particles now stop for every player on the server.
 
