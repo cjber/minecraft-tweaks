@@ -66,7 +66,7 @@ public final class Homestead {
                       //?} else {
                       /*.sound(BlockSoundSets.GRASS)
                       *///?}
-                      //? if <26.4 {
+                      //? if <26.3 {
                       .pushReaction(PushReaction.DESTROY)
                       //?} else {
                       /*.pushReaction(PushReaction.POPPED)

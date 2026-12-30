@@ -8,9 +8,7 @@ def commonNode = stonecutter.node.sibling('')
 def commonProject = commonNode.project
 def versionProp = { String key -> commonProject.findProperty(key) ?: findProperty(key) }
 def mcVersion = stonecutter.current.version
-if (mcVersion == '26.4.1') {
-    project.extensions.extraProperties.set('fabric.loom.disableObfuscation', 'true')
-}
+def unobfuscated = findProperty('fabric.loom.disableObfuscation') == 'true'
 def modVersion = rootProject.property('mod_version')
 def javaVersion = Integer.parseInt(versionProp('java_version').toString())
 def loader = property('loom.platform').toString()
@@ -52,10 +50,7 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${mcVersion}"
-    if (mcVersion != '26.4.1') {
-        mappings loom.officialMojangMappings()
-    }
-    if (mcVersion == '26.4.1') {
+    if (unobfuscated) {
         add('neoForge', "net.neoforged:neoforge:${versionProp('neoforge')}")
         implementation "dev.architectury:architectury-neoforge:${versionProp('architectury_version')}"
         implementation "io.github.llamalad7:mixinextras-neoforge:${rootProject.property('mixin_extras_version')}"
@@ -63,6 +58,7 @@ dependencies {
             implementation "top.theillusivec4.curios:curios-neoforge:${versionProp('curios')}"
         }
     } else {
+        mappings loom.officialMojangMappings()
         add('neoForge', "net.neoforged:neoforge:${versionProp('neoforge')}")
         modApi "dev.architectury:architectury-neoforge:${versionProp('architectury_version')}"
         modImplementation "io.github.llamalad7:mixinextras-neoforge:${rootProject.property('mixin_extras_version')}"
@@ -71,7 +67,7 @@ dependencies {
         }
     }
 
-    if (mcVersion == '26.4.1') {
+    if (unobfuscated) {
         commonBundle(project(path: commonProject.path)) {
             transitive = false
         }
@@ -101,7 +97,7 @@ sourceSets {
 sourceSets.gametest.java.srcDir rootProject.file(
     mcVersion == '1.21.1' ? 'neoforge/src/gametest-old/java' : 'neoforge/src/gametest-new/java')
 // The empty test structure, saved at each version's data version. Test-only, so never in the jar.
-def structureDir = mcVersion == '1.21.1' ? '1211' : (mcVersion == '1.21.11' ? '12111' : '264')
+def structureDir = mcVersion == '26.4.1' ? '264' : mcVersion.replace('.', '')
 sourceSets.gametest.resources.srcDir rootProject.file("neoforge/structures/${structureDir}")
 tasks.named('compileGametestJava') {
     dependsOn("${commonProject.path}:stonecutterGenerateGametest")
@@ -134,19 +130,11 @@ loom {
     }
 }
 
-def runToolchain = null
-try {
-    runToolchain = javaToolchains.launcherFor {
-        languageVersion = JavaLanguageVersion.of(javaVersion)
-    }.getOrNull()
-} catch (Exception ignored) {
-    // No Java 25 locally: run 26.4.1 tests with the Gradle JVM.
-}
 tasks.withType(JavaExec).configureEach {
-    if (name == 'runGameTest' && runToolchain != null) {
-        javaLauncher = runToolchain
-    }
     if (name == 'runGameTest') {
+        javaLauncher = javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(javaVersion)
+        }
         doFirst {
             def runDir = layout.buildDirectory.dir('run/gametest').get().asFile
             def eula = new File(runDir, 'eula.txt')

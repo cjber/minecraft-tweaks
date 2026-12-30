@@ -26,7 +26,7 @@ final class HomesteadTests {
   private HomesteadTests() {}
 
   private static BlockState farmland(int moisture) {
-    //? if <26.4 {
+    //? if <26.3 {
     return Blocks.FARMLAND
         .defaultBlockState()
         .setValue(net.minecraft.world.level.block.FarmBlock.MOISTURE, moisture);
@@ -38,7 +38,7 @@ final class HomesteadTests {
   }
 
   private static int moistureValue(BlockState state) {
-    //? if <26.4 {
+    //? if <26.3 {
     return state.getValue(net.minecraft.world.level.block.FarmBlock.MOISTURE);
     //?} else {
     /*return state.getValue(net.minecraft.world.level.block.FarmlandBlock.MOISTURE);

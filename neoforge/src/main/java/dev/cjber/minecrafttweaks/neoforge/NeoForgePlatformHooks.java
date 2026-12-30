@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
-//? if <26.4 {
+//? if <26.3 {
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.village.WandererTradesEvent;
 //?}
@@ -163,7 +163,7 @@ public final class NeoForgePlatformHooks implements PlatformHooks {
     }
   }
 
-  //? if <26.4 {
+  //? if <26.3 {
   @Override
   public void registerWanderingTrade() {
     NeoForge.EVENT_BUS.addListener(

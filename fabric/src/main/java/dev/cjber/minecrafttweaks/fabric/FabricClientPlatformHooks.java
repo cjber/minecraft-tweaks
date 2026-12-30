@@ -5,7 +5,7 @@ import dev.cjber.minecrafttweaks.fabric.GlassesClient;
 import dev.cjber.minecrafttweaks.platform.ClientPlatformHooks;
 import dev.cjber.minecrafttweaks.platform.CurtainRenderContext;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-//? if <26.4 {
+//? if <26.3 {
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 //?} else {
 /*import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -13,7 +13,7 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 //? if <1.21.11 {
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-//?} elif <26.4 {
+//?} elif <26.3 {
 /*import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 *///?} else {
@@ -26,7 +26,7 @@ import org.joml.Matrix4f;
 public final class FabricClientPlatformHooks implements ClientPlatformHooks {
   @Override
   public void registerKeyMapping(KeyMapping mapping) {
-    //? if <26.4 {
+    //? if <26.3 {
     KeyBindingHelper.registerKeyBinding(mapping);
     //?} else {
     /*KeyMappingHelper.registerKeyMapping(mapping);
@@ -58,7 +58,7 @@ public final class FabricClientPlatformHooks implements ClientPlatformHooks {
                     context.worldRenderer(),
                     context.camera(),
                     context.positionMatrix())));
-    //?} elif <26.4 {
+    //?} elif <26.3 {
     /*WorldRenderEvents.BEFORE_ENTITIES.register(
         context -> {
           Minecraft minecraft = Minecraft.getInstance();

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Play on Minecraft 26.3 with Fabric or NeoForge, or on 26.4 with the same Fabric jar as 26.4.1.
+
 ## [2.1.1] - 2026-12-29
 
 - A broken `config/minecraft-tweaks.json` is now left as it is: current settings stay in place and reloading reports the error instead of overwriting your file with defaults. Changing a setting in game no longer overwrites edits you have not reloaded yet.

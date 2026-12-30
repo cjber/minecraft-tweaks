@@ -18,7 +18,7 @@ import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-//? if <26.4 {
+//? if <26.3 {
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 //?}
@@ -99,7 +99,7 @@ public final class CaveCurtainClient {
             InputConstants.Type.KEYSYM,
             InputConstants.KEY_K,
             "key.categories.minecrafttweaks");
-    //?} elif <26.4 {
+    //?} elif <26.3 {
     /*toggleKey =
         new KeyMapping(
             "key.minecrafttweaks.cave_curtain",
@@ -267,7 +267,7 @@ public final class CaveCurtainClient {
   }
 
   private static Camera mainCamera(Minecraft client) {
-    //? if <26.4 {
+    //? if <26.3 {
     return client.gameRenderer.getMainCamera();
     //?} else {
     /*return client.gameRenderer.mainCamera();
@@ -334,7 +334,7 @@ public final class CaveCurtainClient {
                 "message.minecrafttweaks.cave_curtain.not_saved_short", message);
       }
       if (client.player != null) {
-        //? if <26.4 {
+        //? if <26.3 {
         client.player.displayClientMessage(message, true);
         //?} else {
         /*client.player.sendOverlayMessage(message);
@@ -369,7 +369,7 @@ public final class CaveCurtainClient {
   }
 
   private static int viewDistance(CurtainRenderContext context) {
-    //? if <26.4 {
+    //? if <26.3 {
     return (int) context.renderer().getLastViewDistance();
     //?} else {
     /*return Minecraft.getInstance().options.getEffectiveRenderDistance();
@@ -436,7 +436,7 @@ public final class CaveCurtainClient {
     }
     //?} else {
     /*SubmitNodeCollector collector = context.collector();
-    //? if <26.4 {
+    //? if <26.3 {
     if (collector == null) {
       MultiBufferSource.BufferSource source = Minecraft.getInstance().renderBuffers().bufferSource();
       VertexConsumer consumer = source.getBuffer(RenderTypes.debugQuads());
@@ -616,7 +616,7 @@ public final class CaveCurtainClient {
   }
   //?} else {
   /*private static Iterable<?> visibleSections(LevelRenderer renderer) {
-    //? if <26.4 {
+    //? if <26.3 {
     return renderer.getVisibleSections();
     //?} else {
     /^return renderer.visibleSections();
@@ -632,7 +632,7 @@ public final class CaveCurtainClient {
   }
 
   private static boolean sectionReady(LevelRenderer renderer, BlockPos pos) {
-    //? if <26.4 {
+    //? if <26.3 {
     return renderer.isSectionCompiledAndVisible(pos);
     //?} else {
     /^return renderer.isSectionCompiledAndVisible(pos, 0L);

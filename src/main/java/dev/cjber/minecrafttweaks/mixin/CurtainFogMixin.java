@@ -11,17 +11,14 @@ import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//?} elif <26.4 {
+//?} elif <26.3 {
 /*import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import java.nio.ByteBuffer;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import org.joml.Vector4f;
 *///?} else {
-/*import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.fog.FogData;
+/*import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -50,7 +47,7 @@ abstract class CurtainFogMixin {
         || RenderSystem.getShaderFogEnd() != viewDistance) return;
     RenderSystem.setShaderFogEnd(CaveCurtainClient.fogEnd(start, viewDistance));
   }
-  //?} elif <26.4 {
+  //?} elif <26.3 {
   /*@WrapMethod(method = "updateBuffer")
   private void clearRenderDistanceFog(
       ByteBuffer buffer,
@@ -77,12 +74,6 @@ abstract class CurtainFogMixin {
   *///?} else {
   /*@Inject(method = "setupFog", at = @At("RETURN"))
   private void clearRenderDistanceFog(
-      Camera camera,
-      int chunks,
-      DeltaTracker delta,
-      float darkness,
-      ClientLevel level,
-      boolean bossFog,
       CallbackInfoReturnable<FogData> callback) {
     FogData fog = callback.getReturnValue();
     if (fog == null) return;

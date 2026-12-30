@@ -59,18 +59,18 @@ jobs:
         env:
           JAVA25_HOME: ${{ steps.java25.outputs.path }}
         run: |
-          set -e
-          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.20.1:test :fabric:1.20.1:build :fabric:1.20.1:runGameTest
-          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.20.1:test :forge:1.20.1:build :forge:1.20.1:runGameTest
-          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.1:test :fabric:1.21.1:build :fabric:1.21.1:runGameTest
-          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.1:test :neoforge:1.21.1:build :neoforge:1.21.1:runGameTest
-          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.11:test :fabric:1.21.11:build :fabric:1.21.11:runGameTest
-          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.11:test :neoforge:1.21.11:build :neoforge:1.21.11:runGameTest
-          JAVA_HOME="$JAVA25_HOME" PATH="$JAVA25_HOME/bin:$PATH" ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :26.4.1:test :fabric:26.4.1:build :fabric:26.4.1:runGameTest
-          JAVA_HOME="$JAVA25_HOME" PATH="$JAVA25_HOME/bin:$PATH" ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :26.4.1:test :neoforge:26.4.1:build :neoforge:26.4.1:runGameTest
-      - name: Collect the release jars
+          set -euo pipefail
+          jq -r '.[] | [.minecraft, .loader] | @tsv' .github/cells.json > "$RUNNER_TEMP/cells"
+          while read -r minecraft loader; do
+            java_home=$JAVA_HOME
+            if [[ $minecraft == 26.* ]]; then java_home=$JAVA25_HOME; fi
+            JAVA_HOME="$java_home" scripts/test-cell.sh "$minecraft" "$loader" < /dev/null
+          done < "$RUNNER_TEMP/cells"
+      - name: Collect and verify the tested jars
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
         run: |
-          set -e
+          set -euo pipefail
           mkdir -p dist
           for jar in */versions/*/build/libs/minecraft-tweaks-*.jar; do
             case "$jar" in
@@ -78,37 +78,7 @@ jobs:
             esac
             cp "$jar" dist/
           done
-          test "$(find dist -name '*.jar' | wc -l)" -eq 8
-      - name: Verify the packaged versions
-        env:
-          VERSION: ${{ steps.release.outputs.version }}
-        run: |
-          set -e
-          cells=(
-            "fabric 1.20.1"
-            "forge 1.20.1"
-            "fabric 1.21.1"
-            "neoforge 1.21.1"
-            "fabric 1.21.11"
-            "neoforge 1.21.11"
-            "fabric 26.4.1"
-            "neoforge 26.4.1"
-          )
-          for cell in "${cells[@]}"; do
-            read -r LOADER MINECRAFT <<< "$cell"
-            jar="dist/minecraft-tweaks-${LOADER}-${VERSION}+${MINECRAFT}.jar"
-            test -f "$jar"
-            if [ "$LOADER" = fabric ]; then
-              version=$(unzip -p "$jar" fabric.mod.json | jq -r .version)
-              test "$version" = "$VERSION+$MINECRAFT"
-            elif [ "$LOADER" = forge ]; then
-              metadata=$(unzip -p "$jar" META-INF/mods.toml)
-              grep -Fq "version = \"${VERSION}+${MINECRAFT}\"" <<< "$metadata"
-            else
-              metadata=$(unzip -p "$jar" META-INF/neoforge.mods.toml)
-              grep -Fq "version = \"${VERSION}+${MINECRAFT}\"" <<< "$metadata"
-            fi
-          done
+          python3 scripts/verify_jars.py "$VERSION" > "$RUNNER_TEMP/jars.json"
       - name: Skip the jars CurseForge already lists
         if: ${{ vars.CURSEFORGE_PROJECT_ID != '' }}
         env:
@@ -186,38 +156,39 @@ jobs:
           api=https://minecraft.curseforge.com/api
           types=$(curl -fsS -H "X-Api-Token: $CF_API_KEY" "$api/game/version-types")
           versions=$(curl -fsS -H "X-Api-Token: $CF_API_KEY" "$api/game/versions")
-          cells=(
-            "fabric 1.20.1 17 Fabric"
-            "forge 1.20.1 17 Forge"
-            "fabric 1.21.1 21 Fabric"
-            "neoforge 1.21.1 21 NeoForge"
-            "fabric 1.21.11 21 Fabric"
-            "neoforge 1.21.11 21 NeoForge"
-            "fabric 26.4.1 25 Fabric"
-            "neoforge 26.4.1 25 NeoForge"
-          )
-          for cell in "${cells[@]}"; do
-            read -r LOADER MINECRAFT JAVA LOADER_NAME <<< "$cell"
-            jar="minecraft-tweaks-${LOADER}-${VERSION}+${MINECRAFT}.jar"
+          jq -c '.[]' "$RUNNER_TEMP/jars.json" > "$RUNNER_TEMP/jars"
+          while read -r file; do
+            jar=$(jq -r .jar <<< "$file")
+            LOADER=$(jq -r .loader <<< "$file")
+            JAVA=$(jq -r .java <<< "$file")
+            games=$(jq -c .games <<< "$file")
+            MINECRAFT=$(jq -r 'join(" and ")' <<< "$games")
+            case "$LOADER" in
+              fabric) LOADER_NAME=Fabric ;;
+              forge) LOADER_NAME=Forge ;;
+              neoforge) LOADER_NAME=NeoForge ;;
+              *) exit 1 ;;
+            esac
             if grep -Fxq "${jar//+/-}" "$RUNNER_TEMP/curseforge-files.txt"; then
               echo "CurseForge already has $jar."
               continue
             fi
-            ids=$(jq -c --argjson types "$types" --arg mc "$MINECRAFT" --arg java "Java $JAVA" --arg loader "$LOADER_NAME" '
+            ids=$(jq -c --argjson types "$types" --argjson games "$games" --arg java "Java $JAVA" --arg loader "$LOADER_NAME" '
               ($types | map({key: (.id | tostring), value: .slug}) | from_entries) as $slug
               | map(select(
-                  ($slug[.gameVersionTypeID | tostring] // "" | startswith("minecraft-")) and .name == $mc
+                  ($slug[.gameVersionTypeID | tostring] // "" | startswith("minecraft-")) and (.name | IN($games[]))
                   or ($slug[.gameVersionTypeID | tostring] == "modloader" and .name == $loader)
                   or ($slug[.gameVersionTypeID | tostring] == "java" and .name == $java)
                   or ($slug[.gameVersionTypeID | tostring] == "environment" and (.name == "Client" or .name == "Server"))))
               | map(.id)' <<< "$versions")
-            if [ "$(jq length <<< "$ids")" -ne 5 ]; then
-              echo "::error::Expected 5 CurseForge game versions for Minecraft $MINECRAFT, $LOADER_NAME, $JAVA, Client and Server; found $ids."
+            expected=$((4 + $(jq length <<< "$games")))
+            if [ "$(jq length <<< "$ids")" -ne "$expected" ]; then
+              echo "::error::Expected $expected CurseForge game versions for Minecraft $MINECRAFT, $LOADER_NAME, $JAVA, Client and Server; found $ids."
               exit 1
             fi
             case "$LOADER/$MINECRAFT" in
-              fabric/1.21.11|fabric/26.4.1) accessories=trinkets-updated ;;
-              fabric/*) accessories=trinkets ;;
+              fabric/1.20.1|fabric/1.21.1) accessories=trinkets ;;
+              fabric/*) accessories=trinkets-updated ;;
               *) accessories=curios ;;
             esac
             metadata=$(jq -n --rawfile notes "$RUNNER_TEMP/release-notes.md" --argjson ids "$ids" \
@@ -227,7 +198,14 @@ jobs:
                relations: {projects: (
                  (if $loader == "fabric" then [{slug: "fabric-api", type: "requiredDependency"}] else [] end)
                  + [{slug: "architectury-api", type: "requiredDependency"}, {slug: $accessories, type: "optionalDependency"}])}}')
+            printf '%s' "$metadata" > "$RUNNER_TEMP/$jar.json"
+          done < "$RUNNER_TEMP/jars"
+          # Resolve every version ID before starting the first upload.
+          while read -r file; do
+            jar=$(jq -r .jar <<< "$file")
+            if grep -Fxq "${jar//+/-}" "$RUNNER_TEMP/curseforge-files.txt"; then continue; fi
+            metadata=$(cat "$RUNNER_TEMP/$jar.json")
             curl -fsS -H "X-Api-Token: $CF_API_KEY" --form-string "metadata=$metadata" \
               -F "file=@dist/$jar" \
               "$api/projects/$PROJECT_ID/upload-file"
-          done
+          done < "$RUNNER_TEMP/jars"

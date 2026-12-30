@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 //? if <1.21.11 {
 import dev.emi.trinkets.api.client.TrinketRenderer;
 import dev.emi.trinkets.api.client.TrinketRendererRegistry;
-//?} elif <26.4 {
+//?} elif <26.3 {
 /*import dev.emi.trinkets.api.client.TrinketRenderer;
 import dev.emi.trinkets.api.client.TrinketRendererRegistry;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -58,7 +58,7 @@ public final class GlassesClient {
             matrices.popPose();
           }
         };
-    //?} elif <26.4 {
+    //?} elif <26.3 {
     /*TrinketRenderer render =
         (stack, slot, model, matrices, collector, light, state, limbSwing, limbSwingAmount) -> {
           if (model instanceof HumanoidModel<?> biped) {

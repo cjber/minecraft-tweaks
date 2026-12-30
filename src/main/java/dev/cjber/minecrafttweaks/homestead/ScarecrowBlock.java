@@ -1,6 +1,6 @@
 package dev.cjber.minecrafttweaks.homestead;
 
-//? if >=1.21 && <26.4 {
+//? if >=1.21 && <26.3 {
 import com.mojang.serialization.MapCodec;
 //?}
 import dev.cjber.minecrafttweaks.config.ConfigFile;
@@ -27,7 +27,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 // Overriding block behaviour means overriding methods vanilla marks deprecated for callers.
 @SuppressWarnings("deprecation")
 public final class ScarecrowBlock extends HorizontalDirectionalBlock {
-  //? if >=1.21 && <26.4 {
+  //? if >=1.21 && <26.3 {
   public static final MapCodec<ScarecrowBlock> CODEC = simpleCodec(ScarecrowBlock::new);
   //?}
 
@@ -48,7 +48,7 @@ public final class ScarecrowBlock extends HorizontalDirectionalBlock {
     registerDefaultState(getStateDefinition().any().setValue(FACING, Direction.NORTH));
   }
 
-  //? if >=1.21 && <26.4 {
+  //? if >=1.21 && <26.3 {
   @Override
   protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
     return CODEC;

@@ -6,7 +6,20 @@ import java.util.regex.Pattern
 def resourceMc = stonecutter.current.version
 def resourcePlatform = project.findProperty('loom.platform')?.toString() ?: project.name
 
+def mc26 = resourceMc.startsWith('26.')
+def cell = stonecutter.node.sibling('').project
+def packFormats = [
+    '1.20.1': [pack_format: 15],
+    '1.21.1': [pack_format: 34],
+    '1.21.11': [min_format: [94, 1], max_format: [94, 1]],
+    '26.3': [min_format: [97, 1], max_format: [121, 0]],
+    '26.4': [min_format: [104, 0], max_format: [129, 0]],
+    '26.4.1': [min_format: [104, 0], max_format: [129, 0]]
+]
+def packMetadata = [pack: [description: 'Homestead Tweaks resources'] + packFormats[resourceMc]]
+
 tasks.named('processResources') {
+    inputs.file(cell.file('gradle.properties'))
     doLast {
         def mc = resourceMc
         def platform = resourcePlatform
@@ -42,9 +55,10 @@ tasks.named('processResources') {
         def fabricMod = dest.resolve('fabric.mod.json').toFile()
         if (platform == 'fabric' && fabricMod.exists()) {
             def mod = readJson(fabricMod)
-            mod.depends.minecraft = mc
-            mod.depends.java = mc == '1.20.1' ? '>=17' : (mc == '26.4.1' ? '>=25' : '>=21')
-            mod.suggests = mc == '26.4.1' ? [trinkets_updated: '*'] : [trinkets: '*']
+            mod.depends.minecraft = mc == '26.4.1' ? ['26.4', '26.4.1'] : mc
+            mod.depends.fabricloader = ">=${cell.property('fabric_loader')}"
+            mod.depends.java = ">=${cell.property('java_version')}"
+            mod.suggests = mc26 ? [trinkets_updated: '*'] : [trinkets: '*']
             writeJson(fabricMod, mod)
         }
 
@@ -52,12 +66,9 @@ tasks.named('processResources') {
         def toml = dest.resolve('META-INF/neoforge.mods.toml').toFile()
         if (toml.exists()) {
             def text = toml.getText('UTF-8')
-            text = replaceTomlRange(text, 'neoforge',
-                mc == '1.21.1' ? '[21.1.217,)' : (mc == '1.21.11' ? '[21.11.48,)' : '[26.4.1.1-beta,)'))
-            text = replaceTomlRange(text, 'minecraft',
-                mc == '1.21.1' ? '[1.21.1,1.21.2)' : (mc == '1.21.11' ? '[1.21.11,1.21.12)' : '[26.4,26.5)'))
-            // 26.4.1 renamed logoFile to iconFile; earlier NeoForge only reads logoFile.
-            if (mc == '26.4.1') {
+            text = replaceTomlRange(text, 'neoforge', "[${cell.property('neoforge')},)")
+            text = replaceTomlRange(text, 'minecraft', "[${mc}]")
+            if (mc26) {
                 text = text.replace('logoFile = ', 'iconFile = ')
             }
             toml.setText(text, 'UTF-8')
@@ -66,22 +77,13 @@ tasks.named('processResources') {
         if (toml.exists()) {
             def text = toml.getText('UTF-8')
             text = replaceTomlRange(text, 'forge', '[47.4.29,)')
-            text = replaceTomlRange(text, 'minecraft', '[1.20.1,1.20.2)')
+            text = replaceTomlRange(text, 'minecraft', "[${mc}]")
             toml.setText(text, 'UTF-8')
         }
 
         def pack = dest.resolve('pack.mcmeta').toFile()
         if (pack.exists()) {
-            def desc = 'Homestead Tweaks resources'
-            if (mc == '1.20.1') {
-                writeJson(pack, [pack: [description: desc, pack_format: 15]])
-            } else if (mc == '1.21.1') {
-                writeJson(pack, [pack: [description: desc, pack_format: 34]])
-            } else if (mc == '1.21.11') {
-                writeJson(pack, [pack: [description: desc, min_format: [94, 1], max_format: [94, 1]]])
-            } else {
-                writeJson(pack, [pack: [description: desc, min_format: 129, max_format: [129, 0]]])
-            }
+            writeJson(pack, packMetadata)
         }
 
         // JSON data conditions and metadata.
@@ -101,7 +103,7 @@ tasks.named('processResources') {
             if (platform == 'fabric') {
                 if (hadFabricCondition) {
                     def conditions = originalConditions
-                    if (mc == '26.4.1') {
+                    if (mc26) {
                         conditions.each { condition ->
                             if (condition instanceof Map && condition['values'] instanceof List) {
                                 condition['values'] = condition['values'].collect { it == 'trinkets' ? 'trinkets_updated' : it }
@@ -138,7 +140,7 @@ tasks.named('processResources') {
         }
 
         // 1.21.11+ recipes use plain item strings for shaped recipe keys.
-        if (mc == '1.21.11' || mc == '26.4.1') {
+        if (mc == '1.21.11' || mc26) {
             def normalizeIngredient = { value ->
                 if (value instanceof Map && value.size() == 1 && value['item'] instanceof String) {
                     return value['item']
@@ -163,8 +165,8 @@ tasks.named('processResources') {
             }
         }
 
-        // 26.4.1 advancement criteria use "recipes" for recipe_unlocked.
-        if (mc == '26.4.1') {
+        // 26.x advancement criteria use "recipes" for recipe_unlocked.
+        if (mc26) {
             mapFiles('data') { File file ->
                 if (!file.name.endsWith('.json')) return
                 def rel = dest.relativize(file.toPath()).toString().replace('\\', '/')
@@ -284,16 +286,7 @@ if (tasks.findByName('processGametestResources') != null) {
         doLast {
             def pack = destinationDir.toPath().resolve('pack.mcmeta').toFile()
             pack.parentFile.mkdirs()
-            def desc = 'Homestead Tweaks resources'
-            if (resourceMc == '1.20.1') {
-                pack.setText(JsonOutput.prettyPrint(JsonOutput.toJson([pack: [description: desc, pack_format: 15]])) + '\n', 'UTF-8')
-            } else if (resourceMc == '1.21.1') {
-                pack.setText(JsonOutput.prettyPrint(JsonOutput.toJson([pack: [description: desc, pack_format: 34]])) + '\n', 'UTF-8')
-            } else if (resourceMc == '1.21.11') {
-                pack.setText(JsonOutput.prettyPrint(JsonOutput.toJson([pack: [description: desc, min_format: [94, 1], max_format: [94, 1]]])) + '\n', 'UTF-8')
-            } else {
-                pack.setText(JsonOutput.prettyPrint(JsonOutput.toJson([pack: [description: desc, min_format: 129, max_format: [129, 0]]])) + '\n', 'UTF-8')
-            }
+            pack.setText(JsonOutput.prettyPrint(JsonOutput.toJson(packMetadata)) + '\n', 'UTF-8')
         }
     }
 }

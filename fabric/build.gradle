@@ -8,9 +8,8 @@ def commonNode = stonecutter.node.sibling('')
 def commonProject = commonNode.project
 def versionProp = { String key -> commonProject.findProperty(key) ?: findProperty(key) }
 def mcVersion = stonecutter.current.version
-if (mcVersion == '26.4.1') {
-    project.extensions.extraProperties.set('fabric.loom.disableObfuscation', 'true')
-}
+def testSharedJar = mcVersion == '26.4'
+def unobfuscated = findProperty('fabric.loom.disableObfuscation') == 'true'
 def modVersion = rootProject.property('mod_version')
 def javaVersion = Integer.parseInt(versionProp('java_version').toString())
 def loader = property('loom.platform').toString()
@@ -20,6 +19,9 @@ group = rootProject.property('group') + '.fabric'
 base { archivesName = "minecraft-tweaks-${loader}" }
 
 architectury {
+    // The 26.x jars use common classes directly. The development transformer's workers
+    // can keep the client JVM alive after Minecraft closes.
+    if (unobfuscated) compileOnly()
     platformSetupLoomIde()
     fabric()
 }
@@ -66,10 +68,7 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${mcVersion}"
-    if (mcVersion != '26.4.1') {
-        mappings loom.officialMojangMappings()
-    }
-    if (mcVersion == '26.4.1') {
+    if (unobfuscated) {
         implementation "net.fabricmc:fabric-loader:${versionProp('fabric_loader')}"
         implementation "net.fabricmc.fabric-api:fabric-api:${versionProp('fabric_api')}"
         implementation "dev.architectury:architectury-fabric:${versionProp('architectury_version')}"
@@ -77,6 +76,7 @@ dependencies {
             implementation "maven.modrinth:trinkets-updated:${versionProp('trinkets')}"
         }
     } else {
+        mappings loom.officialMojangMappings()
         modImplementation "net.fabricmc:fabric-loader:${versionProp('fabric_loader')}"
         modImplementation "net.fabricmc.fabric-api:fabric-api:${versionProp('fabric_api')}"
         modApi "dev.architectury:architectury-fabric:${versionProp('architectury_version')}"
@@ -91,7 +91,12 @@ dependencies {
         }
     }
 
-    if (mcVersion == '26.4.1') {
+    if (testSharedJar) {
+        // Run against the exact jar published for both patches, including its common classes.
+        implementation(project(path: ':fabric:26.4.1', configuration: 'shadowRuntimeElements')) {
+            transitive = false
+        }
+    } else if (unobfuscated) {
         commonBundle(project(path: commonProject.path)) {
             transitive = false
         }
@@ -171,6 +176,16 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 apply from: rootProject.file('gradle/resources.gradle')
+apply from: rootProject.file('gradle/resolve.gradle')
+apply from: rootProject.file('gradle/verify-accessory.gradle')
+
+if (testSharedJar) {
+    // Only the harness is compiled here. Local mod classes would mask the packaged version.
+    sourceSets.main.java.exclude '**/*'
+    sourceSets.main.resources.exclude '**/*'
+    tasks.withType(Jar).configureEach { enabled = false }
+    return
+}
 
 tasks.named('processResources') {
     dependsOn("${commonProject.path}:processResources")
@@ -189,6 +204,14 @@ tasks.named('shadowJar') {
     exclude 'architectury.common.json'
 }
 
+if (mcVersion == '26.4.1') {
+    // Both patch versions exercise the packaged mod, with no development classes ahead of it.
+    sourceSets.named('gametest') {
+        runtimeClasspath = runtimeClasspath - sourceSets.main.output - configurations.commonBundle +
+            files(tasks.named('shadowJar'))
+    }
+}
+
 if (tasks.names.contains('remapJar')) {
     tasks.named('remapJar') {
         input = tasks.shadowJar.archiveFile
@@ -200,6 +223,3 @@ if (tasks.names.contains('remapJar')) {
 tasks.named('jar') {
     archiveClassifier = 'dev'
 }
-
-apply from: rootProject.file('gradle/resolve.gradle')
-apply from: rootProject.file('gradle/verify-accessory.gradle')

@@ -126,7 +126,7 @@ abstract class TntBlockMixin extends Block {
       //? if <1.21.11 {
       method =
           "explode(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/LivingEntity;)V",
-      //?} elif <26.4 {
+      //?} elif <26.3 {
       /*method =
           "prime(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/LivingEntity;)Z",
       *///?} else {

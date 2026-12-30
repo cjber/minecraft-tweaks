@@ -15,7 +15,7 @@ import net.minecraft.advancements.critereon.ContextAwarePredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger.SimpleInstance;
-//?} elif <26.4 {
+//?} elif <26.3 {
 /*import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
@@ -74,7 +74,7 @@ public final class CuredBlindnessCriterion
     trigger(player, conditions -> true);
   }
 
-  //? if <26.4 {
+  //? if <26.3 {
   public record Conditions(Optional<ContextAwarePredicate> player) implements SimpleInstance {
     static final Codec<Conditions> CODEC =
         RecordCodecBuilder.create(

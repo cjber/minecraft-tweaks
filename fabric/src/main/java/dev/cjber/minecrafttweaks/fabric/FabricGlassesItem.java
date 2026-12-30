@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-//? if <26.4 {
+//? if <26.3 {
 import dev.emi.trinkets.api.TrinketItem;
 //?} else {
 /*import dev.cjber.minecrafttweaks.glasses.GlassesItem;
@@ -21,7 +21,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 /** Fabric glasses item: Trinkets handles equipping it into the face slot. */
 @SuppressWarnings("deprecation")
 public final class FabricGlassesItem
-    //? if <26.4 {
+    //? if <26.3 {
     extends TrinketItem
     //?} else {
     /*extends GlassesItem

@@ -13,7 +13,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.FogRenderer.FogMode;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//?} elif <26.4 {
+//?} elif <26.3 {
 /*import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import java.nio.ByteBuffer;
@@ -24,8 +24,7 @@ import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 *///?} else {
-/*import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.multiplayer.ClientLevel;
+/*import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -54,7 +53,7 @@ abstract class BlindnessFogMixin {
         Math.min(RenderSystem.getShaderFogStart(), distance * FOG_START_FRACTION));
     RenderSystem.setShaderFogEnd(Math.min(RenderSystem.getShaderFogEnd(), distance));
   }
-  //?} elif <26.4 {
+  //?} elif <26.3 {
   /*// setupFog writes the fog into a buffer through updateBuffer, so the limit is held for the
   // duration of setupFog and applied to the values updateBuffer receives.
   @Unique private static float limit;
@@ -114,13 +113,7 @@ abstract class BlindnessFogMixin {
   *///?} else {
   /*@Inject(method = "setupFog", at = @At("RETURN"))
   private void limitUnaidedSight(
-      Camera camera,
-      int chunks,
-      DeltaTracker delta,
-      float darkness,
-      ClientLevel level,
-      boolean bossFog,
-      CallbackInfoReturnable<FogData> callback) {
+      CallbackInfoReturnable<FogData> callback, @Local(argsOnly = true) Camera camera) {
     float distance = unaidedLimit(camera);
     FogData fog = callback.getReturnValue();
     if (distance <= 0.0F || fog == null) return;

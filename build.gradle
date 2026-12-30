@@ -4,18 +4,18 @@ plugins {
 }
 
 def mcVersion = stonecutter.current.version
-if (mcVersion == '26.4.1') {
-    project.extensions.extraProperties.set('fabric.loom.disableObfuscation', 'true')
-}
+def unobfuscated = findProperty('fabric.loom.disableObfuscation') == 'true'
 def modVersion = rootProject.property('mod_version')
 def javaVersion = Integer.parseInt(property('java_version').toString())
-def platforms = mcVersion == '1.20.1' ? ['fabric', 'forge'] : ['fabric', 'neoforge']
+def platforms = ['fabric']
+if (findProperty('forge')) platforms << 'forge'
+if (findProperty('neoforge')) platforms << 'neoforge'
 
 version = "${modVersion}+${mcVersion}"
 group = rootProject.property('group') + '.common'
 base { archivesName = 'minecraft-tweaks-common' }
 
-if (mcVersion == '26.4.1') {
+if (unobfuscated) {
     sourceSets.main.resources.srcDir rootProject.file('resources-26.4')
 }
 
@@ -50,14 +50,12 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${mcVersion}"
-    if (mcVersion != '26.4.1') {
-        mappings loom.officialMojangMappings()
-    }
-    if (mcVersion == '26.4.1') {
+    if (unobfuscated) {
         implementation "net.fabricmc:fabric-loader:${property('fabric_loader')}"
         implementation "dev.architectury:architectury:${property('architectury_version')}"
         implementation "io.github.llamalad7:mixinextras-common:${rootProject.property('mixin_extras_version')}"
     } else {
+        mappings loom.officialMojangMappings()
         modImplementation "net.fabricmc:fabric-loader:${property('fabric_loader')}"
         modApi "dev.architectury:architectury:${property('architectury_version')}"
         modImplementation "io.github.llamalad7:mixinextras-common:${rootProject.property('mixin_extras_version')}"
@@ -83,7 +81,7 @@ tasks.named('jar') {
     exclude 'assets/**', 'data/**', '*.mixins.json'
 }
 
-if (stonecutter.current.version == '26.4.1') {
+if (unobfuscated) {
     stonecutter.replacements.regex(true) {
         replace('\\bEntityType\\.COW\\b', 'net.minecraft.world.entity.EntityTypes.COW', '\\bnet\\.minecraft\\.world\\.entity\\.EntityTypes\\.COW\\b', 'EntityType.COW')
         replace('\\bEntityType\\.ITEM\\b', 'net.minecraft.world.entity.EntityTypes.ITEM', '\\bnet\\.minecraft\\.world\\.entity\\.EntityTypes\\.ITEM\\b', 'EntityType.ITEM')

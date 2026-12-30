@@ -1,6 +1,6 @@
 # Homestead Tweaks
 
-Homestead Tweaks is a farming and homestead mod for Minecraft Java Edition 1.20.1, 1.21.1, 1.21.11 and 26.4.1 on Fabric, Forge and NeoForge. It adds a Sprinkler that waters the soil around it and a Scarecrow that speeds up the crops near it, and bundles small survival tweaks: right-click harvest, farmland protection, double doors, TNT death names, a cave sky curtain and glasses. Each tweak can be switched off on its own.
+Homestead Tweaks is a farming mod for Minecraft Java Edition. It adds a Sprinkler that waters the soil around it and a Scarecrow that speeds up the crops near it, and bundles small survival tweaks: right-click harvest, farmland protection, double doors, TNT death names, a cave sky curtain and glasses. Each tweak can be switched off on its own.
 
 [![CI](https://github.com/cjber/minecraft-tweaks/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/minecraft-tweaks/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/minecraft-tweaks)](https://github.com/cjber/minecraft-tweaks/releases)
@@ -13,11 +13,11 @@ Right-click harvest picks a ripe plant and replants it in one go. The farm was b
 
 ## Install
 
-Choose the jar for your Minecraft version and loader from [Releases](https://github.com/cjber/minecraft-tweaks/releases): Fabric and Forge on 1.20.1, and Fabric and NeoForge on 1.21.1, 1.21.11 and 26.4.1. Use Java 17 for 1.20.1, Java 21 for 1.21.1 and 1.21.11, and Java 25 for 26.4.1.
+Choose the jar for your [Minecraft version and loader](#compatibility) from [Releases](https://github.com/cjber/minecraft-tweaks/releases). Fabric supports all six versions below. Forge supports 1.20.1. NeoForge supports 1.21.1, 1.21.11, 26.3 and 26.4.1.
 
 On Fabric you need Fabric Loader 0.20.1 or later and [Fabric API](https://modrinth.com/mod/fabric-api); on Forge and NeoForge you need their loader. Every loader also needs [Architectury API](https://modrinth.com/mod/architectury-api). Put the jars in your `mods` folder.
 
-Install it on the server and on every client: the Sprinkler and Scarecrow are new blocks, so a vanilla client cannot join a server running it. An accessory mod is optional and only the glasses use it: [Trinkets](https://modrinth.com/mod/trinkets) on Fabric for 1.20.1 and 1.21.1, [Trinkets Updated](https://modrinth.com/mod/trinkets-updated) on Fabric for 1.21.11 and 26.4.1, or [Curios](https://modrinth.com/mod/curios) on Forge and NeoForge. Without it the glasses are absent and everything else works. With it, install it on the server and every client too, since the glasses are new items.
+Install it on the server and on every client: the Sprinkler and Scarecrow are new blocks, so a vanilla client cannot join a server running it. An accessory mod is optional and only the glasses use it: [Trinkets](https://modrinth.com/mod/trinkets) on Fabric for 1.20.1 and 1.21.1, [Trinkets Updated](https://modrinth.com/mod/trinkets-updated) on Fabric for 1.21.11, 26.3, 26.4 and 26.4.1, or [Curios](https://modrinth.com/mod/curios) on Forge and NeoForge. Without it the glasses are absent and everything else works. With it, install it on the server and every client too, since the glasses are new items.
 
 Cave Curtain draws on the client, so each player who wants it installs the mod on their own client. It also works on servers without the mod.
 
@@ -143,7 +143,7 @@ Cave Curtain has its own client commands:
 
 ## Compatibility
 
-Homestead Tweaks runs on Minecraft 1.20.1, 1.21.1, 1.21.11 and 26.4.1 on Fabric, Forge and NeoForge.
+Use the same Fabric jar for 26.4 and 26.4.1. Every other combination has its own jar.
 
 | Minecraft | Loader | Loader version | Java |
 | --- | --- | --- | --- |
@@ -153,21 +153,24 @@ Homestead Tweaks runs on Minecraft 1.20.1, 1.21.1, 1.21.11 and 26.4.1 on Fabric,
 | 1.21.1 | NeoForge | NeoForge 21.1.217 or later | 21 |
 | 1.21.11 | Fabric | Fabric Loader 0.20.1 or later and Fabric API | 21 |
 | 1.21.11 | NeoForge | NeoForge 21.11.48 or later | 21 |
+| 26.3 | Fabric | Fabric Loader 0.20.1 or later and Fabric API | 25 |
+| 26.3 | NeoForge | NeoForge 26.3.0.119 or later | 25 |
+| 26.4 | Fabric | Fabric Loader 0.20.1 or later and Fabric API | 25 |
 | 26.4.1 | Fabric | Fabric Loader 0.20.1 or later and Fabric API | 25 |
 | 26.4.1 | NeoForge | NeoForge 26.4.1.1-beta or later | 25 |
 
-Every loader needs [Architectury API](https://modrinth.com/mod/architectury-api), and Fabric also needs Fabric API. Glasses need Trinkets (Trinkets Updated on 1.21.11 and 26.4.1) on Fabric, or Curios on Forge and NeoForge; without it the glasses are absent and everything else works.
+Every loader needs [Architectury API](https://modrinth.com/mod/architectury-api), and Fabric also needs Fabric API. Glasses need Trinkets (Trinkets Updated on 1.21.11, 26.3, 26.4 and 26.4.1) on Fabric, or Curios on Forge and NeoForge; without it the glasses are absent and everything else works.
 
 - The Sprinkler and Scarecrow are new blocks, and glasses are new items. Install the mod on the server and on every client that joins.
 - Cave Curtain draws on the client, so each player who wants it runs the mod on their own client. It also works on servers without the mod.
 - If you use another harvest, door or trampling mod, switch off the matching section here so the two do not both act on one click.
 - Cave Curtain draws on the vanilla terrain renderer. Renderer replacements such as Sodium may show no curtain.
-- On 1.21.11 and 26.4.1, Cave Curtain does not hide clouds, so clouds can show through the curtain.
+- On 1.21.11, 26.3, 26.4 and 26.4.1, Cave Curtain does not hide clouds, so clouds can show through the curtain.
 - Replaces the stand-alone Cave Curtain, TNT Witness and Clearsight Glasses mods. Remove those jars when you install this one. Worlds from Clearsight Glasses keep their glasses, prescriptions and advancements. On first launch, settings from `config/cave-curtain.json` are copied into the `cave_curtain` section.
 
 ## Development
 
-Use JDK 21 for Minecraft 1.20.1 to 1.21.11, or JDK 25 for 26.4.1, and the Gradle wrapper. The mod builds all eight cells from one source tree with [Stonecutter](https://stonecutter.kikugie.dev/) and Architectury Loom: Fabric and Forge on 1.20.1, and Fabric and NeoForge on 1.21.1, 1.21.11 and 26.4.1. Run `./gradlew spotlessApply` to format Java. Build and gametest one cell with `./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.1:test :fabric:1.21.1:build :fabric:1.21.1:runGameTest`; the jar lands in `fabric/versions/1.21.1/build/libs/`. Use the matching `:fabric:<version>`, `:forge:1.20.1` or `:neoforge:<version>` project for the other cells. `scripts/capture.sh` starts a client on its own Xvfb display, builds its scenes in a new world with a fixed seed and rewrites `docs/screenshots/`. `scripts/make_icon.py` draws the icon.
+Use the Gradle wrapper with JDK 21 for Minecraft 1.20.1 to 1.21.11 and JDK 25 for 26.3, 26.4 and 26.4.1. [Stonecutter](https://stonecutter.kikugie.dev/) and Architectury Loom build the mod from one source tree. Run `./gradlew spotlessApply` to format Java. Build and gametest one cell with `./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.1:test :fabric:1.21.1:build :fabric:1.21.1:runGameTest`; the jar lands in `fabric/versions/1.21.1/build/libs/`. Use the matching `:fabric:<version>`, `:forge:1.20.1` or `:neoforge:<version>` project for the other cells. `scripts/capture.sh` starts a client on its own Xvfb display, builds its scenes in a new world with a fixed seed and rewrites `docs/screenshots/`. `scripts/make_icon.py` draws the icon.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and test notes. Report security issues through the [security policy](https://github.com/cjber/.github/blob/main/SECURITY.md).
 
