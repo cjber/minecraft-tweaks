@@ -110,6 +110,10 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-cache-v2-${{ runner.os }}-${{ hashFiles('.github/cells.json', '**/*.gradle', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties', '**/gradle.properties', 'gradle/*.toml') }}
           fail-on-cache-miss: true
+      # The runner has Xvfb but no GLX driver, which the curtain's client game test needs.
+      - name: Install the client test display
+        if: matrix.loader == 'fabric' && startsWith(matrix.minecraft, '26.')
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0
       - name: Build and run the game tests
         run: scripts/test-cell.sh "$MC" "$LOADER"
       - name: Collect the tested mod
