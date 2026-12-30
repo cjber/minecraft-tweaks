@@ -29,7 +29,7 @@ import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.npc.WanderingTrader;
 import net.neoforged.neoforge.event.village.WandererTradesEvent;
-//?} elif <26.4 {
+//?} elif <26.3 {
 /*import net.minecraft.world.entity.npc.villager.VillagerTrades;
 import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.neoforged.neoforge.event.village.WandererTradesEvent;
@@ -119,7 +119,7 @@ final class NeoForgeTestHooks implements TestHooks {
       }
     }
     return false;
-    //?} elif <26.4 {
+    //?} elif <26.3 {
     /*var generic = new ArrayList<VillagerTrades.ItemListing>();
     var event =
         new WandererTradesEvent(

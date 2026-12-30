@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 //? if >=1.21 {
 import net.minecraft.core.registries.Registries;
 //?}
-//? if <26.4 {
+//? if <26.3 {
 import net.minecraft.world.level.block.FarmBlock;
 //?} else {
 /*import net.minecraft.world.level.block.FarmlandBlock;
@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.FarmBlock;
 
 // Fabric has no trampling event, so the same wrap serves every loader. Wrapping only the
 // turn-to-dirt call keeps vanilla fall damage.
-//? if <26.4 {
+//? if <26.3 {
 @Mixin(FarmBlock.class)
 //?} else {
 /*@Mixin(FarmlandBlock.class)
@@ -38,14 +38,14 @@ abstract class FarmlandBlockMixin {
       at =
           @At(
               value = "INVOKE",
-              //? if <26.4 {
+              //? if <26.3 {
               target =
                   "Lnet/minecraft/world/level/block/FarmBlock;turnToDirt(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V"))
               //?} else {
               /*target =
                   "Lnet/minecraft/world/level/block/FarmlandBlock;turnToBaseBlock(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V"))
               *///?}
-  //? if <26.4 {
+  //? if <26.3 {
   private void keepFarmland(
       Entity entity, BlockState state, Level world, BlockPos pos, Operation<Void> turnToDirt) {
     if (!minecrafttweaks$protects(entity, world)) turnToDirt.call(entity, state, world, pos);

@@ -8,12 +8,14 @@ import dev.cjber.minecrafttweaks.platform.PlatformHooks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -117,6 +119,30 @@ final class GlassesTests {
     checkRecipe(test, "round_glasses", Glasses.ROUND.get());
     checkRecipe(test, "square_glasses", Glasses.SQUARE.get());
     checkRecipe(test, "half_moon_glasses", Glasses.HALF_MOON.get());
+    test.succeed();
+  }
+
+  public static void glassesExplainTheFaceSlotOnce(GameTestHelper test) {
+    ServerPlayer player = Players.named(test, "Glasses");
+    var stack = new ItemStack(Glasses.ROUND.get());
+    //? if <1.21 {
+    /*var lines = stack.getTooltipLines(player, TooltipFlag.NORMAL);
+    *///?} else {
+    var lines =
+        stack.getTooltipLines(
+            Item.TooltipContext.of(test.getLevel()), player, TooltipFlag.NORMAL);
+    //?}
+    TestSupport.assertEqual(
+        test,
+        (int)
+            lines.stream()
+                .filter(
+                    line ->
+                        line.getContents() instanceof TranslatableContents text
+                            && text.getKey().equals("tooltip.clearsight.glasses"))
+                .count(),
+        1,
+        "Face slot tooltip lines");
     test.succeed();
   }
 

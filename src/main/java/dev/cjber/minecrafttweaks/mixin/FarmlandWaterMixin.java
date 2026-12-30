@@ -3,7 +3,7 @@ package dev.cjber.minecrafttweaks.mixin;
 import dev.cjber.minecrafttweaks.homestead.Homestead;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelReader;
-//? if <26.4 {
+//? if <26.3 {
 import net.minecraft.world.level.block.FarmBlock;
 //?} else {
 /*import net.minecraft.world.level.block.FarmlandBlock;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 // No loader has a hook for what counts as water near farmland; the check is a private static.
-//? if <26.4 {
+//? if <26.3 {
 @Mixin(FarmBlock.class)
 //?} else {
 /*@Mixin(FarmlandBlock.class)

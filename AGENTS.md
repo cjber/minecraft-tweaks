@@ -1,6 +1,6 @@
 # Homestead Tweaks
 
-Fabric, Forge and NeoForge mod for Minecraft Java Edition 1.20.1, 1.21.1, 1.21.11 and 26.4.1: a craftable Sprinkler and Scarecrow plus six switchable tweaks: Cave Curtain (client render), TNT Witness, right-click harvest, farmland protection, double doors and glasses (server, with a client fog mixin and renderer). The two blocks need the mod on the server and every client. Trinkets (Trinkets Updated on 1.21.11 and 26.4.1) adds the glasses items on Fabric; Curios does on Forge and NeoForge.
+Homestead Tweaks adds a craftable Sprinkler and Scarecrow to Minecraft Java Edition. The six switchable tweaks are Cave Curtain, TNT Witness, right-click harvest, farmland protection, double doors and glasses. Both blocks need the mod on the server and every client. Cave Curtain runs on the client. Glasses need an accessory mod and use a client fog mixin and renderer.
 
 ## Compatibility
 
@@ -9,6 +9,8 @@ Fabric, Forge and NeoForge mod for Minecraft Java Edition 1.20.1, 1.21.1, 1.21.1
 | 1.20.1 | Fabric, Forge | 17 | Trinkets on Fabric, Curios on Forge |
 | 1.21.1 | Fabric, NeoForge | 21 | Trinkets on Fabric, Curios on NeoForge |
 | 1.21.11 | Fabric, NeoForge | 21 | Trinkets Updated on Fabric, Curios on NeoForge |
+| 26.3 | Fabric, NeoForge | 25 | Trinkets Updated on Fabric, Curios on NeoForge |
+| 26.4 | Fabric | 25 | Trinkets Updated |
 | 26.4.1 | Fabric, NeoForge | 25 | Trinkets Updated on Fabric, Curios on NeoForge |
 
 Every cell has the full feature set and the same shared gametest suite. Every loader needs Architectury API, and Fabric cells also need Fabric API. Loader metadata requires at least the tested loader build in `versions/<mc>/gradle.properties`.
@@ -17,8 +19,7 @@ Every cell has the full feature set and the same shared gametest suite. Every lo
 
 - Format: `./gradlew spotlessApply` (check: `spotlessCheck`, a root task the cell gate does not run). Spotless skips every Java file containing a `//?` Stonecutter marker, because google-java-format rewrites the markers; format those by hand.
 - Fast compile: `./gradlew --no-daemon --max-workers=2 :fabric:1.21.1:classes :fabric:1.21.1:gametestClasses` (swap in another cell project)
-- Cell gate: `./gradlew --no-daemon --max-workers=2 :1.21.1:test :fabric:1.21.1:build :fabric:1.21.1:runGameTest` (unit tests, jar, headless gametests). Cells are `:fabric:<version>` on every version, `:forge:1.20.1`, and `:neoforge:<version>` on 1.21.1 and later.
-- All cells: run the cell gate for each of `:fabric:1.20.1`, `:forge:1.20.1`, `:fabric:1.21.1`, `:neoforge:1.21.1`, `:fabric:1.21.11`, `:neoforge:1.21.11`, `:fabric:26.4.1` and `:neoforge:26.4.1`, with `JAVA_HOME` on JDK 25 for the 26.4.1 cells. CI's `gametest` matrix does this; locally run only the cells a change touches.
+- Cell gate: `./gradlew --no-daemon --max-workers=2 :1.21.1:test :fabric:1.21.1:build :fabric:1.21.1:runGameTest` (unit tests, jar, headless gametests). Run only the affected combinations in `.github/cells.json`, one at a time. Use JDK 25 for 26.3, 26.4 and 26.4.1. Their Fabric cells also run `:fabric:<mc>:runClientGameTest` (the curtain over fading chunks) under `xvfb-run`; `scripts/test-cell.sh <mc> <loader>` runs a whole cell as CI does. The Fabric project for 26.4 tests the packaged 26.4.1 jar with its own game and Fabric API. The `jar` field links the two versions for release.
 - Captures: `flock "$MOD_CAPTURE_LOCK" scripts/capture.sh` (the caller takes the machine-wide capture lock; the script runs `:fabric:1.21.1:runCaptureClient` on a muted Xvfb client in a new world with a fixed seed and writes `docs/screenshots/`)
 - Icon: `scripts/make_icon.py`
 - Release: set `mod_version` in `gradle.properties`, move the Unreleased notes under `## [x.y.z]` in `CHANGELOG.md`, merge, then push a signed `vx.y.z` tag on `main`. `release.yml` builds and gametests every cell, publishes the GitHub release. When `vars.CURSEFORGE_PROJECT_ID` is set it also uploads every jar with its own game versions and loader using the `CF_API_KEY` secret. A re-run of the same tag skips jars CurseForge already has.
@@ -26,8 +27,8 @@ Every cell has the full feature set and the same shared gametest suite. Every lo
 
 ## Conventions
 
-- Layout: Stonecutter builds one source tree for every Minecraft version in `versions/` (each with its own `gradle.properties` of dependency builds), and Architectury Loom builds the common project (`:<mc>`) plus one loader project per cell (`:fabric:<mc>`, `:forge:1.20.1`, `:neoforge:<mc>`). The active version is set in `stonecutter.gradle`. Shared code lives in `src/main/java` and shared gametests in `src/gametest/java`; loader code and game test wrappers live in `fabric/src`, `forge/src` and `neoforge/src`. Loader-only packages stay under `dev.cjber.minecrafttweaks.fabric`, `.forge` and `.neoforge` so loader classes never share a package with the common jar. Version differences use Stonecutter `//? if` branches; after editing shared sources run `./gradlew --no-daemon --max-workers=2 "Refresh active project"` before compiling another cell.
-- Shared sources use Mojang official mappings on 1.20.1, 1.21.1 and 1.21.11. 26.4.1 ships unobfuscated, so its cells build with `fabric.loom.disableObfuscation=true`. `gradle/resources.gradle` transforms metadata, data pack layouts, recipe and advancement shapes, pack formats, and the Curios player slot JSON per cell.
+- Layout: Stonecutter builds one source tree for every Minecraft version in `versions/` (each with its own `gradle.properties` of dependency builds), and Architectury Loom builds the common project (`:<mc>`) plus one loader project per cell (`:fabric:<mc>`, `:forge:1.20.1`, `:neoforge:<mc>`). The active version is set in `stonecutter.gradle`. Shared code lives in `src/main/java` and shared gametests in `src/gametest/java`; loader code and game test wrappers live in `fabric/src`, `forge/src` and `neoforge/src`. Loader-only packages stay under `dev.cjber.minecrafttweaks.fabric`, `.forge` and `.neoforge` so loader classes never share a package with the common jar. Version differences use Stonecutter `//? if` branches; after editing shared sources run `./gradlew --no-daemon --max-workers=2 ":Refresh active project"` before compiling another cell.
+- Shared sources use Mojang official mappings on 1.20.1, 1.21.1 and 1.21.11. 26.3, 26.4 and 26.4.1 ship unobfuscated and build with `fabric.loom.disableObfuscation=true`. `gradle/resources.gradle` transforms metadata, data pack layouts, recipe and advancement shapes, pack formats, and the Curios player slot JSON per cell.
 - One config, `config/minecraft-tweaks.json`, parsed by the pure `TweaksConfig`; `ConfigFile` owns the live copy. A new server tweak adds a `TweaksConfig.Feature` so `/tweaks` lists it.
 - Rules that need no Minecraft types (config parsing, `FarmlandRule`, curtain maths) have JUnit tests in `src/test`. Every README promise has a gametest in `src/gametest`, including the switched-off case through `Switches.with`, and every loader wrapper runs the same shared tests.
 - TNT Witness attachment ids stay `tnt_witness:owner` and `tnt_witness:placers` so worlds from the stand-alone mod keep their owners. Never rename them.

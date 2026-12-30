@@ -39,14 +39,13 @@ plugins {
     id 'dev.kikugie.stonecutter' version '0.9.8'
 }
 
-// One source tree, one jar per Minecraft version and loader. The root branch is the shared common
-// code; each loader branch adds its entrypoint and depends on the matching common node.
+// Each loader branch tests the versions it supports. Fabric 26.4 tests the 26.4.1 jar.
 stonecutter {
     create(rootProject) {
-        versions '1.20.1', '1.21.1', '1.21.11', '26.4.1'
+        versions '1.20.1', '1.21.1', '1.21.11', '26.3', '26.4', '26.4.1'
         branch('fabric') { inherit() }
         branch('forge') { versions '1.20.1' }
-        branch('neoforge') { versions '1.21.1', '1.21.11', '26.4.1' }
+        branch('neoforge') { versions '1.21.1', '1.21.11', '26.3', '26.4.1' }
     }
 }
 

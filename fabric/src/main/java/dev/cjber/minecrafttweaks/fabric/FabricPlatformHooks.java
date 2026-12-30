@@ -6,7 +6,7 @@ import dev.cjber.minecrafttweaks.platform.PlatformHooks;
 import java.util.Map;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-//? if <26.4 {
+//? if <26.3 {
 import dev.cjber.minecrafttweaks.glasses.Glasses;
 import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 //?}
@@ -90,13 +90,13 @@ public final class FabricPlatformHooks implements PlatformHooks {
     chunk.setAttached(PLACERS, placers);
   }
 
-  //? if <26.4 {
+  //? if <26.3 {
   @Override
   public void registerWanderingTrade() {
     //? if <1.21.11 {
     TradeOfferHelper.registerWanderingTraderOffers(
         1, factories -> factories.add((entity, random) -> Glasses.wanderingOffer()));
-    //?} elif <26.4 {
+    //?} elif <26.3 {
     /*TradeOfferHelper.registerWanderingTraderOffers(
         builder ->
             builder.addOffersToPool(

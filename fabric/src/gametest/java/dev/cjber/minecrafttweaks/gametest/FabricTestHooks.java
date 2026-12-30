@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 //? if <1.21.11 {
 import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.npc.WanderingTrader;
-//?} elif <26.4 {
+//?} elif <26.3 {
 /*import net.minecraft.world.entity.npc.villager.VillagerTrades;
 import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 *///?} else {
@@ -37,7 +37,7 @@ final class FabricTestHooks implements TestHooks {
 
   @Override
   public boolean equipGlasses(Player player, ItemStack stack) {
-    //? if <26.4 {
+    //? if <26.3 {
     return dev.emi.trinkets.api.TrinketItem.equipItem(player, stack);
     //?} else {
     /*var face = trinketSlot(player, "head", "face");
@@ -67,7 +67,7 @@ final class FabricTestHooks implements TestHooks {
     }
   }
 
-  //? if <26.4 {
+  //? if <26.3 {
   private static dev.emi.trinkets.api.TrinketInventory trinketSlot(
       Player player, String group, String slot) {
     return dev.emi.trinkets.api.TrinketsApi.getTrinketComponent(player)
@@ -94,7 +94,7 @@ final class FabricTestHooks implements TestHooks {
       }
     }
     return false;
-    //?} elif <26.4 {
+    //?} elif <26.3 {
     /*var trader =
         new WanderingTrader(net.minecraft.world.entity.EntityType.WANDERING_TRADER, level);
     for (var pair : VillagerTrades.WANDERING_TRADER_TRADES) {

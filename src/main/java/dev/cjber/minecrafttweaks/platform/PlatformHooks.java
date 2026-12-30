@@ -47,7 +47,7 @@ public interface PlatformHooks {
 
   void setChunkPlacers(LevelChunk chunk, Map<String, String> placers);
 
-  //? if <26.4 {
+  //? if <26.3 {
   /** Adds the glasses to the wandering trader's common trades. */
   void registerWanderingTrade();
   //?}

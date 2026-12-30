@@ -188,6 +188,16 @@ public final class ForgeGameTests {
   }
 
   @GameTest(template = "empty", templateNamespace = "minecrafttweaks")
+  public void blockItemsUseTheBlockName(GameTestHelper test) {
+    HomesteadTests.blockItemsUseTheBlockName(test);
+  }
+
+  @GameTest(template = "empty", templateNamespace = "minecrafttweaks")
+  public void glassesExplainTheFaceSlotOnce(GameTestHelper test) {
+    GlassesTests.glassesExplainTheFaceSlotOnce(test);
+  }
+
+  @GameTest(template = "empty", templateNamespace = "minecrafttweaks")
   public void sprinklerWatersFarmlandInRange(GameTestHelper test) {
     HomesteadTests.sprinklerWatersFarmlandInRange(test);
   }

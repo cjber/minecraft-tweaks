@@ -7,7 +7,7 @@ import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import dev.cjber.minecrafttweaks.config.ConfigFile;
 import dev.cjber.minecrafttweaks.platform.PlatformHooks;
-//? if >=1.21 && <26.4 {
+//? if >=1.21 && <26.3 {
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 //?}
@@ -24,7 +24,7 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
-//? if <26.4 {
+//? if <26.3 {
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
@@ -35,7 +35,7 @@ import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntPr
 *///?}
 //? if <1.21 {
 /*import net.minecraft.advancements.CriteriaTriggers;
-*///?} elif <26.4 {
+*///?} elif <26.3 {
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.world.item.trading.ItemCost;
 //?} else {
@@ -92,7 +92,7 @@ public final class Glasses {
     return properties;
   }
 
-  //? if >=1.21 && <26.4 {
+  //? if >=1.21 && <26.3 {
   private static Holder<MobEffect> unaidedHolder() {
     return BuiltInRegistries.MOB_EFFECT.wrapAsHolder(UNAIDED.get());
   }
@@ -101,7 +101,7 @@ public final class Glasses {
   public static boolean hasUnaided(Player player) {
     //? if <1.21 {
     /*return player.hasEffect(UNAIDED.get());
-    *///?} elif <26.4 {
+    *///?} elif <26.3 {
     return player.hasEffect(unaidedHolder());
     //?} else {
     /*return player.hasEffect(UNAIDED.asHolder());
@@ -111,7 +111,7 @@ public final class Glasses {
   private static void removeUnaided(Player player) {
     //? if <1.21 {
     /*player.removeEffect(UNAIDED.get());
-    *///?} elif <26.4 {
+    *///?} elif <26.3 {
     player.removeEffect(unaidedHolder());
     //?} else {
     /*player.removeEffect(UNAIDED.asHolder());
@@ -121,7 +121,7 @@ public final class Glasses {
   private static MobEffectInstance unaidedInstance() {
     //? if <1.21 {
     /*return new MobEffectInstance(UNAIDED.get(), -1, 0, false, false, true);
-    *///?} elif <26.4 {
+    *///?} elif <26.3 {
     return new MobEffectInstance(unaidedHolder(), -1, 0, false, false, true);
     //?} else {
     /*return new MobEffectInstance(UNAIDED.asHolder(), -1, 0, false, false, true);
@@ -141,14 +141,14 @@ public final class Glasses {
     // A prescription follows the player through death.
     PlayerEvent.PLAYER_CLONE.register(
         (oldPlayer, newPlayer, alive) -> UnaidedSight.copySight(oldPlayer, newPlayer));
-    // From 26.4 the trade is data: the wandering_trader/common villager trade tag.
-    //? if <26.4 {
+    // From 26.3 the trade is data: the wandering_trader/common villager trade tag.
+    //? if <26.3 {
     PlatformHooks.get().registerWanderingTrade();
     //?}
     registerLoot();
   }
 
-  //? if <26.4 {
+  //? if <26.3 {
   /** Round glasses for five emeralds, offered among the wandering trader's common trades. */
   public static MerchantOffer wanderingOffer() {
     //? if <1.21 {
@@ -204,7 +204,7 @@ public final class Glasses {
             addPool(context, HALF_MOON.get(), 0.30F);
           }
         });
-    *///?} elif <26.4 {
+    *///?} elif <26.3 {
     LootEvent.MODIFY_LOOT_TABLE.register(
         (key, context, builtin) -> {
           if (!builtin) {
@@ -237,7 +237,7 @@ public final class Glasses {
 
   private static void addPool(
       LootEvent.LootTableModificationContext context, Item item, float chance) {
-    //? if <26.4 {
+    //? if <26.3 {
     context.addPool(
         LootPool.lootPool()
             .setRolls(ConstantValue.exactly(1.0F))

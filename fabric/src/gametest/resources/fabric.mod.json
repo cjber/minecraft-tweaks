@@ -9,6 +9,9 @@
   "entrypoints": {
     "fabric-gametest": [
       "dev.cjber.minecrafttweaks.gametest.FabricGameTests"
+    ],
+    "fabric-client-gametest": [
+      "dev.cjber.minecrafttweaks.client.CurtainClientGameTest"
     ]
   }
 }

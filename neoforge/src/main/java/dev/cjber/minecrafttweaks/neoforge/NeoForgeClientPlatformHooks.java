@@ -30,7 +30,7 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemDisplayContext;
 *///?}
-//? if >=26.4 {
+//? if >=26.3 {
 /*import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 *///?}
 import org.joml.Matrix4f;
@@ -71,7 +71,7 @@ public final class NeoForgeClientPlatformHooks implements ClientPlatformHooks {
                     event.getModelViewMatrix()));
           }
         });
-    //?} elif <26.4 {
+    //?} elif <26.3 {
     /*NeoForge.EVENT_BUS.addListener(
         RenderLevelStageEvent.AfterSky.class,
         event -> {

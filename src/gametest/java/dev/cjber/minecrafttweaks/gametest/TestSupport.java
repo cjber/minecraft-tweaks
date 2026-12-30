@@ -105,7 +105,7 @@ final class TestSupport {
   }
 
   static void setDayTime(GameTestHelper test, long time) {
-    //? if >=26.4 {
+    //? if >=26.3 {
     /*test.setTime(time);
     *///?} else {
     test.getLevel().setDayTime(time);
@@ -133,7 +133,7 @@ final class TestSupport {
   }
 
   static boolean inTag(ItemStack stack, TagKey<Item> tag) {
-    //? if <26.4 {
+    //? if <26.3 {
     return stack.is(tag);
     //?} else {
     /*return stack.is(holder -> holder.is(tag));
