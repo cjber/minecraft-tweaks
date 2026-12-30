@@ -2,6 +2,9 @@ package dev.cjber.minecrafttweaks.fabric;
 
 import com.mojang.serialization.Codec;
 import dev.architectury.platform.Platform;
+//? if >=1.21 {
+import dev.cjber.minecrafttweaks.homestead.Homestead;
+//?}
 import dev.cjber.minecrafttweaks.platform.PlatformHooks;
 import java.util.Map;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -27,6 +30,11 @@ public final class FabricPlatformHooks implements PlatformHooks {
   private static final AttachmentType<Map<String, String>> PLACERS =
       AttachmentRegistry.createPersistent(
           witnessId("placers"), Codec.unboundedMap(Codec.STRING, Codec.STRING));
+
+  //? if >=1.21 {
+  private static final AttachmentType<String> FOLK_SIZE =
+      AttachmentRegistry.createPersistent(Homestead.id("folk_size"), Codec.STRING);
+  //?}
 
   //? if <1.21.11 {
   private static ResourceLocation witnessId(String path) {
@@ -89,6 +97,18 @@ public final class FabricPlatformHooks implements PlatformHooks {
   public void setChunkPlacers(LevelChunk chunk, Map<String, String> placers) {
     chunk.setAttached(PLACERS, placers);
   }
+
+  //? if >=1.21 {
+  @Override
+  public String getFolkSize(Player player) {
+    return player.getAttached(FOLK_SIZE);
+  }
+
+  @Override
+  public void setFolkSize(Player player, String size) {
+    player.setAttached(FOLK_SIZE, size);
+  }
+  //?}
 
   //? if <26.3 {
   @Override

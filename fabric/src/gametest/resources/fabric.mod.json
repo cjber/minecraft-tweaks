@@ -11,7 +11,8 @@
       "dev.cjber.minecrafttweaks.gametest.FabricGameTests"
     ],
     "fabric-client-gametest": [
-      "dev.cjber.minecrafttweaks.client.CurtainClientGameTest"
+      "dev.cjber.minecrafttweaks.client.CurtainClientGameTest",
+      "dev.cjber.minecrafttweaks.client.SmallFolkClientGameTest"
     ]
   }
 }

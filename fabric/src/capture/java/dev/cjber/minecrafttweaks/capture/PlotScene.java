@@ -38,10 +38,11 @@ final class PlotScene {
         Vec3.atLowerCornerOf(SPRINKLER_SITE).add(1.5, 0.9, 0.4));
   }
 
+  /** High enough to see the shoots past the ripe wheat. */
   static FreeCamera.View scarecrowView() {
     return FreeCamera.View.looking(
-        Vec3.atLowerCornerOf(SCARECROW_SITE).add(5.4, 2.8, 4.6),
-        Vec3.atLowerCornerOf(SCARECROW_SITE).add(0.5, 1.1, 0.0));
+        Vec3.atLowerCornerOf(SCARECROW_SITE).add(8.0, 6.0, 8.0),
+        Vec3.atLowerCornerOf(SCARECROW_SITE).add(0.5, 1.5, 0.5));
   }
 
   static void frame(Minecraft client, FreeCamera.View view, BlockPos site, int fov) {
@@ -148,13 +149,13 @@ final class PlotScene {
     CaptureClient.server(client, SCARECROW_SITE, c.toArray(String[]::new));
   }
 
-  /** Runs the scarecrow's own scheduled tick, 350 times as it would run over 7000 game ticks. */
+  /** Runs the scarecrow's own scheduled tick 1400 times, which ripens the wheat it watches. */
   static void grow(Minecraft client) {
     IntegratedServer server = client.getSingleplayerServer();
     server.executeIfPossible(() -> {
       ServerLevel world = server.overworld();
       BlockPos pos = SCARECROW_SITE.above();
-      for (int i = 0; i < 350; i++) {
+      for (int i = 0; i < 1400; i++) {
         world.getBlockState(pos).tick(world, pos, world.random);
       }
     });

@@ -28,6 +28,11 @@ class TweaksConfigTest {
     config.farmlandFeatherFallingOnly = true;
     config.glassesCureBlindness = false;
     config.caveCurtain.setEnabled(false);
+    //? if >=1.21 {
+    config.smallFolkOneChoice = true;
+    config.dwarfScale = 0.8;
+    config.goblinScale = 0.4;
+    //?}
     TweaksConfig read = TweaksConfig.fromJsonString(config.toJsonString());
     assertEquals(config.toJsonString(), read.toJsonString());
   }
@@ -67,6 +72,27 @@ class TweaksConfigTest {
     assertFalse(config.glasses);
     assertFalse(config.glassesCureBlindness);
   }
+
+  //? if >=1.21 {
+  @Test
+  void smallFolkScalesOutsideTheirRangeKeepTheirDefault() {
+    TweaksConfig config =
+        TweaksConfig.fromJsonString(
+            "{\"small_folk\": {\"one_choice\": true, \"dwarf_scale\": 3, \"goblin_scale\": 0.3}}");
+    assertTrue(config.smallFolk);
+    assertTrue(config.smallFolkOneChoice);
+    assertEquals(0.75, config.dwarfScale);
+    assertEquals(0.3, config.goblinScale);
+    config = TweaksConfig.fromJsonString("{\"small_folk\": {\"dwarf_scale\": 0.2, \"goblin_scale\": \"tiny\"}}");
+    assertEquals(0.75, config.dwarfScale);
+    assertEquals(0.5, config.goblinScale);
+  }
+  //?} else {
+  /*@Test
+  void smallFolkIsAbsentWithoutTheScaleAttribute() {
+    assertFalse(new TweaksConfig().toJsonString().contains("small_folk"));
+  }
+  *///?}
 
   private static String reason(String text) {
     return assertThrows(JsonParseException.class, () -> TweaksConfig.fromJsonString(text))

@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import dev.architectury.platform.Platform;
 import dev.cjber.minecrafttweaks.glasses.Glasses;
 import dev.cjber.minecrafttweaks.glasses.GlassesItem;
+import dev.cjber.minecrafttweaks.homestead.Homestead;
 import dev.cjber.minecrafttweaks.platform.PlatformHooks;
 import java.util.Map;
 import net.minecraft.world.entity.Entity;
@@ -32,6 +33,8 @@ public final class NeoForgePlatformHooks implements PlatformHooks {
       Codec.unboundedMap(Codec.STRING, Codec.STRING);
   private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
       DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, "tnt_witness");
+  private static final DeferredRegister<AttachmentType<?>> OWN_ATTACHMENTS =
+      DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Homestead.NAMESPACE);
   //? if <1.21.11 {
   private static final DeferredHolder<AttachmentType<?>, AttachmentType<String>> OWNER =
       ATTACHMENTS.register(
@@ -43,23 +46,28 @@ public final class NeoForgePlatformHooks implements PlatformHooks {
               AttachmentType.builder(() -> Map.<String, String>of())
                   .serialize(PLACERS_CODEC)
                   .build());
+  private static final DeferredHolder<AttachmentType<?>, AttachmentType<String>> FOLK_SIZE =
+      OWN_ATTACHMENTS.register(
+          "folk_size", () -> AttachmentType.builder(() -> "").serialize(Codec.STRING).build());
   //?} else {
-  /*private static final IAttachmentSerializer<String> OWNER_SERIALIZER =
-      new IAttachmentSerializer<>() {
-        @Override
-        public String read(IAttachmentHolder holder, ValueInput input) {
-          return input.read("owner", Codec.STRING).orElse("");
-        }
+  /*private static IAttachmentSerializer<String> stringSerializer(String key) {
+    return new IAttachmentSerializer<>() {
+      @Override
+      public String read(IAttachmentHolder holder, ValueInput input) {
+        return input.read(key, Codec.STRING).orElse("");
+      }
 
-        @Override
-        public boolean write(String value, ValueOutput output) {
-          if (value == null || value.isEmpty()) {
-            return false;
-          }
-          output.store("owner", Codec.STRING, value);
-          return true;
+      @Override
+      public boolean write(String value, ValueOutput output) {
+        if (value == null || value.isEmpty()) {
+          return false;
         }
-      };
+        output.store(key, Codec.STRING, value);
+        return true;
+      }
+    };
+  }
+
   private static final IAttachmentSerializer<Map<String, String>> PLACERS_SERIALIZER =
       new IAttachmentSerializer<>() {
         @Override
@@ -79,7 +87,7 @@ public final class NeoForgePlatformHooks implements PlatformHooks {
   private static final DeferredHolder<AttachmentType<?>, AttachmentType<String>> OWNER =
       ATTACHMENTS.register(
           "owner",
-          () -> AttachmentType.builder(() -> "").serialize(OWNER_SERIALIZER).build());
+          () -> AttachmentType.builder(() -> "").serialize(stringSerializer("owner")).build());
   private static final DeferredHolder<AttachmentType<?>, AttachmentType<Map<String, String>>> PLACERS =
       ATTACHMENTS.register(
           "placers",
@@ -87,6 +95,11 @@ public final class NeoForgePlatformHooks implements PlatformHooks {
               AttachmentType.builder(() -> Map.<String, String>of())
                   .serialize(PLACERS_SERIALIZER)
                   .build());
+  private static final DeferredHolder<AttachmentType<?>, AttachmentType<String>> FOLK_SIZE =
+      OWN_ATTACHMENTS.register(
+          "folk_size",
+          () ->
+              AttachmentType.builder(() -> "").serialize(stringSerializer("folk_size")).build());
   *///?}
 
   private final IEventBus modBus;
@@ -100,6 +113,7 @@ public final class NeoForgePlatformHooks implements PlatformHooks {
   public void registerPersistentData() {
     if (!registered) {
       ATTACHMENTS.register(modBus);
+      OWN_ATTACHMENTS.register(modBus);
       registered = true;
     }
   }
@@ -160,6 +174,20 @@ public final class NeoForgePlatformHooks implements PlatformHooks {
       chunk.removeData(PLACERS);
     } else {
       chunk.setData(PLACERS, placers);
+    }
+  }
+
+  @Override
+  public String getFolkSize(Player player) {
+    return player.getExistingData(FOLK_SIZE).filter(size -> !size.isEmpty()).orElse(null);
+  }
+
+  @Override
+  public void setFolkSize(Player player, String size) {
+    if (size == null) {
+      player.removeData(FOLK_SIZE);
+    } else {
+      player.setData(FOLK_SIZE, size);
     }
   }
 

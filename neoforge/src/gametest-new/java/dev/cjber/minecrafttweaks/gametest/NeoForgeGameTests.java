@@ -151,7 +151,28 @@ public final class NeoForgeGameTests {
               TweaksCommandTests::commandSwitchesAFeature),
           new Test(
               "tweaks_command_tests_broken_config_keeps_file_and_settings",
-              TweaksCommandTests::brokenConfigKeepsFileAndSettings));
+              TweaksCommandTests::brokenConfigKeepsFileAndSettings),
+          new Test(
+              "small_folk_tests_choosing_a_size_shrinks_the_player",
+              SmallFolkTests::choosingASizeShrinksThePlayer),
+          new Test("small_folk_tests_size_survives_respawn", SmallFolkTests::sizeSurvivesRespawn),
+          new Test(
+              "small_folk_tests_size_survives_save_and_reload",
+              SmallFolkTests::sizeSurvivesSaveAndReload),
+          new Test(
+              "small_folk_tests_one_choice_locks_the_size", SmallFolkTests::oneChoiceLocksTheSize),
+          new Test(
+              "small_folk_tests_operators_can_set_a_locked_size",
+              SmallFolkTests::operatorsCanSetALockedSize),
+          new Test(
+              "small_folk_tests_reach_and_step_stay_the_same",
+              SmallFolkTests::reachAndStepStayTheSame),
+          new Test(
+              "small_folk_tests_goblin_stands_in_a_one_block_gap",
+              SmallFolkTests::goblinStandsInAOneBlockGap),
+          new Test(
+              "small_folk_tests_switched_off_restores_the_usual_size",
+              SmallFolkTests::switchedOffRestoresTheUsualSize));
 
   public NeoForgeGameTests(IEventBus modBus) {
     modBus.addListener(RegisterGameTestsEvent.class, NeoForgeGameTests::register);

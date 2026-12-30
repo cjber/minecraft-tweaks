@@ -9,6 +9,8 @@ shots=(
   sprinkler
   scarecrow
   double-doors
+  small-folk-picker
+  small-folk
   farmland
   tnt-witness
   cave-curtain-off

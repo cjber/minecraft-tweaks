@@ -1,7 +1,7 @@
 {
   "name": "Homestead Tweaks",
   "slug": "homestead-tweaks",
-  "summary": "A copper Sprinkler that waters your fields, a Scarecrow that speeds crops, plus right-click harvest, farmland protection, double doors, TNT names, a cave curtain and glasses.",
+  "summary": "A copper Sprinkler that waters your fields, a Scarecrow that speeds crops, plus right-click harvest, farmland protection, double doors, TNT names, a cave curtain, glasses and dwarf or goblin player sizes.",
   "curseforge_project_id": 1881770,
   "categories": [
     "utility",
@@ -134,6 +134,16 @@
       "file": "docs/screenshots/glasses.png",
       "title": "Round glasses on: the village is clear",
       "description": "Round glasses on: the village is clear"
+    },
+    {
+      "file": "docs/screenshots/small-folk.png",
+      "title": "Small Folk: a goblin-sized player beside a villager. The cottage was built for the shot.",
+      "description": "A goblin-sized player on a garden path beside a villager"
+    },
+    {
+      "file": "docs/screenshots/small-folk-picker.png",
+      "title": "Small Folk: pick Normal, Dwarf or Goblin size",
+      "description": "The size picker with the player drawn at each size"
     }
   ]
 }
