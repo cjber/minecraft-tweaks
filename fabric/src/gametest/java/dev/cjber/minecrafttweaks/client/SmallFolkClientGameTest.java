@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 
-/^* Picks a size as a player does, with the key and a button, then dies and rejoins with it. ^/
+/^* Picks a size as a player does, with the key and a button, then sees it follow the switch, a death and a rejoin. ^/
 public final class SmallFolkClientGameTest implements FabricClientGameTest {
   @Override
   public void runTest(ClientGameTestContext context) {
@@ -20,21 +20,28 @@ public final class SmallFolkClientGameTest implements FabricClientGameTest {
       context.waitTicks(5);
       context.takeScreenshot("small-folk-picker");
       context.clickScreenButton("gui.minecrafttweaks.small_folk.goblin");
-      waitForGoblin(context);
+      waitForHeight(context, 0.9F);
+      world.getServer().runCommand("tweaks small_folk off");
+      waitForHeight(context, 1.8F);
+      world.getServer().runCommand("tweaks small_folk on");
+      waitForHeight(context, 0.9F);
       world.getServer().runCommand("gamerule immediate_respawn true");
       world.getServer().runCommand("kill @a");
       context.waitFor(client -> !client.player.isAlive());
       context.waitFor(client -> client.player.isAlive());
-      waitForGoblin(context);
+      waitForHeight(context, 0.9F);
     }
     try (TestSingleplayerContext world = save.open()) {
-      waitForGoblin(context);
+      world.getConnection().waitForChunksRender();
+      waitForHeight(context, 0.9F);
     }
   }
 
-  private static void waitForGoblin(ClientGameTestContext context) {
+  private static void waitForHeight(ClientGameTestContext context, float height) {
     context.waitFor(
-        client -> client.player != null && Math.abs(client.player.getBbHeight() - 0.9F) < 0.001F);
+        client ->
+            client.player != null
+                && Math.abs(client.player.getBbHeight() - height) < 0.001F);
   }
 }
 *///?}

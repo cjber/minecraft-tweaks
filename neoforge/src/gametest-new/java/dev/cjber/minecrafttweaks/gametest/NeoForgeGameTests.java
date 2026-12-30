@@ -168,6 +168,9 @@ public final class NeoForgeGameTests {
               "small_folk_tests_reach_and_step_stay_the_same",
               SmallFolkTests::reachAndStepStayTheSame),
           new Test(
+              "small_folk_tests_goblin_stands_in_a_one_block_gap",
+              SmallFolkTests::goblinStandsInAOneBlockGap),
+          new Test(
               "small_folk_tests_switched_off_restores_the_usual_size",
               SmallFolkTests::switchedOffRestoresTheUsualSize));
 

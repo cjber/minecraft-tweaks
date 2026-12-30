@@ -323,6 +323,11 @@ public final class NeoForgeGameTests {
   }
 
   @GameTest(template = "empty", templateNamespace = "minecrafttweaks")
+  public void goblinStandsInAOneBlockGap(GameTestHelper test) {
+    SmallFolkTests.goblinStandsInAOneBlockGap(test);
+  }
+
+  @GameTest(template = "empty", templateNamespace = "minecrafttweaks")
   public void switchedOffRestoresTheUsualSize(GameTestHelper test) {
     SmallFolkTests.switchedOffRestoresTheUsualSize(test);
   }

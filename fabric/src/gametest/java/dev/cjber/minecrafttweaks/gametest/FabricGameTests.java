@@ -580,6 +580,15 @@ public final class FabricGameTests implements FabricGameTest {
   //?} else {
   /*@GameTest
   *///?}
+  public void goblinStandsInAOneBlockGap(GameTestHelper test) {
+    SmallFolkTests.goblinStandsInAOneBlockGap(test);
+  }
+
+  //? if <1.21.11 {
+  @GameTest(template = EMPTY_STRUCTURE)
+  //?} else {
+  /*@GameTest
+  *///?}
   public void switchedOffRestoresTheUsualSize(GameTestHelper test) {
     SmallFolkTests.switchedOffRestoresTheUsualSize(test);
   }

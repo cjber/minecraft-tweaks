@@ -47,7 +47,9 @@ final class SmallFolkScreen extends Screen {
           Button.builder(Component.translatable(TEXT + size.id), pressed -> choose(size))
               .bounds(centre(size) - BUTTON / 2, floor() + 24, BUTTON, 20)
               .build();
-      button.active = !status.locked() && status.chosen().orElse(FolkSize.NORMAL) != size;
+      // Normal is a choice too, so a player with one choice can settle on it.
+      boolean current = !status.oneChoice() && status.chosen().orElse(FolkSize.NORMAL) == size;
+      button.active = !status.locked() && !current;
       addRenderableWidget(button);
     }
   }

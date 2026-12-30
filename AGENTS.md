@@ -13,7 +13,7 @@ Homestead Tweaks adds a craftable Sprinkler and Scarecrow to Minecraft Java Edit
 | 26.4 | Fabric | 25 | Trinkets Updated |
 | 26.4.1 | Fabric, NeoForge | 25 | Trinkets Updated on Fabric, Curios on NeoForge |
 
-Every cell has the full feature set and the same shared gametest suite, except that 1.20.1 has no scale attribute and leaves out Small Folk and its 7 tests. Every loader needs Architectury API, and Fabric cells also need Fabric API. Loader metadata requires at least the tested loader build in `versions/<mc>/gradle.properties`.
+Every cell has the full feature set and the same shared gametest suite, except that 1.20.1 has no scale attribute and leaves out Small Folk and its 8 tests. Every loader needs Architectury API, and Fabric cells also need Fabric API. Loader metadata requires at least the tested loader build in `versions/<mc>/gradle.properties`.
 
 ## Commands
 

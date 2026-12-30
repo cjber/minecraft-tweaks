@@ -5,11 +5,15 @@ import dev.architectury.event.events.common.PlayerEvent;
 import dev.cjber.minecrafttweaks.config.TweaksConfig;
 import dev.cjber.minecrafttweaks.smallfolk.FolkSize;
 import dev.cjber.minecrafttweaks.smallfolk.SmallFolk;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 final class SmallFolkTests {
   private SmallFolkTests() {}
@@ -77,14 +81,14 @@ final class SmallFolkTests {
         () -> {
           ServerPlayer player = Players.named(test, "Folk");
           SmallFolk.choose(player, FolkSize.GOBLIN);
-          var root = test.getLevel().getServer().getCommands().getDispatcher().getRoot();
-          var target = root.getChild("smallfolk").getChild("dwarf").getChild("player");
-          test.assertFalse(
-              target.canUse(player.createCommandSourceStack()), "Players set only their own size");
-          test.assertTrue(
-              target.canUse(test.getLevel().getServer().createCommandSourceStack()),
-              "Operators can set another player's size");
-          SmallFolk.set(player, FolkSize.DWARF);
+          command(test, player, "smallfolk dwarf @s");
+          checkSize(test, player, 0.5, "Goblin without operator rights");
+          var server = test.getLevel().getServer();
+          server
+              .getCommands()
+              .performPrefixedCommand(
+                  server.createCommandSourceStack().withEntity(player).withSuppressedOutput(),
+                  "smallfolk dwarf @s");
           checkSize(test, player, 0.75, "Dwarf set by an operator");
         });
     test.succeed();
@@ -100,6 +104,24 @@ final class SmallFolkTests {
     same(test, usual, goblin, Attributes.JUMP_STRENGTH, "Jump");
     same(test, usual, goblin, Attributes.MOVEMENT_SPEED, "Speed");
     same(test, usual, goblin, Attributes.MAX_HEALTH, "Health");
+    test.succeed();
+  }
+
+  public static void goblinStandsInAOneBlockGap(GameTestHelper test) {
+    BlockPos floor = new BlockPos(1, 1, 1);
+    test.setBlock(floor, Blocks.STONE);
+    test.setBlock(floor.above(2), Blocks.STONE);
+    Vec3 gap = Vec3.atBottomCenterOf(test.absolutePos(floor.above()));
+    ServerPlayer goblin = Players.named(test, "Folk");
+    SmallFolk.choose(goblin, FolkSize.GOBLIN);
+    goblin.doTick();
+    goblin.setPos(gap);
+    goblin.doTick();
+    test.assertTrue(goblin.getPose() == Pose.STANDING, "A goblin stands in the gap");
+    ServerPlayer usual = Players.named(test, "Folk");
+    usual.setPos(gap);
+    usual.doTick();
+    test.assertFalse(usual.getPose() == Pose.STANDING, "A usual player cannot stand in it");
     test.succeed();
   }
 
