@@ -124,6 +124,12 @@ fabricApi {
     }
 }
 
+if (unobfuscated) {
+    // scripts/test-cell.sh owns the display. On CI, Loom would wrap the client in a second xvfb-run
+    // whose default screen is too shallow to create a window.
+    tasks.named('runClientGameTest') { useXvfb = false }
+}
+
 // Shared tests come from the common node, processed for this Minecraft version.
 def commonGametestJava = commonProject == rootProject
     ? rootProject.file('src/gametest/java')
