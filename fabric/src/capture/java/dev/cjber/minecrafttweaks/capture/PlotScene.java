@@ -148,13 +148,13 @@ final class PlotScene {
     CaptureClient.server(client, SCARECROW_SITE, c.toArray(String[]::new));
   }
 
-  /** Runs the scarecrow's own scheduled tick, 350 times as it would run over 7000 game ticks. */
+  /** Runs the scarecrow's own scheduled tick 1400 times, which ripens the wheat it watches. */
   static void grow(Minecraft client) {
     IntegratedServer server = client.getSingleplayerServer();
     server.executeIfPossible(() -> {
       ServerLevel world = server.overworld();
       BlockPos pos = SCARECROW_SITE.above();
-      for (int i = 0; i < 350; i++) {
+      for (int i = 0; i < 1400; i++) {
         world.getBlockState(pos).tick(world, pos, world.random);
       }
     });
