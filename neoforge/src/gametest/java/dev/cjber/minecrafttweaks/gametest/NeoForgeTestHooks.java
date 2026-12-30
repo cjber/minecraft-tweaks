@@ -2,6 +2,7 @@ package dev.cjber.minecrafttweaks.gametest;
 
 import com.mojang.authlib.GameProfile;
 import dev.cjber.minecrafttweaks.glasses.Glasses;
+import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.UUID;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -49,8 +50,13 @@ final class NeoForgeTestHooks implements TestHooks {
 
   @Override
   public ServerPlayer createPlayer(ServerLevel level, String name) {
-    return initCurios(
-        FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), name)));
+    var player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), name));
+    // A fake player's connection has no channel, which NeoForge asks before sending a payload.
+    Connection connection = player.connection.getConnection();
+    if (connection.channel() == null) {
+      new EmbeddedChannel(connection);
+    }
+    return initCurios(player);
   }
 
   @Override
