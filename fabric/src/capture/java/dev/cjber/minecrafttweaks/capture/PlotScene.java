@@ -38,10 +38,11 @@ final class PlotScene {
         Vec3.atLowerCornerOf(SPRINKLER_SITE).add(1.5, 0.9, 0.4));
   }
 
+  /** High enough to see the shoots past the ripe wheat. */
   static FreeCamera.View scarecrowView() {
     return FreeCamera.View.looking(
-        Vec3.atLowerCornerOf(SCARECROW_SITE).add(5.4, 2.8, 4.6),
-        Vec3.atLowerCornerOf(SCARECROW_SITE).add(0.5, 1.1, 0.0));
+        Vec3.atLowerCornerOf(SCARECROW_SITE).add(8.0, 6.0, 8.0),
+        Vec3.atLowerCornerOf(SCARECROW_SITE).add(0.5, 1.5, 0.5));
   }
 
   static void frame(Minecraft client, FreeCamera.View view, BlockPos site, int fov) {
