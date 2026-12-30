@@ -81,9 +81,22 @@ final class SmallFolkTests {
         () -> {
           ServerPlayer player = Players.named(test, "Folk");
           SmallFolk.choose(player, FolkSize.GOBLIN);
-          command(test, player, "smallfolk dwarf @s");
-          checkSize(test, player, 0.5, "Goblin without operator rights");
           var server = test.getLevel().getServer();
+          // The game would look an offline player up only for someone allowed to name one.
+          var reply = new TweaksCommandTests.CapturingSource();
+          server
+              .getCommands()
+              .performPrefixedCommand(
+                  player.createCommandSourceStack().withSource(reply), "smallfolk dwarf Nobody");
+          test.assertTrue(
+              !reply.message.isEmpty() && !reply.message.contains("No player was found"),
+              "Players cannot name another player: " + reply.message);
+          server
+              .getCommands()
+              .performPrefixedCommand(
+                  server.createCommandSourceStack().withSource(reply), "smallfolk dwarf Nobody");
+          test.assertTrue(
+              reply.message.contains("No player was found"), "Operators can: " + reply.message);
           server
               .getCommands()
               .performPrefixedCommand(

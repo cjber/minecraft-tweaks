@@ -106,8 +106,8 @@ final class TweaksCommandTests {
     test.succeed();
   }
 
-  private static final class CapturingSource implements CommandSource {
-    private String message = "";
+  static final class CapturingSource implements CommandSource {
+    String message = "";
 
     @Override
     public void sendSystemMessage(Component message) {

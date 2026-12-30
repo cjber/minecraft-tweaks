@@ -23,19 +23,20 @@ import net.minecraft.server.permissions.Permissions;
  * Replies are plain text so players without the mod read them too.
  */
 final class TweaksCommand {
-  static final Predicate<CommandSourceStack> OPERATORS =
-      //? if <1.21.11 {
-      source -> source.hasPermission(2);
-      //?} else {
-      /*Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER));
-      *///?}
-
   private TweaksCommand() {}
+
+  static Predicate<CommandSourceStack> operators() {
+    //? if <1.21.11 {
+    return source -> source.hasPermission(2);
+    //?} else {
+    /*return Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER));
+    *///?}
+  }
 
   static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
     LiteralArgumentBuilder<CommandSourceStack> root =
         Commands.literal("tweaks")
-            .requires(OPERATORS)
+            .requires(operators())
             .executes(TweaksCommand::status)
             .then(Commands.literal("status").executes(TweaksCommand::status))
             .then(Commands.literal("reload").executes(TweaksCommand::reload));

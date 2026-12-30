@@ -29,7 +29,7 @@ final class SmallFolkCommand {
               .executes(context -> choose(context.getSource(), size))
               .then(
                   Commands.argument("player", EntityArgument.player())
-                      .requires(TweaksCommand.OPERATORS)
+                      .requires(TweaksCommand.operators())
                       .executes(
                           context ->
                               set(

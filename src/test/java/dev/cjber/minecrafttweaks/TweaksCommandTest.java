@@ -1,11 +1,8 @@
 package dev.cjber.minecrafttweaks;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 
-import com.mojang.brigadier.CommandDispatcher;
 import dev.cjber.minecrafttweaks.config.TweaksConfig.Feature;
-import net.minecraft.commands.CommandSourceStack;
 import org.junit.jupiter.api.Test;
 
 final class TweaksCommandTest {
@@ -34,16 +31,6 @@ final class TweaksCommandTest {
     assertEquals("glasses on", TweaksCommand.describe(Feature.GLASSES, true, true, true));
     assertEquals("glasses on", TweaksCommand.describe(Feature.GLASSES, true, true, false));
   }
-
-  //? if >=1.21 {
-  @Test
-  void onlyOperatorsSetAnotherPlayersSize() {
-    var dispatcher = new CommandDispatcher<CommandSourceStack>();
-    SmallFolkCommand.register(dispatcher);
-    var target = dispatcher.getRoot().getChild("smallfolk").getChild("goblin").getChild("player");
-    assertSame(TweaksCommand.OPERATORS, target.getRequirement());
-  }
-  //?}
 
   @Test
   void otherFeaturesIgnoreTheAccessorySlot() {
