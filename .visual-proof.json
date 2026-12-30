@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "86d255b6ed232b21b17ac539e071df218e1afbeb52ce64b734cb86bf35931f52",
+  "input_digest": "7ba7a49c962b3b4ca55dee57d55483af7f24805b7ba575336b7ed3b778d9e268",
   "digest_scheme": 3,
-  "source_commit": "da58663416c595a5858f551fb88f2c48e1574d58",
+  "source_commit": "56daf3ffeb1749c59a786534d37540b1602772b2",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "local",
-    "finished_at": "2026-12-30T07:59:36Z"
+    "where": "https://github.com/cjber/minecraft-tweaks/actions/runs/52774011022",
+    "finished_at": "2026-12-30T14:58:51Z"
   },
   "review": {
-    "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-30T08:00:22Z",
+    "reviewer": "model:claude-sonnet-5-6",
+    "reviewed_at": "2026-12-30T15:01:32Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Both blocks and all six tweaks are visible, with matched views for fog and the tunnel opening."
+      "note": "Both blocks and all six tweaks are visible, with matched views for the cave curtain, glasses and farmland."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/cave-curtain-off.png",
       "kind": "capture",
-      "sha256": "1152704129eb6e67261d1dc8b318549550708a5552f813f4c7469eb6531ea082",
+      "sha256": "97c7a0978810d405402f7b74d99b4376221bad631449d8bef16bde6b03bdc390",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/cave-curtain.png",
       "kind": "capture",
-      "sha256": "ff9cb5b74f41cda60e879c788ffe598af03c443f0f68e755b036a1ad10b4cfae",
+      "sha256": "c6d48f802b9d6ebb807d80aecab8996ce618c47667f81066b765135d71024a5c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/double-doors.png",
       "kind": "capture",
-      "sha256": "4f007c8035c41ec0d32761eb7c09396b768c66389180525bafba609865caf9ad",
+      "sha256": "6d91a3b90f8ab73bafa207ba1682685c9af592a5655a462c6055b66236bc2992",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/farmland.png",
       "kind": "capture",
-      "sha256": "6821549dbbbb4263008d81d33254dfdb17f13f3caf62fee6513cac8094c1bae9",
+      "sha256": "fead7c46acf2232b163750e29c9e75b4786df3d274e6abf9a7a5474c8d47f585",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/glasses-off.png",
       "kind": "capture",
-      "sha256": "7f44d98294b74a0735022776abcf03aa1c311d4e1cae3c38ed90dcc2b366e992",
+      "sha256": "a337c6691d2d70bba11fa80070ddfc62a99f28131cc7c8cf4a0138234942c8ad",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/glasses.png",
       "kind": "capture",
-      "sha256": "ff0bc20d7846af2bd6ece2ca51fc8c197e2963223c3659791e9a543d1ede1498",
+      "sha256": "7643dabb3b78abfc503a6ed08932c1cad954180a056405d0d2e21c3163341ea7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/harvest.png",
       "kind": "capture",
-      "sha256": "83682e83ebf23fe5af49adb686ecac12853ee88af3a75240955a8d576f175d23",
+      "sha256": "6c15252ac568b32c64b1def9b15ba76e23802d11dfa899fe85928598a333556e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/scarecrow.png",
       "kind": "capture",
-      "sha256": "16033f407e449c83169806e60407c11b65a8a123fb612ea6dae308135c728fe3",
+      "sha256": "a4da8788e213e320d21e0b60d50e96f126e79416e9a68cb9ec34fe416f3bac2d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -149,7 +149,7 @@
     {
       "path": "docs/screenshots/sprinkler.png",
       "kind": "capture",
-      "sha256": "f9942b09b58b607a8e7ce09c248b63b35a3323c40a1432a853b6bd12d30de567",
+      "sha256": "7bfe159f443ea5dac515642bd420a4aed9b3751bfe4f15edec862c2e6f1910f2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -165,7 +165,7 @@
     {
       "path": "docs/screenshots/tnt-witness.png",
       "kind": "capture",
-      "sha256": "7751d957e8e2716829b2f121759ad43ed122b3b6403251ebf830faf9c743a672",
+      "sha256": "1576f9e17f331b961d0088ab6eb25342a4923dbbaaf75e098eae21244b583d53",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
