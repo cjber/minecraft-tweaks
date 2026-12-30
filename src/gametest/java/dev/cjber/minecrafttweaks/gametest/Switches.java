@@ -30,6 +30,12 @@ final class Switches {
       config.glassesCureBlindness = restored.glassesCureBlindness;
       config.sprinkler = restored.sprinkler;
       config.scarecrow = restored.scarecrow;
+      //? if >=1.21 {
+      config.smallFolk = restored.smallFolk;
+      config.smallFolkOneChoice = restored.smallFolkOneChoice;
+      config.dwarfScale = restored.dwarfScale;
+      config.goblinScale = restored.goblinScale;
+      //?}
     }
   }
 }

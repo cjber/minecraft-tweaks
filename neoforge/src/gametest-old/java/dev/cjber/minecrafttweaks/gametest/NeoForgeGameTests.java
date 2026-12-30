@@ -291,4 +291,39 @@ public final class NeoForgeGameTests {
   public void brokenConfigKeepsFileAndSettings(GameTestHelper test) {
     TweaksCommandTests.brokenConfigKeepsFileAndSettings(test);
   }
+
+  @GameTest(template = "empty", templateNamespace = "minecrafttweaks")
+  public void choosingASizeShrinksThePlayer(GameTestHelper test) {
+    SmallFolkTests.choosingASizeShrinksThePlayer(test);
+  }
+
+  @GameTest(template = "empty", templateNamespace = "minecrafttweaks")
+  public void sizeSurvivesRespawn(GameTestHelper test) {
+    SmallFolkTests.sizeSurvivesRespawn(test);
+  }
+
+  @GameTest(template = "empty", templateNamespace = "minecrafttweaks")
+  public void sizeSurvivesSaveAndReload(GameTestHelper test) {
+    SmallFolkTests.sizeSurvivesSaveAndReload(test);
+  }
+
+  @GameTest(template = "empty", templateNamespace = "minecrafttweaks")
+  public void oneChoiceLocksTheSize(GameTestHelper test) {
+    SmallFolkTests.oneChoiceLocksTheSize(test);
+  }
+
+  @GameTest(template = "empty", templateNamespace = "minecrafttweaks")
+  public void operatorsCanSetALockedSize(GameTestHelper test) {
+    SmallFolkTests.operatorsCanSetALockedSize(test);
+  }
+
+  @GameTest(template = "empty", templateNamespace = "minecrafttweaks")
+  public void reachAndStepStayTheSame(GameTestHelper test) {
+    SmallFolkTests.reachAndStepStayTheSame(test);
+  }
+
+  @GameTest(template = "empty", templateNamespace = "minecrafttweaks")
+  public void switchedOffRestoresTheUsualSize(GameTestHelper test) {
+    SmallFolkTests.switchedOffRestoresTheUsualSize(test);
+  }
 }

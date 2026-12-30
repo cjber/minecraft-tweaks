@@ -25,6 +25,12 @@ public final class TweaksConfig {
   public boolean glassesCureBlindness = true;
   public boolean sprinkler = true;
   public boolean scarecrow = true;
+  //? if >=1.21 {
+  public boolean smallFolk = true;
+  public boolean smallFolkOneChoice = false;
+  public double dwarfScale = 0.75;
+  public double goblinScale = 0.5;
+  //?}
 
   /** The server-side features, in the order /tweaks lists them. */
   public enum Feature {
@@ -34,7 +40,11 @@ public final class TweaksConfig {
     DOUBLE_DOORS("double_doors"),
     GLASSES("glasses"),
     SPRINKLER("sprinkler"),
-    SCARECROW("scarecrow");
+    SCARECROW("scarecrow"),
+    //? if >=1.21 {
+    SMALL_FOLK("small_folk"),
+    //?}
+    ;
 
     public final String key;
 
@@ -52,6 +62,9 @@ public final class TweaksConfig {
       case GLASSES -> glasses;
       case SPRINKLER -> sprinkler;
       case SCARECROW -> scarecrow;
+      //? if >=1.21 {
+      case SMALL_FOLK -> smallFolk;
+      //?}
     };
   }
 
@@ -64,6 +77,9 @@ public final class TweaksConfig {
       case GLASSES -> glasses = enabled;
       case SPRINKLER -> sprinkler = enabled;
       case SCARECROW -> scarecrow = enabled;
+      //? if >=1.21 {
+      case SMALL_FOLK -> smallFolk = enabled;
+      //?}
     }
   }
 
@@ -82,6 +98,13 @@ public final class TweaksConfig {
     json.add("glasses", glassesSection);
     json.add("sprinkler", section(sprinkler));
     json.add("scarecrow", section(scarecrow));
+    //? if >=1.21 {
+    JsonObject folk = section(smallFolk);
+    folk.addProperty("one_choice", smallFolkOneChoice);
+    folk.addProperty("dwarf_scale", dwarfScale);
+    folk.addProperty("goblin_scale", goblinScale);
+    json.add("small_folk", folk);
+    //?}
     return json;
   }
 
@@ -110,6 +133,13 @@ public final class TweaksConfig {
         flag(glassesSection, "cure_blindness", config.glassesCureBlindness);
     config.sprinkler = flag(object(json, "sprinkler"), "enabled", config.sprinkler);
     config.scarecrow = flag(object(json, "scarecrow"), "enabled", config.scarecrow);
+    //? if >=1.21 {
+    JsonObject folk = object(json, "small_folk");
+    config.smallFolk = flag(folk, "enabled", config.smallFolk);
+    config.smallFolkOneChoice = flag(folk, "one_choice", config.smallFolkOneChoice);
+    config.dwarfScale = scale(folk, "dwarf_scale", config.dwarfScale);
+    config.goblinScale = scale(folk, "goblin_scale", config.goblinScale);
+    //?}
     return config;
   }
 
@@ -123,6 +153,18 @@ public final class TweaksConfig {
     JsonElement value = json.get(key);
     return value != null && value.isJsonObject() ? value.getAsJsonObject() : null;
   }
+
+  //? if >=1.21 {
+  /** A share of the usual height, from a quarter to full size. */
+  private static double scale(JsonObject json, String key, double fallback) {
+    JsonElement value = json == null ? null : json.get(key);
+    if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
+      return fallback;
+    }
+    double scale = value.getAsDouble();
+    return scale >= 0.25 && scale <= 1.0 ? scale : fallback;
+  }
+  //?}
 
   private static boolean flag(JsonObject json, String key, boolean fallback) {
     if (json == null) return fallback;

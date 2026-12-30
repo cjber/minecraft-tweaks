@@ -47,6 +47,13 @@ public interface PlatformHooks {
 
   void setChunkPlacers(LevelChunk chunk, Map<String, String> placers);
 
+  //? if >=1.21 {
+  /** The id of the size the player chose, or null before they choose. Saved with the player. */
+  String getFolkSize(Player player);
+
+  void setFolkSize(Player player, String size);
+  //?}
+
   //? if <26.3 {
   /** Adds the glasses to the wandering trader's common trades. */
   void registerWanderingTrade();

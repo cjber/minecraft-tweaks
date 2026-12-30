@@ -84,39 +84,13 @@ public final class CaveCurtainClient {
   private static Matrix4f view;
   private static boolean drawn;
   //?}
-  //? if >=1.21.11 {
-  /*private static final KeyMapping.Category CATEGORY =
-      KeyMapping.Category.register(
-          net.minecraft.resources.Identifier.fromNamespaceAndPath("minecrafttweaks", "controls"));
-  *///?}
 
   private CaveCurtainClient() {}
 
   public static void init() {
     ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> SprinklerSpray.setSpraying(true));
     ClientPlatformHooks hooks = ClientPlatformHooks.get();
-    //? if <1.21.11 {
-    toggleKey =
-        new KeyMapping(
-            "key.minecrafttweaks.cave_curtain",
-            InputConstants.Type.KEYSYM,
-            InputConstants.KEY_K,
-            "key.categories.minecrafttweaks");
-    //?} elif <26.3 {
-    /*toggleKey =
-        new KeyMapping(
-            "key.minecrafttweaks.cave_curtain",
-            InputConstants.Type.KEYSYM,
-            InputConstants.KEY_K,
-            CATEGORY);
-    *///?} else {
-    /*toggleKey =
-        new KeyMapping(
-            "key.minecrafttweaks.cave_curtain",
-            InputConstants.Type.KEYBOARD,
-            InputConstants.KEY_K,
-            CATEGORY);
-    *///?}
+    toggleKey = Controls.key("cave_curtain", InputConstants.KEY_K);
     hooks.registerKeyMapping(toggleKey);
     hooks.onRenderAfterSetup(CaveCurtainClient::render);
     //? if <1.21.11 {
@@ -337,11 +311,7 @@ public final class CaveCurtainClient {
                 "message.minecrafttweaks.cave_curtain.not_saved_short", message);
       }
       if (client.player != null) {
-        //? if <26.3 {
-        client.player.displayClientMessage(message, true);
-        //?} else {
-        /*client.player.sendOverlayMessage(message);
-        *///?}
+        Controls.actionBar(client.player, message);
       }
     }
 

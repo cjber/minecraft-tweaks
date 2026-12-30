@@ -520,5 +520,68 @@ public final class FabricGameTests implements FabricGameTest {
   public void brokenConfigKeepsFileAndSettings(GameTestHelper test) {
     TweaksCommandTests.brokenConfigKeepsFileAndSettings(test);
   }
+  //? if >=1.21 {
+  //? if <1.21.11 {
+  @GameTest(template = EMPTY_STRUCTURE)
+  //?} else {
+  /*@GameTest
+  *///?}
+  public void choosingASizeShrinksThePlayer(GameTestHelper test) {
+    SmallFolkTests.choosingASizeShrinksThePlayer(test);
+  }
 
+  //? if <1.21.11 {
+  @GameTest(template = EMPTY_STRUCTURE)
+  //?} else {
+  /*@GameTest
+  *///?}
+  public void sizeSurvivesRespawn(GameTestHelper test) {
+    SmallFolkTests.sizeSurvivesRespawn(test);
+  }
+
+  //? if <1.21.11 {
+  @GameTest(template = EMPTY_STRUCTURE)
+  //?} else {
+  /*@GameTest
+  *///?}
+  public void sizeSurvivesSaveAndReload(GameTestHelper test) {
+    SmallFolkTests.sizeSurvivesSaveAndReload(test);
+  }
+
+  //? if <1.21.11 {
+  @GameTest(template = EMPTY_STRUCTURE)
+  //?} else {
+  /*@GameTest
+  *///?}
+  public void oneChoiceLocksTheSize(GameTestHelper test) {
+    SmallFolkTests.oneChoiceLocksTheSize(test);
+  }
+
+  //? if <1.21.11 {
+  @GameTest(template = EMPTY_STRUCTURE)
+  //?} else {
+  /*@GameTest
+  *///?}
+  public void operatorsCanSetALockedSize(GameTestHelper test) {
+    SmallFolkTests.operatorsCanSetALockedSize(test);
+  }
+
+  //? if <1.21.11 {
+  @GameTest(template = EMPTY_STRUCTURE)
+  //?} else {
+  /*@GameTest
+  *///?}
+  public void reachAndStepStayTheSame(GameTestHelper test) {
+    SmallFolkTests.reachAndStepStayTheSame(test);
+  }
+
+  //? if <1.21.11 {
+  @GameTest(template = EMPTY_STRUCTURE)
+  //?} else {
+  /*@GameTest
+  *///?}
+  public void switchedOffRestoresTheUsualSize(GameTestHelper test) {
+    SmallFolkTests.switchedOffRestoresTheUsualSize(test);
+  }
+  //?}
 }

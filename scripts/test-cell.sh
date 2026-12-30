@@ -16,8 +16,11 @@ if [[ $loader == fabric && $mc == 26.* ]]; then
   export ALSOFT_DRIVERS=null
 fi
 "${display[@]}" ./gradlew --no-daemon --max-workers=2 "${tasks[@]}" 2>&1 | tee "$log"
+# Small Folk's 7 tests need the scale attribute, which 1.20.1 does not have.
+expected=63
+if [ "$mc" = 1.20.1 ]; then expected=56; fi
 passed=$(sed -nE 's/.*All ([0-9]+) required tests passed.*/\1/p' "$log" | tail -n 1)
-if [ "${passed:-0}" -lt 56 ]; then
-  echo "::error::${passed:-No} required game tests passed, expected at least 56"
+if [ "${passed:-0}" -lt "$expected" ]; then
+  echo "::error::${passed:-No} required game tests passed, expected at least $expected"
   exit 1
 fi

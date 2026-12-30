@@ -6,6 +6,9 @@ import dev.cjber.minecrafttweaks.glasses.Glasses;
 import dev.cjber.minecrafttweaks.homestead.Homestead;
 import dev.cjber.minecrafttweaks.homestead.SprinklerSpray;
 import dev.cjber.minecrafttweaks.platform.PlatformHooks;
+//? if >=1.21 {
+import dev.cjber.minecrafttweaks.smallfolk.SmallFolk;
+//?}
 import dev.cjber.minecrafttweaks.tntwitness.Witness;
 
 public final class MinecraftTweaks {
@@ -21,6 +24,12 @@ public final class MinecraftTweaks {
     }
     Homestead.register();
     SprinklerSpray.register();
+    // Player size needs the scale attribute, which Minecraft 1.20.1 does not have.
+    //? if >=1.21 {
+    SmallFolk.register();
+    CommandRegistrationEvent.EVENT.register(
+        (dispatcher, registry, selection) -> SmallFolkCommand.register(dispatcher));
+    //?}
     CommandRegistrationEvent.EVENT.register(
         (dispatcher, registry, selection) -> TweaksCommand.register(dispatcher));
   }

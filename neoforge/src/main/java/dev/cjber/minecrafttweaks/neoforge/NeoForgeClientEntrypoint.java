@@ -2,6 +2,7 @@ package dev.cjber.minecrafttweaks.neoforge;
 
 import dev.cjber.minecrafttweaks.client.CaveCurtainClient;
 import dev.cjber.minecrafttweaks.client.GlassesEntrypoint;
+import dev.cjber.minecrafttweaks.client.SmallFolkClient;
 import dev.cjber.minecrafttweaks.platform.ClientPlatformHooks;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -18,6 +19,7 @@ public final class NeoForgeClientEntrypoint {
   public NeoForgeClientEntrypoint(IEventBus modBus, ModContainer container) {
     ClientPlatformHooks.set(new NeoForgeClientPlatformHooks(modBus));
     CaveCurtainClient.init();
+    SmallFolkClient.init();
     // The glasses renderer looks up registered items, which exist only once setup starts.
     modBus.addListener(FMLClientSetupEvent.class, event -> GlassesEntrypoint.initClient());
   }

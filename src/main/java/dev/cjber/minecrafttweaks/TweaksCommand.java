@@ -9,6 +9,7 @@ import dev.cjber.minecrafttweaks.config.TweaksConfig;
 import dev.cjber.minecrafttweaks.config.TweaksConfig.Feature;
 import dev.cjber.minecrafttweaks.platform.PlatformHooks;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -22,18 +23,19 @@ import net.minecraft.server.permissions.Permissions;
  * Replies are plain text so players without the mod read them too.
  */
 final class TweaksCommand {
+  static final Predicate<CommandSourceStack> OPERATORS =
+      //? if <1.21.11 {
+      source -> source.hasPermission(2);
+      //?} else {
+      /*Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER));
+      *///?}
+
   private TweaksCommand() {}
 
   static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
     LiteralArgumentBuilder<CommandSourceStack> root =
         Commands.literal("tweaks")
-            //? if <1.21.11 {
-            .requires(source -> source.hasPermission(2))
-            //?} else {
-            /*.requires(
-                Commands.hasPermission(
-                    new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
-            *///?}
+            .requires(OPERATORS)
             .executes(TweaksCommand::status)
             .then(Commands.literal("status").executes(TweaksCommand::status))
             .then(Commands.literal("reload").executes(TweaksCommand::reload));
@@ -111,6 +113,9 @@ final class TweaksCommand {
       case GLASSES -> "glasses";
       case SPRINKLER -> "sprinkler";
       case SCARECROW -> "scarecrow";
+      //? if >=1.21 {
+      case SMALL_FOLK -> "Small Folk";
+      //?}
     };
   }
 }
