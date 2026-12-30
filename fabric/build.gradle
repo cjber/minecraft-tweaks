@@ -118,7 +118,8 @@ fabricApi {
         createSourceSet = true
         modId = 'minecrafttweaks-test'
         enableGameTests = true
-        enableClientGameTests = false
+        // The 26.x builds check the curtain against the chunk fade in a real client.
+        enableClientGameTests = unobfuscated
         eula = true
     }
 }

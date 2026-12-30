@@ -85,6 +85,8 @@ public final class Homestead {
     Item.Properties properties = new Item.Properties();
     //? if >=1.21.11 {
     /*properties.setId(ResourceKey.create(Registries.ITEM, id(path)));
+    // Both items place a block, which holds their name.
+    properties.useBlockDescriptionPrefix();
     *///?}
     return properties;
   }

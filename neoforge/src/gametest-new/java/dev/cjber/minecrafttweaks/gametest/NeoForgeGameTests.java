@@ -101,6 +101,12 @@ public final class NeoForgeGameTests {
           new Test(
               "harvest_tests_switched_off_leaves_vanilla", HarvestTests::switchedOffLeavesVanilla),
           new Test(
+              "homestead_tests_block_items_use_the_block_name",
+              HomesteadTests::blockItemsUseTheBlockName),
+          new Test(
+              "glasses_tests_glasses_explain_the_face_slot_once",
+              GlassesTests::glassesExplainTheFaceSlotOnce),
+          new Test(
               "homestead_tests_sprinkler_waters_farmland_in_range",
               HomesteadTests::sprinklerWatersFarmlandInRange),
           new Test(

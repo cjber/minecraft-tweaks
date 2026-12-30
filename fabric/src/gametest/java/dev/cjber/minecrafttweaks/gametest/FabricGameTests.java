@@ -337,6 +337,24 @@ public final class FabricGameTests implements FabricGameTest {
   //?} else {
   /*@GameTest
   *///?}
+  public void blockItemsUseTheBlockName(GameTestHelper test) {
+    HomesteadTests.blockItemsUseTheBlockName(test);
+  }
+
+  //? if <1.21.11 {
+  @GameTest(template = EMPTY_STRUCTURE)
+  //?} else {
+  /*@GameTest
+  *///?}
+  public void glassesExplainTheFaceSlotOnce(GameTestHelper test) {
+    GlassesTests.glassesExplainTheFaceSlotOnce(test);
+  }
+
+  //? if <1.21.11 {
+  @GameTest(template = EMPTY_STRUCTURE)
+  //?} else {
+  /*@GameTest
+  *///?}
   public void sprinklerWatersFarmlandInRange(GameTestHelper test) {
     HomesteadTests.sprinklerWatersFarmlandInRange(test);
   }

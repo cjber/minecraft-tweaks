@@ -4,8 +4,11 @@ import dev.cjber.minecrafttweaks.homestead.Homestead;
 import dev.cjber.minecrafttweaks.homestead.SprinklerSpray;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -112,6 +115,18 @@ final class HomesteadTests {
       test.assertTrue(drawsRandom(sprinkler, state, world, pos), "Spray back on");
     } finally {
       SprinklerSpray.setSpraying(true);
+    }
+    test.succeed();
+  }
+
+  public static void blockItemsUseTheBlockName(GameTestHelper test) {
+    for (var item : new Item[] {Homestead.SPRINKLER_ITEM.get(), Homestead.SCARECROW_ITEM.get()}) {
+      var name = new ItemStack(item).getHoverName().getContents();
+      TestSupport.assertEqual(
+          test,
+          ((TranslatableContents) name).getKey(),
+          ((BlockItem) item).getBlock().getDescriptionId(),
+          "Item name key");
     }
     test.succeed();
   }

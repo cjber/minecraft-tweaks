@@ -56,6 +56,9 @@ import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 /*import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 *///?}
+//? if >=26.3 {
+/*import net.minecraft.util.Util;
+*///?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -631,11 +634,13 @@ public final class CaveCurtainClient {
     return ((SectionRenderDispatcher.RenderSection) section).getRenderOrigin();
   }
 
-  private static boolean sectionReady(LevelRenderer renderer, BlockPos pos) {
+  // Package visible for the client game test.
+  static boolean sectionReady(LevelRenderer renderer, BlockPos pos) {
     //? if <26.3 {
     return renderer.isSectionCompiledAndVisible(pos);
     //?} else {
-    /^return renderer.isSectionCompiledAndVisible(pos, 0L);
+    /^double fadeSeconds = Minecraft.getInstance().options.chunkSectionFadeInTime().get();
+    return renderer.isSectionCompiledAndVisible(pos, Util.toMillis(fadeSeconds));
     ^///?}
   }
   *///?}
