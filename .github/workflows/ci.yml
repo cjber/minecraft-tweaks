@@ -110,11 +110,14 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-cache-v2-${{ runner.os }}-${{ hashFiles('.github/cells.json', '**/*.gradle', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties', '**/gradle.properties', 'gradle/*.toml') }}
           fail-on-cache-miss: true
-      # The runner has Xvfb but no GLX driver, which the curtain's client game test needs.
-      - name: Install the client test display
+      # The 26.x Fabric cells open a client for the curtain test. SDL finds no GLX visual on the
+      # runner's Xvfb, so it renders through EGL.
+      - name: Install EGL for the client game test
         if: matrix.loader == 'fabric' && startsWith(matrix.minecraft, '26.')
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1
       - name: Build and run the game tests
+        env:
+          SDL_VIDEO_FORCE_EGL: "1"
         run: scripts/test-cell.sh "$MC" "$LOADER"
       - name: Collect the tested mod
         if: ${{ !matrix.jar }}
