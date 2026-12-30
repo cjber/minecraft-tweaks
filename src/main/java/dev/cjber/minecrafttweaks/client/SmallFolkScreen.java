@@ -158,8 +158,10 @@ final class SmallFolkScreen extends Screen {
     return (int) Math.round(ZOOM * status.scale(size));
   }
 
+  /** Follows the player's pose, so a sneaking player's portraits still stand on the floor line. */
   private int portraitHeight(FolkSize size) {
-    return Math.round(Player.DEFAULT_BB_HEIGHT * portraitZoom(size));
+    Player player = minecraft.player;
+    return Math.round(player.getBbHeight() / player.getScale() * portraitZoom(size));
   }
 }
 //?}

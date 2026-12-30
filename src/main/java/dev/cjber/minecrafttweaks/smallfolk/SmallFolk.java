@@ -115,9 +115,14 @@ public final class SmallFolk {
     return FolkSize.byId(PlatformHooks.get().getFolkSize(player));
   }
 
-  /** A player's own choice. False when the server allows one choice and they have made it. */
+  /** Whether the server allows one choice and this player has made it. */
+  public static boolean locked(Player player) {
+    return ConfigFile.get().smallFolkOneChoice && chosen(player).isPresent();
+  }
+
+  /** A player's own choice. False when their size is locked. */
   public static boolean choose(ServerPlayer player, FolkSize size) {
-    if (ConfigFile.get().smallFolkOneChoice && chosen(player).isPresent()) return false;
+    if (locked(player)) return false;
     set(player, size);
     return true;
   }

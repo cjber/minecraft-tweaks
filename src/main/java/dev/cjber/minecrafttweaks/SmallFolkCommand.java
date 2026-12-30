@@ -42,7 +42,9 @@ final class SmallFolkCommand {
 
   private static int status(CommandSourceStack source) throws CommandSyntaxException {
     if (switchedOff(source)) return 0;
-    FolkSize size = SmallFolk.chosen(source.getPlayerOrException()).orElse(FolkSize.NORMAL);
+    ServerPlayer player = source.getPlayerOrException();
+    if (SmallFolk.locked(player)) return refuse(source, player);
+    FolkSize size = SmallFolk.chosen(player).orElse(FolkSize.NORMAL);
     source.sendSuccess(
         () ->
             Component.literal(
@@ -57,16 +59,18 @@ final class SmallFolkCommand {
       throws CommandSyntaxException {
     ServerPlayer player = source.getPlayerOrException();
     if (switchedOff(source)) return 0;
-    if (!SmallFolk.choose(player, size)) {
-      source.sendFailure(
-          Component.literal(
-              "You can choose your size once on this server, and you are "
-                  + SmallFolk.chosen(player).orElseThrow().phrase
-                  + "."));
-      return 0;
-    }
+    if (!SmallFolk.choose(player, size)) return refuse(source, player);
     source.sendSuccess(() -> Component.literal("You are now " + size.phrase + "."), false);
     return 1;
+  }
+
+  private static int refuse(CommandSourceStack source, ServerPlayer player) {
+    source.sendFailure(
+        Component.literal(
+            "You can choose your size once on this server, and you are "
+                + SmallFolk.chosen(player).orElseThrow().phrase
+                + "."));
+    return 0;
   }
 
   private static int set(CommandSourceStack source, ServerPlayer player, FolkSize size) {
