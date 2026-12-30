@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.client.player.LocalPlayer;
 
 /^* Picks a size as a player does, with the key and a button, then sees it follow the switch, a death and a rejoin. ^/
 public final class SmallFolkClientGameTest implements FabricClientGameTest {
@@ -26,9 +27,9 @@ public final class SmallFolkClientGameTest implements FabricClientGameTest {
       world.getServer().runCommand("tweaks small_folk on");
       waitForHeight(context, 0.9F);
       world.getServer().runCommand("gamerule immediate_respawn true");
+      LocalPlayer before = context.computeOnClient(client -> client.player);
       world.getServer().runCommand("kill @a");
-      context.waitFor(client -> !client.player.isAlive());
-      context.waitFor(client -> client.player.isAlive());
+      context.waitFor(client -> client.player != null && client.player != before);
       waitForHeight(context, 0.9F);
     }
     try (TestSingleplayerContext world = save.open()) {

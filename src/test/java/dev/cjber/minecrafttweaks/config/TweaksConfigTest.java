@@ -83,7 +83,8 @@ class TweaksConfigTest {
     assertTrue(config.smallFolkOneChoice);
     assertEquals(0.75, config.dwarfScale);
     assertEquals(0.3, config.goblinScale);
-    config = TweaksConfig.fromJsonString("{\"small_folk\": {\"goblin_scale\": \"tiny\"}}");
+    config = TweaksConfig.fromJsonString("{\"small_folk\": {\"dwarf_scale\": 0.2, \"goblin_scale\": \"tiny\"}}");
+    assertEquals(0.75, config.dwarfScale);
     assertEquals(0.5, config.goblinScale);
   }
   //?} else {
