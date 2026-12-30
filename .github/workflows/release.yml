@@ -55,9 +55,14 @@ jobs:
           ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
           grep -q '[[:alnum:]]' "$RUNNER_TEMP/release-notes.md"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      # The 26.x Fabric cells open a client for the curtain test. SDL finds no GLX visual on the
+      # runner's Xvfb, so it renders through EGL.
+      - name: Install EGL for the client game test
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1
       - name: Build and test every cell
         env:
           JAVA25_HOME: ${{ steps.java25.outputs.path }}
+          SDL_VIDEO_FORCE_EGL: "1"
         run: |
           set -euo pipefail
           jq -r '.[] | [.minecraft, .loader] | @tsv' .github/cells.json > "$RUNNER_TEMP/cells"

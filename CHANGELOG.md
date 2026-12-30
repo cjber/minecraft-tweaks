@@ -2,8 +2,11 @@
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-30
+
 - Play on Minecraft 26.3 with Fabric or NeoForge, or on 26.4 with the same Fabric jar as 26.4.1.
 - On Minecraft 1.21.11 and newer, the Sprinkler and Scarecrow items show their names instead of translation keys.
+- On Minecraft 26.4.1, Cave Curtain no longer lifts while the terrain behind it is still fading in.
 
 ## [2.1.1] - 2026-12-29
 
