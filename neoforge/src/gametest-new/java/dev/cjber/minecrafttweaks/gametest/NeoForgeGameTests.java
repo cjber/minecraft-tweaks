@@ -155,15 +155,12 @@ public final class NeoForgeGameTests {
           new Test(
               "small_folk_tests_choosing_a_size_shrinks_the_player",
               SmallFolkTests::choosingASizeShrinksThePlayer),
-          new Test(
-              "small_folk_tests_size_survives_respawn",
-              SmallFolkTests::sizeSurvivesRespawn),
+          new Test("small_folk_tests_size_survives_respawn", SmallFolkTests::sizeSurvivesRespawn),
           new Test(
               "small_folk_tests_size_survives_save_and_reload",
               SmallFolkTests::sizeSurvivesSaveAndReload),
           new Test(
-              "small_folk_tests_one_choice_locks_the_size",
-              SmallFolkTests::oneChoiceLocksTheSize),
+              "small_folk_tests_one_choice_locks_the_size", SmallFolkTests::oneChoiceLocksTheSize),
           new Test(
               "small_folk_tests_operators_can_set_a_locked_size",
               SmallFolkTests::operatorsCanSetALockedSize),

@@ -13,3 +13,4 @@ The screenshots are original in-game captures from this project. The icon is ori
 Built from the following peon.gg player requests:
 
 - [Glasses that cure blindness in a trinket slot](https://peon.gg/requests/28) (peon.gg #28)
+- [Play as a small dwarf or goblin](https://peon.gg/requests/122) (peon.gg #122)

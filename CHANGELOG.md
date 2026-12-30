@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add Small Folk: press `J` to play at Normal, Dwarf or Goblin size. The size stays through death and rejoining, with the same reach, step height, jump, speed and health. Servers can allow one choice per player, change both heights or switch it off under `small_folk`. It needs Minecraft 1.21.1 or later and is absent on 1.20.1.
+
 ## [2.2.0] - 2026-12-30
 
 - Play on Minecraft 26.3 with Fabric or NeoForge, or on 26.4 with the same Fabric jar as 26.4.1.

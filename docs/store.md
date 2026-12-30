@@ -1,5 +1,5 @@
 [![Source on GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/cjber/minecraft-tweaks) [![Discord](https://img.shields.io/badge/help-Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/FpHugGxRJY)
-Homestead Tweaks is a farming mod for Minecraft Java Edition. It adds a Sprinkler that waters the soil around it and a Scarecrow that speeds up the crops near it, and bundles small survival tweaks: right-click harvest, farmland protection, double doors, TNT death names, a cave sky curtain and glasses. Each tweak can be switched off on its own.
+Homestead Tweaks is a farming mod for Minecraft Java Edition. It adds a Sprinkler that waters the soil around it and a Scarecrow that speeds up the crops near it, and bundles small survival tweaks: right-click harvest, farmland protection, double doors, TNT death names, a cave sky curtain, glasses and a choice of player size. Each tweak can be switched off on its own.
 
 ![A player with a hoe at sunset harvesting ripe wheat, with a farmhouse behind](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/harvest.png)
 
@@ -72,6 +72,20 @@ The player has poor sight and wears no glasses, so fog hides the village.
 ![The same player wearing round glasses, with the village below in clear view](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/glasses.png)
 
 With round glasses on, the fog is gone.
+
+## Small Folk
+
+Press `J` and pick Normal, Dwarf or Goblin. A dwarf is three quarters of the usual height and a goblin is half, so a goblin fits through a gap one block high. Your model and hitbox shrink together, and you keep the same reach, step height, jump, speed and health. The size stays through death and rejoining, and you can change it whenever you like.
+
+![The size picker showing the player at Normal, Dwarf and Goblin height with a button under each](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/small-folk-picker.png)
+
+The picker draws you at each size.
+
+![A goblin-sized player on a garden path beside a villager who is twice their height](https://raw.githubusercontent.com/cjber/minecraft-tweaks/main/docs/screenshots/small-folk.png)
+
+The player picked Goblin and stands beside a villager. The cottage was built for the shot.
+
+Server owners can let each player choose only once, change both heights or switch it off. Small Folk needs Minecraft 1.21.1 or later: 1.20.1 has no way to scale a player, so the tweak is absent there.
 
 ## Compatibility
 

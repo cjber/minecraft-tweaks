@@ -1,6 +1,6 @@
 # Homestead Tweaks
 
-Homestead Tweaks is a farming mod for Minecraft Java Edition. It adds a Sprinkler that waters the soil around it and a Scarecrow that speeds up the crops near it, and bundles small survival tweaks: right-click harvest, farmland protection, double doors, TNT death names, a cave sky curtain and glasses. Each tweak can be switched off on its own.
+Homestead Tweaks is a farming mod for Minecraft Java Edition. It adds a Sprinkler that waters the soil around it and a Scarecrow that speeds up the crops near it, and bundles small survival tweaks: right-click harvest, farmland protection, double doors, TNT death names, a cave sky curtain, glasses and a choice of player size. Each tweak can be switched off on its own.
 
 [![CI](https://github.com/cjber/minecraft-tweaks/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/minecraft-tweaks/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/minecraft-tweaks)](https://github.com/cjber/minecraft-tweaks/releases)
@@ -28,7 +28,8 @@ Cave Curtain draws on the client, so each player who wants it installs the mod o
 3. Place two doors side by side and open one. Both open. Sneak to open just one.
 4. Craft glasses from glass panes and gold nuggets and put them in the accessory slot (the Trinkets face slot on Fabric, or the Curios head slot on Forge and NeoForge).
 5. Craft a Sprinkler from copper ingots and a hopper and place it among dry farmland. Craft a Scarecrow from a carved pumpkin, a hay bale and sticks and stand it in a crop field.
-6. Type `/tweaks` as an operator to see which tweaks are on.
+6. Press `J` and pick Dwarf or Goblin to play at a smaller size (Minecraft 1.21.1 or later).
+7. Type `/tweaks` as an operator to see which tweaks are on.
 
 ## Sprinkler
 
@@ -102,6 +103,22 @@ An operator has set this player's clear sight to 24 blocks and they wear no glas
 
 With round glasses on, the fog is gone and the village is clear.
 
+## Small Folk
+
+Press `J` and pick Normal, Dwarf or Goblin. A dwarf is three quarters of the usual height and a goblin is half, so a goblin fits through a gap one block high. Your model and hitbox shrink together, and you keep the same reach, step height, jump, speed and health. The size stays through death and rejoining, and you can change it whenever you like.
+
+![The size picker showing the player at Normal, Dwarf and Goblin height with a button under each](docs/screenshots/small-folk-picker.png)
+
+The picker draws you at each size.
+
+![A goblin-sized player on a garden path beside a villager who is twice their height](docs/screenshots/small-folk.png)
+
+The player picked Goblin and stands beside a villager. The cottage was built for the shot.
+
+`/smallfolk normal`, `/smallfolk dwarf` and `/smallfolk goblin` do the same from chat, for any player. Set `one_choice` to `true` to let each player choose only once, with Normal counting as a choice. An operator can still set anyone's size with `/smallfolk <size> <player>`. `dwarf_scale` and `goblin_scale` set the heights, from 0.25 to 1 times the usual height. Switching the tweak off or removing the mod puts everyone back to their usual size.
+
+Small Folk needs Minecraft 1.21.1 or later. Minecraft 1.20.1 has no way to scale a player, so the tweak is absent there.
+
 ## Configuration
 
 The mod writes `config/minecraft-tweaks.json` on first launch with one section per tweak:
@@ -115,18 +132,19 @@ The mod writes `config/minecraft-tweaks.json` on first launch with one section p
   "double_doors": { "enabled": true },
   "glasses": { "enabled": true, "cure_blindness": true },
   "sprinkler": { "enabled": true },
-  "scarecrow": { "enabled": true }
+  "scarecrow": { "enabled": true },
+  "small_folk": { "enabled": true, "one_choice": false, "dwarf_scale": 0.75, "goblin_scale": 0.5 }
 }
 ```
 
-A missing or invalid value falls back to its default, and the file is rewritten in full on load. A file that is not valid JSON is left as it is: the current settings are kept and reloading reports the error. After you edit the file, reload it before changing settings in game: until then those changes apply but are not saved, so your edits are never overwritten.
+The `small_folk` section is absent on Minecraft 1.20.1. A missing or invalid value falls back to its default, and the file is rewritten in full on load. A file that is not valid JSON is left as it is: the current settings are kept and reloading reports the error. After you edit the file, reload it before changing settings in game: until then those changes apply but are not saved, so your edits are never overwritten.
 
 Operators change the server tweaks in game with `/tweaks`. Replies are plain text, so vanilla clients can read them.
 
 | Command | Effect |
 | --- | --- |
 | `/tweaks` or `/tweaks status` | List each server tweak and whether it is on |
-| `/tweaks <tweak> on` or `off` | Switch `tnt_witness`, `right_click_harvest`, `farmland`, `double_doors`, `glasses`, `sprinkler` or `scarecrow` and save the file |
+| `/tweaks <tweak> on` or `off` | Switch `tnt_witness`, `right_click_harvest`, `farmland`, `double_doors`, `glasses`, `sprinkler`, `scarecrow` or `small_folk` and save the file |
 | `/tweaks reload` | Reload `config/minecraft-tweaks.json` |
 
 Cave Curtain has its own client commands:
@@ -163,6 +181,7 @@ Every loader needs [Architectury API](https://modrinth.com/mod/architectury-api)
 
 - The Sprinkler and Scarecrow are new blocks, and glasses are new items. Install the mod on the server and on every client that joins.
 - Cave Curtain draws on the client, so each player who wants it runs the mod on their own client. It also works on servers without the mod.
+- Small Folk needs Minecraft 1.21.1 or later and is absent on 1.20.1.
 - If you use another harvest, door or trampling mod, switch off the matching section here so the two do not both act on one click.
 - Cave Curtain draws on the vanilla terrain renderer. Renderer replacements such as Sodium may show no curtain.
 - On 1.21.11, 26.3, 26.4 and 26.4.1, Cave Curtain does not hide clouds, so clouds can show through the curtain.

@@ -135,6 +135,7 @@ public final class CaptureClient implements ClientModInitializer {
     steps.add(act(CaptureClient::buildHouse, 40));
     steps.add(act(TunnelScene::build, 40));
     doorScene(steps);
+    folkScene(steps);
     farmlandScene(steps);
     tntScene(steps);
     glassesScene(steps);
@@ -238,6 +239,28 @@ public final class CaptureClient implements ClientModInitializer {
         FreeCamera.View.looking(
             Vec3.atLowerCornerOf(HOUSE).add(-2.8, 2.6, 7.5),
             Vec3.atLowerCornerOf(HOUSE).add(1, 2.2, 1.5)));
+  }
+
+  /** Small Folk: the size picker, then the player as a goblin on the cottage's garden path. */
+  private static void folkScene(List<Step> steps) {
+    steps.add(act(client -> FolkScene.stand(client, HOUSE), 40));
+    shoot(steps, null, 50, FolkScene.view(HOUSE));
+    steps.add(new Step(IN_WORLD, FolkScene::openPicker, 20, false, "small-folk-picker.png"));
+    steps.add(
+        new Step(
+            client -> IN_WORLD.test(client) && client.screen != null,
+            FolkScene::pressGoblin,
+            5,
+            false,
+            null));
+    steps.add(
+        new Step(
+            client -> IN_WORLD.test(client) && FolkScene.isGoblin(client),
+            CaptureClient::quiet,
+            10,
+            true,
+            "small-folk.png"));
+    steps.add(act(client -> FolkScene.leave(client, HOUSE), 10));
   }
 
   /**
