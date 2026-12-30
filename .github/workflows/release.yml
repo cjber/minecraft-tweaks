@@ -180,12 +180,10 @@ jobs:
                   or ($slug[.gameVersionTypeID | tostring] == "modloader" and .name == $loader)
                   or ($slug[.gameVersionTypeID | tostring] == "java" and .name == $java)
                   or ($slug[.gameVersionTypeID | tostring] == "environment" and (.name == "Client" or .name == "Server"))))
-              | map(.id)' <<< "$versions")
-            expected=$((4 + $(jq length <<< "$games")))
-            if [ "$(jq length <<< "$ids")" -ne "$expected" ]; then
-              echo "::error::Expected $expected CurseForge game versions for Minecraft $MINECRAFT, $LOADER_NAME, $JAVA, Client and Server; found $ids."
-              exit 1
-            fi
+              | ($games + [$loader, $java, "Client", "Server"] | sort) as $expected
+              | if (map(.name) | sort) == $expected then map(.id)
+                else error("Expected CurseForge versions \($expected), found \(map(.name))")
+                end' <<< "$versions")
             case "$LOADER/$MINECRAFT" in
               fabric/1.20.1|fabric/1.21.1) accessories=trinkets ;;
               fabric/*) accessories=trinkets-updated ;;
