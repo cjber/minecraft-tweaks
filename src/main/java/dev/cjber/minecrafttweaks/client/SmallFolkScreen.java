@@ -3,6 +3,8 @@ package dev.cjber.minecrafttweaks.client;
 //? if >=1.21 {
 import dev.cjber.minecrafttweaks.smallfolk.FolkSize;
 import dev.cjber.minecrafttweaks.smallfolk.SmallFolk;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 //? if <26.3 {
 import net.minecraft.client.gui.GuiGraphics;
@@ -30,7 +32,7 @@ final class SmallFolkScreen extends Screen {
   private static final int ZOOM = 44;
 
   private static final int WHITE = 0xFFFFFFFF;
-  private static final int GREY = 0xFFA0A0A0;
+  private static final int GREY = 0xFFD0D0D0;
   private static final int YELLOW = 0xFFFFFF55;
 
   private final SmallFolk.Status status;
@@ -81,7 +83,8 @@ final class SmallFolkScreen extends Screen {
   private Component heightOf(FolkSize size) {
     return Component.translatable(
         TEXT + "height",
-        String.format(Locale.ROOT, "%.1f", Player.DEFAULT_BB_HEIGHT * status.scale(size)));
+        new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(Locale.ROOT))
+            .format(Player.DEFAULT_BB_HEIGHT * status.scale(size)));
   }
 
   //? if <26.3 {

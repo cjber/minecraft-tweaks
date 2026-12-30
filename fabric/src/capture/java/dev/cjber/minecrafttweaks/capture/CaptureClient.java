@@ -244,7 +244,7 @@ public final class CaptureClient implements ClientModInitializer {
   /** Small Folk: the size picker, then the player as a goblin on the cottage's garden path. */
   private static void folkScene(List<Step> steps) {
     steps.add(act(client -> FolkScene.stand(client, HOUSE), 40));
-    shoot(steps, null, 50, FolkScene.view(HOUSE));
+    shoot(steps, null, 50, FolkScene.garden(HOUSE));
     steps.add(new Step(IN_WORLD, FolkScene::openPicker, 20, false, "small-folk-picker.png"));
     steps.add(
         new Step(
@@ -257,9 +257,10 @@ public final class CaptureClient implements ClientModInitializer {
         new Step(
             client -> IN_WORLD.test(client) && FolkScene.isGoblin(client),
             CaptureClient::quiet,
-            10,
-            true,
-            "small-folk.png"));
+            5,
+            false,
+            null));
+    shoot(steps, "small-folk.png", 50, FolkScene.view(HOUSE));
     steps.add(act(client -> FolkScene.leave(client, HOUSE), 10));
   }
 
